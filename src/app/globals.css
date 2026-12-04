@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+/* Абая Гарден дизайн токен — дизайн: https://claude.ai/artifact/8nA2xAzj49ZWeBTjHN1dbp
+   Эзэмшигч: abay-garden-45. Өөрчлөлт хэрэгтэй бол мессеж илгээнэ үү. */
+@theme {
+  --color-forest: #14402f; /* үндсэн хар ногоон: hero, гарчиг */
+  --color-forest-2: #1c5540; /* forest дээрх карт */
+  --color-brand: #1f9a3a; /* брэнд ногоон: товч, сонгогдсон төлөв */
+  --color-brand-text: #1f7a33; /* цайвар дэвсгэр дээрх ногоон текст; цагаан текстийн дэвсгэр (≈5.4:1) */
+  --color-brand-light: #5faf78; /* forest дээрх хүрээ */
+  --color-sun: #f2c230; /* шар онцлох: гол CTA, тэмдэг */
+  --color-sun-soft: #fdf1c7; /* "цөөн зай" */
+  --color-cream: #fbf8ec; /* хуудасны дэвсгэр */
+  --color-deep: #0f2e22; /* footer */
+  --color-mint: #e3f1e5; /* цайвар ногоон дэвсгэр, "сул" */
+  --color-mint-2: #eef5ec; /* хэсгийн дэвсгэр */
+  --color-line: #e4dfc8; /* хүрээ */
+  --color-ink: #14261d; /* үндсэн текст */
+  --color-muted: #4d5e55; /* туслах текст */
+  --color-disabled: #efede4; /* дүүрсэн/боломжгүй */
+  --color-danger: #b91c1c; /* алдааны текст, хүрээ (цагаан/cream дээр ≥5.9:1) */
+  --color-field: #a4ada8; /* input-ийн хүрээ (цагаан дээр ≥3:1 non-text контраст) */
+  --color-on-forest: #d6e5d9; /* forest дээрх туслах текст */
+  --color-on-forest-muted: #a8d5b4;
+
+  --font-display: var(--font-unbounded), system-ui, sans-serif;
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+
+  --radius-card: 24px;
+  --radius-tile: 16px;
+  --radius-field: 12px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}

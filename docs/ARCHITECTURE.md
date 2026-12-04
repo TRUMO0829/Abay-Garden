@@ -1,0 +1,79 @@
+# Абая Гарден вебсайт — Архитектур
+
+- **Дизайн:** https://claude.ai/artifact/8nA2xAzj49ZWeBTjHN1dbp (Нүүр хуудас, Захиалга — Play дарж туршина)
+- **Компанийн мэдээлэл:** `research/company-info.md`
+- **Стек:** Next.js 15 (App Router, TS, `src/`), Tailwind v4, Supabase (Postgres + Auth), zod
+
+## Хуудас ба замууд
+| Зам | Тайлбар | Эзэмшигч |
+|---|---|---|
+| `/` | Нүүр хуудас (hero, ажлын тойм, үйлчилгээ, үнэ, салбар, CTA, footer) | abay-garden-b5 |
+| `/zahialga` | Захиалга: үйлчилгээ → өдөр → цаг → мэдээлэл → илгээх | abay-garden-41 |
+| `/admin`, `/admin/login` | Захиалгын жагсаалт, төлөв солих, өдөр хаах; нэвтрэлт | abay-garden-67 |
+| `/api/*` | REST API | abay-garden-67 |
+
+## Файл эзэмшил (БУСДЫН ФАЙЛЫГ ЗАСАХГҮЙ)
+| Session | Эзэмших |
+|---|---|
+| **abay-garden-45** (зохицуулагч) | `src/types/*`, `src/lib/*`, `src/components/ui/*`, `src/app/globals.css`, `src/app/layout.tsx`, `docs/*`, `CLAUDE.md`, `package.json` |
+| **abay-garden-b5** (нүүр хуудас) | `src/app/page.tsx`, `src/components/site/*` (Header, Footer), `src/components/landing/*` |
+| **abay-garden-41** (захиалгын UI) | `src/app/zahialga/*`, `src/components/booking/*` |
+| **abay-garden-67** (backend, админ) | `src/app/api/*`, `src/server/*`, `src/app/admin/*`, `src/components/admin/*`, `src/middleware.ts`, `supabase/*` |
+
+- Гэрээний файл (`src/types`, `src/lib`, `components/ui`) өөрчлөх, эсвэл **npm пакет нэмэх** хэрэгтэй бол abay-garden-45 руу мессеж илгээнэ.
+- Header/Footer-ийг b5 хийнэ; `/zahialga` ба бусад хуудас `@/components/site/Header`, `Footer`-ийг import хийж ашиглана.
+
+## Гэрээ
+### Төрлүүд — `src/types/index.ts`
+`Service`, `TimeSlot`, `Booking`, `BookingStatus`, `DayStatus`, `DayAvailability`, `AvailabilityResponse`, `CreateBookingResponse`.
+
+### Validation — `src/lib/validation.ts`
+`bookingInputSchema` (zod) — маягт (client) ба `POST /api/bookings` (server) хоёулаа ашиглана.
+
+### Контент — `src/lib/content.ts`
+`company`, `sprayFacts`, `stats`, `serviceCards`, `prices`, `rentals`, `branches`, `navLinks`, `bookingServices`, `timeSlots`, `season`. Текстийг компонент дотор хатуу бичихгүй — эндээс авна.
+
+### Туслах — `src/lib/format.ts`
+`formatMnt(132000) → "132,000₮"`, `formatDate`, `formatPhone`.
+
+### API
+| Method | Зам | Хүсэлт | Хариу |
+|---|---|---|---|
+| GET | `/api/availability?from=YYYY-MM-DD&to=YYYY-MM-DD` | — | `200 AvailabilityResponse` · `400` (≤120 хоног) · `429` · `500` |
+| POST | `/api/bookings` | `BookingInput` JSON (+ honeypot `website`) | `201 {id}` · `400 {error:'validation',issues}` · `409 {error:'slot_full'\|'day_closed'}` · `429 {error:'rate_limited'}` · `500 {error:'server'}` |
+| GET | `/api/services` | — | `200 Service[]` |
+
+- Honeypot: body-ийн `website` хоосон биш бол хуурамч `201` буцааж, хадгалахгүй.
+- Rate limit (IP-ээр, санах ойд): availability 120/мин, bookings 5/10 мин.
+- Өнгөрсөн өдөр (УБ цагаар) → `409 day_closed`.
+
+`SUPABASE_SERVICE_ROLE_KEY` тохируулаагүй үед route-ууд **mock** (`src/lib/availability-mock.ts`) руу шилжиж `X-Data-Source: mock` толгой буцаана. Mock дүрэм: улирлын гадна (5/25-аас өмнө, 9/10-аас хойш) = `closed`; 2027-05-26 = `full`; 2027-05-25 = `few` (зөвхөн 16:00–18:00 үлдсэн).
+
+## Өгөгдлийн сан — `supabase/migrations/`
+Төсөл: хэрэглэгчийн одоо байгаа Supabase төсөл (Free, ap-northeast-1) — өөр сайтын хүснэгтүүдтэй хамт; манай хүснэгтүүдийн нэр давхцахгүй. Дэлгэрэнгүй: `supabase/README.md`.
+- `0001_init` — `services`, `time_slots`, `settings` (`season` = `{start_md:525,end_md:910}`), `blocked_dates`, `bookings`, `admins`; `get_availability(from,to)`; `create_booking(...)` (advisory lock + capacity; `day_closed` / `slot_full` / `slot_not_found` exception, зөвхөн service role)
+- `0002_hardening` — `is_admin()` → `private.is_admin()`; `get_availability` зөвхөн service role, хугацаа ≤366 хоног
+- `0003_past_days_closed` — өнгөрсөн өдөр (УБ цаг) `day_closed`
+- RLS: services/time_slots/settings/blocked_dates нийтэд уншигдана; бичих ба `bookings` бүхэлдээ зөвхөн админ (эсвэл service role).
+- Seed: `supabase/seed.sql` (`content.ts`-тэй ижил байх).
+
+## Админ
+- `/admin/login` — Supabase Auth email + нууц үг; `src/middleware.ts` session шинэчилж `/admin`-ийг хамгаална; `admins` хүснэгтэд байхгүй бол "эрхгүй".
+- `/admin` — захиалгын жагсаалт (шүүлт, төлөв new→confirmed→done / cancelled, сэргээх), хаасан өдөр нэмэх/нээх.
+- **Админ үүсгэх:** Supabase Dashboard → Authentication → Users → Add user (Auto Confirm) → SQL Editor:
+  `insert into public.admins (user_id) select id from auth.users where email = '<имэйл>';`
+- Зөвлөмж: Authentication → "Allow new users to sign up"-ийг унтраах.
+
+## Дизайн систем
+Tailwind өнгө (`globals.css @theme`): `forest`, `forest-2`, `brand`, `brand-text`, `brand-light`, `sun`, `sun-soft`, `cream`, `deep`, `mint`, `mint-2`, `line`, `ink`, `muted`, `disabled`, `danger`, `field`, `on-forest`, `on-forest-muted`.
+Фонт: `font-display` (Unbounded — гарчиг), `font-sans` (Manrope — текст). Радиус: `rounded-card` 24, `rounded-tile` 16, `rounded-field` 12.
+Компонент: `Container`, `Button` / `LinkButton` / `buttonClass(variant,size)` (`primary|sun|outline-light|light`, `md|lg`), `SectionHeading`.
+Дүрэм: **`bg-brand` дээр цагаан текст тавихгүй** (3.7:1) — цагаан текстэй ногоон дэвсгэр нь `bg-brand-text`; товч/холбоос ≥ 44px, текстийн контраст ≥ 4.5:1, утасны өргөнд (≤ 640px) бүх хэсэг нэг багана болно, emoji биш stroke SVG icon.
+
+## Ажиллуулах
+```bash
+export PATH="$HOME/.nvm/versions/node/v22.23.5/bin:$PATH"   # Node 22 (nvm), shell бүрт
+npm run dev -- -p 3001   # b5=3001, 41=3002, 67=3003, 45=3000
+npm run lint && npm run build   # ажил дуусгахын өмнө заавал
+```
+Олон session нэг фолдерт ажилладаг тул `npm run build`-ийг зэрэг ажиллуулбал `.next` мөргөлдөнө — build-ийг `NEXT_DIST_DIR`-гүйгээр хийх бол бусадтай давхцахгүй байх, эсвэл `npx tsc --noEmit && npm run lint`-ээр шалгаад эцсийн build-ийг abay-garden-45 хийнэ.

@@ -1,0 +1,320 @@
+"use client";
+// Эзэмшигч: abay-garden-41. Захиалгын урсгал: үйлчилгээ → өдөр → цаг → мэдээлэл → илгээх.
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { z } from "zod";
+import type { AvailabilityResponse, CreateBookingResponse, DayAvailability, Service, ServiceId } from "@/types";
+import { bookingInputSchema, type BookingInput } from "@/lib/validation";
+import { company } from "@/lib/content";
+import { addMonths, compareMonths, monthRange, parseIso, type YearMonth } from "./calendar-utils";
+import { ServicePicker } from "./ServicePicker";
+import { Calendar } from "./Calendar";
+import { SlotPicker } from "./SlotPicker";
+import { ContactFields, type ContactField, type ContactValues } from "./ContactFields";
+import { BookingSummary } from "./BookingSummary";
+import { BookingSuccess } from "./BookingSuccess";
+
+type FieldName = keyof BookingInput;
+type FieldErrors = Partial<Record<FieldName, string>>;
+
+/** Алдаа гарвал анхаарал шилжүүлэх дараалал ба элементийн id */
+const FIELD_ORDER: [FieldName, string][] = [
+  ["serviceId", "step-service"],
+  ["date", "step-date"],
+  ["slotId", "step-slot"],
+  ["name", "f-name"],
+  ["phone", "f-phone"],
+  ["district", "f-district"],
+  ["areaM2", "f-areaM2"],
+  ["note", "f-note"],
+];
+
+/** Schema-ийн монгол бус (zod-ийн анхдагч) мессежийг монголоор орлуулна. */
+const FALLBACK: Record<FieldName, string> = {
+  serviceId: "Үйлчилгээ сонгоно уу",
+  date: "Өдөр сонгоно уу",
+  slotId: "Цаг сонгоно уу",
+  name: "Нэрээ 2–80 тэмдэгтээр оруулна уу",
+  phone: "8 оронтой утасны дугаар оруулна уу",
+  district: "Дүүрэг / аймгаа 2–80 тэмдэгтээр оруулна уу",
+  areaM2: "Талбайн хэмжээг м²-аар бүхэл эерэг тоогоор оруулна уу",
+  note: "Тайлбар 1000 тэмдэгтээс хэтрэхгүй байна",
+};
+
+const MONGOLIAN = /[а-яөүё]/i;
+
+function toFieldErrors(issues: Record<string, string[] | undefined>): FieldErrors {
+  const out: FieldErrors = {};
+  for (const [field] of FIELD_ORDER) {
+    const msg = issues[field]?.[0];
+    if (msg) out[field] = MONGOLIAN.test(msg) ? msg : FALLBACK[field];
+  }
+  return out;
+}
+
+const EMPTY_CONTACT: ContactValues = { name: "", phone: "", district: "", areaM2: "", note: "" };
+const MAX_MONTHS_AHEAD = 12;
+
+type Load = "loading" | "ready" | "error";
+
+interface Success {
+  id: string;
+  serviceTitle: string;
+  date: string;
+  slotLabel: string;
+  name: string;
+}
+
+export function BookingFlow({
+  services,
+  todayIso,
+  startMonth,
+}: {
+  services: Service[];
+  todayIso: string;
+  startMonth: YearMonth;
+}) {
+  const todayMonth = useMemo(() => {
+    const t = parseIso(todayIso);
+    return { year: t.year, month: t.month };
+  }, [todayIso]);
+
+  const [serviceId, setServiceId] = useState<ServiceId | null>(services[0]?.id ?? null);
+  const [month, setMonth] = useState<YearMonth>(startMonth);
+  const [days, setDays] = useState<Map<string, DayAvailability>>(new Map());
+  const [load, setLoad] = useState<Load>("loading");
+  const [reloadKey, setReloadKey] = useState(0);
+  // Сонгосон өдрийн хуулбар — өөр сар руу шилжсэн ч хураангуйд үлдэнэ.
+  const [picked, setPicked] = useState<DayAvailability | null>(null);
+  const [slotId, setSlotId] = useState<string | null>(null);
+  const [contact, setContact] = useState<ContactValues>(EMPTY_CONTACT);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [success, setSuccess] = useState<Success | null>(null);
+  const submittingRef = useRef(false);
+
+  // Сарын сул өдрүүдийг ачаална.
+  useEffect(() => {
+    const ctrl = new AbortController();
+    const { from, to } = monthRange(month);
+    setLoad("loading");
+    fetch(`/api/availability?from=${from}&to=${to}`, { signal: ctrl.signal, cache: "no-store" })
+      .then((res) => {
+        if (!res.ok) throw new Error(String(res.status));
+        return res.json() as Promise<AvailabilityResponse>;
+      })
+      .then((data) => {
+        setDays(new Map(data.days.map((d) => [d.date, d])));
+        setLoad("ready");
+      })
+      .catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setLoad("error");
+      });
+    return () => ctrl.abort();
+  }, [month, reloadKey]);
+
+  // Шинэ өгөгдөл ирвэл сонгосон өдрийг түүгээр шинэчилнэ; дүүрсэн бол сонголт хүчингүй болно.
+  const selectedDay = picked ? (days.get(picked.date) ?? picked) : null;
+  const dayValid =
+    !!selectedDay && selectedDay.date >= todayIso && (selectedDay.status === "open" || selectedDay.status === "few");
+  const effectiveDay = dayValid ? selectedDay : null;
+  const slot = effectiveDay?.slots.find((s) => s.id === slotId && s.remaining > 0) ?? null;
+  const service = services.find((s) => s.id === serviceId) ?? null;
+  const ready = !!(service && effectiveDay && slot);
+
+  const clearError = useCallback((field: FieldName) => {
+    setErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
+  }, []);
+
+  function changeMonth(delta: number) {
+    setMonth((m) => {
+      const next = addMonths(m, delta);
+      if (compareMonths(next, todayMonth) < 0) return m;
+      if (compareMonths(next, addMonths(todayMonth, MAX_MONTHS_AHEAD)) > 0) return m;
+      return next;
+    });
+  }
+
+  function focusFirstError(errs: FieldErrors) {
+    const first = FIELD_ORDER.find(([f]) => errs[f]);
+    if (!first) return;
+    const el = document.getElementById(first[1]);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) el.focus({ preventScroll: true });
+  }
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (submittingRef.current) return; // давхар илгээхээс хамгаална
+    setFormError(null);
+    // Spam хамгаалалтын нууц талбар — хүн бөглөхгүй, утгыг нь server шалгана.
+    const honeypot = new FormData(e.currentTarget).get("website");
+    const website = typeof honeypot === "string" ? honeypot : "";
+
+    const parsed = bookingInputSchema.safeParse({
+      serviceId: serviceId ?? "",
+      date: effectiveDay?.date ?? "",
+      slotId: slot?.id ?? "",
+      name: contact.name,
+      phone: contact.phone,
+      district: contact.district,
+      areaM2: contact.areaM2.trim() === "" ? null : contact.areaM2.trim(),
+      note: contact.note.trim() === "" ? null : contact.note,
+    });
+    if (!parsed.success) {
+      const errs = toFieldErrors(z.flattenError(parsed.error).fieldErrors);
+      setErrors(errs);
+      focusFirstError(errs);
+      return;
+    }
+    setErrors({});
+
+    submittingRef.current = true;
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...parsed.data, website }),
+      });
+      const body = (await res.json().catch(() => null)) as CreateBookingResponse | null;
+
+      if (res.status === 201 && body && "id" in body) {
+        setSuccess({
+          id: body.id,
+          serviceTitle: service?.title ?? "",
+          date: parsed.data.date,
+          slotLabel: slot?.label ?? "",
+          name: parsed.data.name,
+        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      const code = body && "error" in body ? body.error : null;
+      if (res.status === 400 && body && "issues" in body) {
+        const errs = toFieldErrors(body.issues);
+        setErrors(errs);
+        setFormError("Мэдээллээ шалгаад дахин илгээнэ үү.");
+        focusFirstError(errs);
+      } else if (res.status === 409 && (code === "slot_full" || code === "day_closed")) {
+        const msg =
+          code === "slot_full"
+            ? "Энэ цаг дөнгөж дүүрлээ. Өөр цаг сонгоно уу."
+            : "Энэ өдөр захиалга авах боломжгүй боллоо. Өөр өдөр сонгоно уу.";
+        if (code === "slot_full") setSlotId(null);
+        else {
+          setPicked(null);
+          setSlotId(null);
+        }
+        setErrors(code === "slot_full" ? { slotId: msg } : { date: msg });
+        setFormError(msg);
+        // Хуанлийг дахин ачаалж, шинэ үлдэгдлийг харуулна.
+        const d = parseIso(parsed.data.date);
+        setMonth({ year: d.year, month: d.month });
+        setReloadKey((k) => k + 1);
+        focusFirstError(code === "slot_full" ? { slotId: msg } : { date: msg });
+      } else if (res.status === 429 || code === "rate_limited") {
+        setFormError("Хэт олон хүсэлт илгээлээ, түр хүлээгээд дахин оролдоно уу.");
+      } else {
+        setFormError(`Захиалга илгээхэд алдаа гарлаа. Дахин оролдох эсвэл ${company.phoneDisplay} утсаар холбогдоно уу.`);
+      }
+    } catch {
+      setFormError(`Сүлжээний алдаа гарлаа. Интернэтээ шалгаад дахин оролдох эсвэл ${company.phoneDisplay} утсаар холбогдоно уу.`);
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
+    }
+  }
+
+  function reset() {
+    setSuccess(null);
+    setPicked(null);
+    setSlotId(null);
+    setContact(EMPTY_CONTACT);
+    setErrors({});
+    setFormError(null);
+    setReloadKey((k) => k + 1);
+  }
+
+  if (success) {
+    return (
+      <BookingSuccess
+        bookingId={success.id}
+        serviceTitle={success.serviceTitle}
+        date={success.date}
+        slotLabel={success.slotLabel}
+        name={success.name}
+        onReset={reset}
+      />
+    );
+  }
+
+  return (
+    <form noValidate onSubmit={onSubmit} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
+      {/* Honeypot: дэлгэцнээс гадуур (display:none биш), keyboard ба screen reader-т харагдахгүй. */}
+      <div aria-hidden="true" className="pointer-events-none absolute -left-[10000px] size-px overflow-hidden">
+        <label htmlFor="f-website">Вэбсайт</label>
+        <input id="f-website" name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+      </div>
+      <div className="flex min-w-0 flex-col gap-6">
+        <ServicePicker
+          services={services}
+          value={serviceId}
+          error={errors.serviceId}
+          onChange={(id) => {
+            setServiceId(id);
+            clearError("serviceId");
+          }}
+        />
+        <Calendar
+          month={month}
+          canGoPrev={compareMonths(month, todayMonth) > 0}
+          canGoNext={compareMonths(month, addMonths(todayMonth, MAX_MONTHS_AHEAD)) < 0}
+          onMonthChange={changeMonth}
+          days={days}
+          load={load}
+          onRetry={() => setReloadKey((k) => k + 1)}
+          todayIso={todayIso}
+          selectedDate={effectiveDay?.date ?? null}
+          error={errors.date}
+          onSelect={(day) => {
+            setPicked(day);
+            if (day.date !== effectiveDay?.date) setSlotId(null);
+            clearError("date");
+            setFormError(null);
+          }}
+        />
+        <SlotPicker
+          day={effectiveDay}
+          value={slot?.id ?? null}
+          error={errors.slotId}
+          onChange={(id) => {
+            setSlotId(id);
+            clearError("slotId");
+            setFormError(null);
+          }}
+        />
+        <ContactFields
+          values={contact}
+          errors={errors}
+          onChange={(field: ContactField, value) => {
+            setContact((c) => ({ ...c, [field]: value }));
+            clearError(field);
+          }}
+        />
+      </div>
+
+      <BookingSummary
+        service={service}
+        date={effectiveDay?.date ?? null}
+        slotLabel={slot?.label ?? null}
+        ready={ready}
+        submitting={submitting}
+        formError={formError}
+      />
+    </form>
+  );
+}

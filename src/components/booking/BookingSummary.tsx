@@ -1,0 +1,81 @@
+// Эзэмшигч: abay-garden-41. Баруун талын (утсан дээр доод) хураангуй самбар.
+import type { Service } from "@/types";
+import { formatDate, formatMnt } from "@/lib/format";
+import { sprayFacts } from "@/lib/content";
+
+export function BookingSummary({
+  service,
+  date,
+  slotLabel,
+  ready,
+  submitting,
+  formError,
+}: {
+  service: Service | null;
+  date: string | null;
+  slotLabel: string | null;
+  ready: boolean;
+  submitting: boolean;
+  formError: string | null;
+}) {
+  return (
+    <aside
+      aria-labelledby="summary-title"
+      className="flex flex-col gap-[18px] rounded-card bg-forest p-6 text-cream sm:p-7 lg:sticky lg:top-6"
+    >
+      <h2 id="summary-title" className="font-display text-xl font-bold">
+        Захиалгын хураангуй
+      </h2>
+      <SummaryRow label="Үйлчилгээ" value={service?.title} />
+      <SummaryRow label="Өдөр" value={date ? formatDate(date) : undefined} />
+      <SummaryRow label="Цаг" value={slotLabel ?? undefined} />
+      <div className="flex items-baseline justify-between gap-3 border-t border-forest-2 pt-4">
+        <span className="text-[15px] text-on-forest">Жишиг үнэ (700 м²)</span>
+        <span className="font-display text-2xl font-extrabold text-sun">{service ? formatMnt(service.priceMnt) : "—"}</span>
+      </div>
+      <p className="text-sm leading-normal text-on-forest-muted">
+        Эцсийн үнийг талбайн хэмжээгээр оператор тооцоолно. {sprayFacts.schedule}
+      </p>
+
+      {formError ? (
+        <div role="alert" className="rounded-tile bg-sun-soft p-4 text-[15px] leading-normal font-semibold text-ink">
+          {formError}
+        </div>
+      ) : null}
+
+      <button
+        type="submit"
+        disabled={!ready || submitting}
+        aria-describedby={!ready ? "submit-hint" : undefined}
+        className={`flex h-14 items-center justify-center gap-2 rounded-full text-[17px] font-extrabold transition focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sun ${
+          ready ? "bg-sun text-ink hover:brightness-95 disabled:opacity-70" : "cursor-not-allowed bg-forest-2 text-on-forest-muted"
+        }`}
+      >
+        {submitting ? (
+          <>
+            <svg className="size-5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-6.2-8.56" strokeLinecap="round" />
+            </svg>
+            Илгээж байна…
+          </>
+        ) : (
+          "Захиалга илгээх"
+        )}
+      </button>
+      {!ready ? (
+        <p id="submit-hint" className="-mt-2 text-center text-sm text-on-forest-muted">
+          Үйлчилгээ, өдөр, цагаа сонгоно уу.
+        </p>
+      ) : null}
+    </aside>
+  );
+}
+
+function SummaryRow({ label, value }: { label: string; value?: string }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="text-[13px] font-bold tracking-wide text-on-forest-muted uppercase">{label}</span>
+      <span className="text-[17px] font-semibold">{value ?? "Сонгоогүй"}</span>
+    </div>
+  );
+}
