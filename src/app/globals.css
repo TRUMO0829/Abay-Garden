@@ -23,8 +23,8 @@
   --color-on-forest: #d6e5d9; /* forest дээрх туслах текст */
   --color-on-forest-muted: #a8d5b4;
 
-  --font-display: var(--font-unbounded), system-ui, sans-serif;
-  --font-sans: var(--font-manrope), system-ui, sans-serif;
+  --font-display: var(--font-montserrat), system-ui, sans-serif;
+  --font-sans: var(--font-montserrat), system-ui, sans-serif;
 
   --radius-card: 24px;
   --radius-tile: 16px;

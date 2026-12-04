@@ -66,7 +66,7 @@
 
 ## Дизайн систем
 Tailwind өнгө (`globals.css @theme`): `forest`, `forest-2`, `brand`, `brand-text`, `brand-light`, `sun`, `sun-soft`, `cream`, `deep`, `mint`, `mint-2`, `line`, `ink`, `muted`, `disabled`, `danger`, `field`, `on-forest`, `on-forest-muted`.
-Фонт: `font-display` (Unbounded — гарчиг), `font-sans` (Manrope — текст). Радиус: `rounded-card` 24, `rounded-tile` 16, `rounded-field` 12.
+Фонт: `font-display` (гарчиг), `font-sans` (текст) — хоёулаа Montserrat. Радиус: `rounded-card` 24, `rounded-tile` 16, `rounded-field` 12.
 Компонент: `Container`, `Button` / `LinkButton` / `buttonClass(variant,size)` (`primary|sun|outline-light|light`, `md|lg`), `SectionHeading`.
 Дүрэм: **`bg-brand` дээр цагаан текст тавихгүй** (3.7:1) — цагаан текстэй ногоон дэвсгэр нь `bg-brand-text`; товч/холбоос ≥ 44px, текстийн контраст ≥ 4.5:1, утасны өргөнд (≤ 640px) бүх хэсэг нэг багана болно, emoji биш stroke SVG icon.
 
