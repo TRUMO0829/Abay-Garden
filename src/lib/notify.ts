@@ -1,4 +1,5 @@
 import "server-only";
+import { getSiteUrl } from "@/lib/site-url";
 
 /**
  * Шинэ захиалга / түрээсийн хүсэлтийн мэдэгдэл операторт.
@@ -31,7 +32,10 @@ export interface RentalNotice {
   note?: string | null;
 }
 
-const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL ?? "";
+const siteUrl = () => {
+  const u = getSiteUrl();
+  return u.includes("localhost") ? "" : u;
+};
 
 export function isNotifyConfigured(): boolean {
   return Boolean(
