@@ -10,14 +10,16 @@
 | `/` | Нүүр хуудас (hero, ажлын тойм, үйлчилгээ, үнэ, салбар, CTA, footer) | abay-garden-b5 |
 | `/zahialga` | Захиалга: үйлчилгээ → өдөр → цаг → мэдээлэл → илгээх | abay-garden-41 |
 | `/admin`, `/admin/login` | Захиалгын жагсаалт, төлөв солих, өдөр хаах; нэвтрэлт | abay-garden-67 |
+| `/turees` | Тоног төхөөрөмж түрээсийн хүсэлт | abay-garden-41 |
+| `/admin/media`, `/admin/rentals` | Зураг/PDF оруулах; түрээсийн хүсэлтүүд; `/admin` дээр статистик | abay-garden-67 |
 | `/api/*` | REST API | abay-garden-67 |
 
 ## Файл эзэмшил (БУСДЫН ФАЙЛЫГ ЗАСАХГҮЙ)
 | Session | Эзэмших |
 |---|---|
-| **abay-garden-website-architecture** (зохицуулагч, хуучнаар abay-garden-45) | `src/types/*`, `src/lib/*`, `src/components/ui/*`, `src/app/globals.css`, `src/app/layout.tsx`, `docs/*`, `CLAUDE.md`, `package.json` |
+| **abay-garden-website-architecture** (зохицуулагч, хуучнаар abay-garden-45) | `src/types/*`, `src/lib/*`, `src/components/ui/*`, `src/app/globals.css`, `src/app/layout.tsx`, `src/app/sitemap.ts`, `src/app/robots.ts`, `next.config.ts`, `docs/*`, `CLAUDE.md`, `package.json` |
 | **abay-garden-b5** (нүүр хуудас) | `src/app/page.tsx`, `src/components/site/*` (Header, Footer), `src/components/landing/*` |
-| **abay-garden-41** (захиалгын UI) | `src/app/zahialga/*`, `src/components/booking/*` |
+| **abay-garden-41** (захиалгын UI) | `src/app/zahialga/*`, `src/components/booking/*`, `src/app/turees/*`, `src/components/rental/*` |
 | **abay-garden-67** (backend, админ) | `src/app/api/*`, `src/server/*`, `src/app/admin/*`, `src/components/admin/*`, `src/middleware.ts`, `supabase/*` |
 
 - Гэрээний файл (`src/types`, `src/lib`, `components/ui`) өөрчлөх, эсвэл **npm пакет нэмэх** хэрэгтэй бол abay-garden-website-architecture руу мессеж илгээнэ.
@@ -40,6 +42,17 @@
 
 **Дүрэм:** сайтад харагдах текстийг компонентод хатуу бичихгүй, `@/lib/content`-ийн `company`/`stats`/… -г шууд import хийхгүй — Server Component-д `getSiteContent()`, client component-д props-оор дамжуулна. Жижиг UI шошго (алдааны мессеж, aria, placeholder, "Сонгоогүй") кодонд үлдэж болно.
 `src/lib/content.ts` — зөвхөн fallback (`bookingServices`, `timeSlots`, `season` — DB холбогдоогүй үед) болон хуучин экспорт; шинэ кодонд ашиглахгүй.
+
+### Шинэ боломжууд (2026-12-06) — гэрээ
+- **CMS хэсэг нэмэгдсэн:** `calculator`, `faq`, `testimonials` (анхдагч хоосон → нуух), `gallery`, `documents`, `rental`; `company.messengerUrl/messengerLabel/mapQuery`; `booking.secondSpray*`; `seo.googleVerification`.
+- `src/lib/calculator.ts` — `estimateCost(params, {areaM2, sprays, mode:'crew'|'self', includeTool})`, `addDaysIso(iso, n)`. 700 м², 2 цацалт, crew = 220,000₮.
+- `src/lib/media.ts` (**server-only**) — `getMedia('photo'|'document')` → `MediaItem[]` (кэш tag `media`), `MEDIA_BUCKET='abay-media'`, `MEDIA_MIME`, `MEDIA_MAX_BYTES` (10MB), `mediaPublicUrl(path)`.
+- `src/lib/notify.ts` (**server-only**) — `notifyNewBooking(BookingNotice)`, `notifyRentalRequest(RentalNotice)`; Telegram (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) ба/эсвэл Resend имэйл (`RESEND_API_KEY`, `NOTIFY_EMAIL_TO`, `NOTIFY_EMAIL_FROM`). Env байхгүй бол юу ч хийхгүй, throw хийхгүй. API-д `after(() => notify...)` (next/server).
+- `src/lib/validation.ts` — `rentalInputSchema` (`item`, `date`, `days` 1–30, `name`, `phone`, `note`).
+- Төрөл: `MediaItem`, `MediaKind`, `RentalRequest`, `RentalStatus`, `CreateRentalResponse`.
+- DB `0005_media_rentals`: `cms_media(id, kind photo|document, title, caption, path, sort)` нийтэд уншина; storage bucket `abay-media` (public, зөвхөн админ бичнэ); `rental_requests` (зөвхөн админ, бичилт API service role-оор).
+- API: `POST /api/rentals` → `201 {id}` · `400 validation` · `400 {error:'unknown_item'}` · `429` · `500`; honeypot `website`; rate limit 5/10мин.
+- 2-р цацалт: `/zahialga?service=spray&date=YYYY-MM-DD` — урьдчилан бөглөнө.
 
 ### Туслах — `src/lib/format.ts`
 `formatMnt(132000) → "132,000₮"`, `formatDate`, `formatPhone`.

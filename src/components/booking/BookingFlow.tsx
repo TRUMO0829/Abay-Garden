@@ -4,8 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { z } from "zod";
 import type { AvailabilityResponse, CreateBookingResponse, DayAvailability, Service, ServiceId, TimeSlot } from "@/types";
 import { bookingInputSchema, type BookingInput } from "@/lib/validation";
-import type { SiteContent } from "@/lib/cms/schema";
-import { addMonths, compareMonths, monthRange, parseIso, type YearMonth } from "./calendar-utils";
+import { fillTemplate, type SiteContent } from "@/lib/cms/schema";
+import { addDaysIso, estimateCost, type CalculatorParams } from "@/lib/calculator";
+import { formatDate } from "@/lib/format";
+import { addMonths, compareMonths, monthRange, parseIso, toIso, type Season, type YearMonth } from "./calendar-utils";
 import { ServicePicker } from "./ServicePicker";
 import { Calendar } from "./Calendar";
 import { SlotPicker } from "./SlotPicker";
@@ -58,6 +60,7 @@ type Load = "loading" | "ready" | "error";
 
 interface Success {
   id: string;
+  serviceId: ServiceId;
   serviceTitle: string;
   date: string;
   slotLabel: string;
@@ -72,6 +75,10 @@ export function BookingFlow({
   timeSlots,
   todayIso,
   startMonth,
+  calculator,
+  season,
+  initialServiceId,
+  initialDate,
 }: {
   /** CMS `booking` хэсэг (админаас засагдана) */
   copy: SiteContent["booking"];
@@ -81,13 +88,22 @@ export function BookingFlow({
   timeSlots: TimeSlot[];
   todayIso: string;
   startMonth: YearMonth;
+  calculator: CalculatorParams & { note: string };
+  season: Season;
+  /** URL-ээс урьдчилан бөглөх (?service=&date=) — буруу бол page.tsx null дамжуулна */
+  initialServiceId?: ServiceId | null;
+  initialDate?: string | null;
 }) {
   const todayMonth = useMemo(() => {
     const t = parseIso(todayIso);
     return { year: t.year, month: t.month };
   }, [todayIso]);
 
-  const [serviceId, setServiceId] = useState<ServiceId | null>(services[0]?.id ?? null);
+  const [serviceId, setServiceId] = useState<ServiceId | null>(
+    initialServiceId && services.some((s) => s.id === initialServiceId) ? initialServiceId : (services[0]?.id ?? null),
+  );
+  // URL-ийн өдрийг анхны ачаалалтад нэг удаа сонгоно (нээлттэй бол).
+  const pendingDateRef = useRef<string | null>(initialDate ?? null);
   const [month, setMonth] = useState<YearMonth>(startMonth);
   const [days, setDays] = useState<Map<string, DayAvailability>>(new Map());
   const [load, setLoad] = useState<Load>("loading");
@@ -113,15 +129,22 @@ export function BookingFlow({
         return res.json() as Promise<AvailabilityResponse>;
       })
       .then((data) => {
-        setDays(new Map(data.days.map((d) => [d.date, d])));
+        const map = new Map(data.days.map((d) => [d.date, d]));
+        setDays(map);
         setLoad("ready");
+        const pending = pendingDateRef.current;
+        if (pending) {
+          pendingDateRef.current = null;
+          const d = map.get(pending);
+          if (d && d.date >= todayIso && (d.status === "open" || d.status === "few")) setPicked(d);
+        }
       })
       .catch((err: unknown) => {
         if (err instanceof DOMException && err.name === "AbortError") return;
         setLoad("error");
       });
     return () => ctrl.abort();
-  }, [month, reloadKey]);
+  }, [month, reloadKey, todayIso]);
 
   // Шинэ өгөгдөл ирвэл сонгосон өдрийг түүгээр шинэчилнэ; дүүрсэн бол сонголт хүчингүй болно.
   const selectedDay = picked ? (days.get(picked.date) ?? picked) : null;
@@ -131,6 +154,16 @@ export function BookingFlow({
   const slot = effectiveDay?.slots.find((s) => s.id === slotId && s.remaining > 0) ?? null;
   const service = services.find((s) => s.id === serviceId) ?? null;
   const ready = !!(service && effectiveDay && slot);
+
+  // Талбай оруулсан бол spray/self-д урьдчилсан үнэ.
+  const areaNum = Number(contact.areaM2);
+  const estimate =
+    (serviceId === "spray" || serviceId === "self") && contact.areaM2.trim() !== "" && Number.isFinite(areaNum) && areaNum > 0
+      ? {
+          areaM2: areaNum,
+          totalMnt: estimateCost(calculator, { areaM2: areaNum, sprays: 2, mode: serviceId === "self" ? "self" : "crew" }).totalMnt,
+        }
+      : null;
 
   const clearError = useCallback((field: FieldName) => {
     setErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
@@ -193,6 +226,7 @@ export function BookingFlow({
       if (res.status === 201 && body && "id" in body) {
         setSuccess({
           id: body.id,
+          serviceId: parsed.data.serviceId,
           serviceTitle: service?.title ?? "",
           date: parsed.data.date,
           slotLabel: slot?.label ?? "",
@@ -249,6 +283,20 @@ export function BookingFlow({
   }
 
   if (success) {
+    // 2-р цацалтын санал: spray/self, санал болгох огноо улирлын дотор байвал.
+    let secondSpray: { title: string; text: string; cta: string; href: string } | null = null;
+    if (success.serviceId === "spray" || success.serviceId === "self") {
+      const next = addDaysIso(success.date, copy.secondSprayGapDays);
+      const seasonEnd = toIso(parseIso(success.date).year, season.end.month, season.end.day);
+      if (next <= seasonEnd) {
+        secondSpray = {
+          title: copy.secondSprayTitle,
+          text: fillTemplate(copy.secondSprayText, { date: formatDate(next) }),
+          cta: copy.secondSprayCta,
+          href: `/zahialga?service=${success.serviceId}&date=${next}`,
+        };
+      }
+    }
     return (
       <BookingSuccess
         title={copy.successTitle}
@@ -262,6 +310,7 @@ export function BookingFlow({
         date={success.date}
         slotLabel={success.slotLabel}
         name={success.name}
+        secondSpray={secondSpray}
         onReset={reset}
       />
     );
@@ -330,7 +379,8 @@ export function BookingFlow({
       <BookingSummary
         title={copy.summaryTitle}
         priceLabel={copy.priceLabel}
-        priceNote={copy.priceNote}
+        priceNote={estimate ? calculator.note : copy.priceNote}
+        estimate={estimate}
         submitLabel={copy.submitLabel}
         service={service}
         date={effectiveDay?.date ?? null}

@@ -25,3 +25,15 @@ export const bookingInputSchema = z.object({
 });
 
 export type BookingInput = z.infer<typeof bookingInputSchema>;
+
+/** Түрээсийн хүсэлт — /turees маягт (client) ба POST /api/rentals (server). `item` нь pricing.rentals-ийн label-тай таарах ёстой (server шалгана). */
+export const rentalInputSchema = z.object({
+  item: z.string({ message: "Төхөөрөмж сонгоно уу" }).trim().min(1, "Төхөөрөмж сонгоно уу").max(100),
+  date: z.string({ message: "Өдөр сонгоно уу" }).regex(/^\d{4}-\d{2}-\d{2}$/, "Өдөр сонгоно уу"),
+  days: z.coerce.number({ message: "Хоног оруулна уу" }).int("Бүхэл тоо").min(1, "Дор хаяж 1 хоног").max(30, "30 хоногоос ихгүй"),
+  name: bookingInputSchema.shape.name,
+  phone: bookingInputSchema.shape.phone,
+  note: z.string().trim().max(1000).nullable().optional(),
+});
+
+export type RentalInput = z.infer<typeof rentalInputSchema>;

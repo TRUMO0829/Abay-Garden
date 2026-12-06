@@ -4,7 +4,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { BookingFlow } from "@/components/booking/BookingFlow";
-import { initialMonth, todayInUlaanbaatar } from "@/components/booking/calendar-utils";
+import { initialMonth, parseIso, todayInUlaanbaatar } from "@/components/booking/calendar-utils";
+import type { ServiceId } from "@/types";
 import { getSiteContent } from "@/lib/cms/get-content";
 import { getBookingConfig } from "@/lib/cms/booking-config";
 import { Header } from "@/components/site/Header";
@@ -18,10 +19,27 @@ export async function generateMetadata(): Promise<Metadata> {
 // "Өнөөдөр"-өөс хамаардаг (өнгөрсөн өдөр, анхны сар) тул хүсэлт бүрт render хийнэ.
 export const dynamic = "force-dynamic";
 
-export default async function BookingPage() {
-  const [c, cfg] = await Promise.all([getSiteContent(), getBookingConfig()]);
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+export default async function BookingPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [c, cfg, sp] = await Promise.all([getSiteContent(), getBookingConfig(), searchParams]);
   const todayIso = todayInUlaanbaatar();
   const services = cfg.services.filter((s) => s.active);
+
+  // ?service=spray&date=YYYY-MM-DD — буруу утгыг чимээгүй үл тоомсорлоно.
+  const qService = typeof sp.service === "string" ? sp.service : null;
+  const initialServiceId = services.find((s) => s.id === qService)?.id ?? null;
+  const qDate = typeof sp.date === "string" ? sp.date : null;
+  const validDate =
+    qDate && ISO.test(qDate) && !Number.isNaN(Date.parse(`${qDate}T00:00:00Z`)) && qDate >= todayIso ? qDate : null;
+  const startMonth = validDate
+    ? { year: parseIso(validDate).year, month: parseIso(validDate).month }
+    : initialMonth(todayIso, cfg.season);
+  const { unitAreaM2, chemicalPerUnitMnt, laborPerUnitMnt, toolPriceMnt, note } = c.calculator;
 
   return (
     <>
@@ -37,13 +55,18 @@ export default async function BookingPage() {
           <h1 className="mt-2 mb-2 font-display text-3xl font-bold text-forest sm:text-[44px]">{c.booking.title}</h1>
           <p className="mb-8 max-w-[720px] text-[17px] text-muted sm:mb-10 sm:text-lg">{c.booking.intro}</p>
           <BookingFlow
+            key={`${initialServiceId ?? ""}-${validDate ?? ""}`}
             copy={c.booking}
             phone={c.company.phone}
             phoneDisplay={c.company.phoneDisplay}
             services={services}
             timeSlots={cfg.timeSlots}
             todayIso={todayIso}
-            startMonth={initialMonth(todayIso, cfg.season)}
+            startMonth={startMonth}
+            calculator={{ unitAreaM2, chemicalPerUnitMnt, laborPerUnitMnt, toolPriceMnt, note }}
+            season={cfg.season}
+            initialServiceId={initialServiceId as ServiceId | null}
+            initialDate={validDate}
           />
         </Container>
       </main>

@@ -1,5 +1,7 @@
 // Эзэмшигч: abay-garden-67. bookingInputSchema → Supabase `create_booking` (service role). Тохируулаагүй бол mock.
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { getBookingConfig } from "@/lib/cms/booking-config";
+import { notifyNewBooking } from "@/lib/notify";
 import { createAdminClient, isSupabaseConfigured } from "@/lib/supabase/admin";
 import { bookingInputSchema } from "@/lib/validation";
 import { isIsoDate, todayUlaanbaatar } from "@/server/dates";
@@ -65,5 +67,21 @@ export async function POST(req: Request) {
     console.error("[api/bookings]", error.code, error.message);
     return reply({ error: "server" }, 500);
   }
-  return reply({ id: data as string }, 201);
+  const id = data as string;
+  // Мэдэгдэл хариуг саатуулахгүй — хариу илгээгдсэний дараа ажиллана.
+  after(async () => {
+    const { services, timeSlots } = await getBookingConfig();
+    await notifyNewBooking({
+      id,
+      serviceTitle: services.find((s) => s.id === input.serviceId)?.title ?? input.serviceId,
+      date: input.date,
+      slotLabel: timeSlots.find((t) => t.id === input.slotId)?.label ?? input.slotId,
+      name: input.name,
+      phone: input.phone,
+      district: input.district,
+      areaM2: input.areaM2 ?? null,
+      note: input.note || null,
+    });
+  });
+  return reply({ id }, 201);
 }

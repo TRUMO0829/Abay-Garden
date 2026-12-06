@@ -17,6 +17,7 @@ export function BookingSuccess({
   date,
   slotLabel,
   name,
+  secondSpray,
   onReset,
 }: {
   title: string;
@@ -31,6 +32,7 @@ export function BookingSuccess({
   date: string;
   slotLabel: string;
   name: string;
+  secondSpray?: { title: string; text: string; cta: string; href: string } | null;
   onReset: () => void;
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -64,6 +66,16 @@ export function BookingSuccess({
           {phoneDisplay}
         </a>
       </p>
+
+      {secondSpray ? (
+        <div className="mt-6 rounded-tile border border-sun bg-sun-soft p-5 text-left">
+          <h3 className="font-display text-lg font-bold text-forest">{secondSpray.title}</h3>
+          <p className="mt-2 text-[15px] text-ink">{secondSpray.text}</p>
+          <LinkButton href={secondSpray.href} variant="sun" className="mt-4">
+            {secondSpray.cta}
+          </LinkButton>
+        </div>
+      ) : null}
 
       <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
         <LinkButton href="/" variant="primary">

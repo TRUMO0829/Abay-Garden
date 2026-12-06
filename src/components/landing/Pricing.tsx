@@ -1,10 +1,11 @@
+import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getSiteContent } from "@/lib/cms/get-content";
 import { formatMnt } from "@/lib/format";
 
 export async function Pricing() {
-  const { pricing } = await getSiteContent();
+  const { pricing, rental } = await getSiteContent();
   const hasTable = pricing.items.length > 0;
   const hasRentals = pricing.rentals.length > 0;
 
@@ -46,6 +47,12 @@ export async function Pricing() {
                   </div>
                 ))}
               </dl>
+              <Link
+                href="/turees"
+                className="mt-1 inline-flex min-h-11 items-center self-start font-bold text-sun underline underline-offset-4 hover:text-cream"
+              >
+                {rental.linkLabel}
+              </Link>
             </div>
           ) : null}
           <div className="flex flex-col gap-2.5 rounded-card bg-sun p-7 text-ink">

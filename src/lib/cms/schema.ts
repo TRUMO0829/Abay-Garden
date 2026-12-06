@@ -14,12 +14,15 @@ const optionalText = (max = 300) => z.string().trim().max(max);
 const longText = (max = 2000) => text(max);
 const priceMnt = z.coerce.number().int().min(0).max(1_000_000_000);
 const phoneDigits = z.string().regex(/^\d{6,8}$/, "Зөвхөн цифр, 6–8 орон");
+const intIn = (min: number, max: number) => z.coerce.number().int().min(min).max(max);
 
 export const contentSchema = z.object({
   seo: z.object({
     title: text(120),
     description: longText(300),
     ogDescription: longText(300),
+    /** Google Search Console-ийн баталгаажуулах код (content="..." доторх утга). Хоосон бол тавихгүй. */
+    googleVerification: optionalText(100),
   }),
   company: z.object({
     name: text(),
@@ -32,6 +35,11 @@ export const contentSchema = z.object({
     facebook: z.string().trim().url("Холбоос буруу"),
     facebookLabel: text(),
     address: longText(500),
+    /** Хөвөгч "Messenger-ээр бичих" товчны холбоос. Хоосон бол товч нуугдана. */
+    messengerUrl: z.union([z.literal(""), z.string().trim().url("Холбоос буруу")]),
+    messengerLabel: text(40),
+    /** Google Maps-д хайх хаяг/газрын нэр (оффисын газрын зураг). Хоосон бол газрын зураг нуугдана. */
+    mapQuery: optionalText(200),
   }),
   header: z.object({
     ctaLabel: text(40),
@@ -103,6 +111,62 @@ export const contentSchema = z.object({
     /** `{name}` = захиалагчийн нэр */
     successText: longText(500),
     newBookingLabel: text(60),
+    /** 2-р цацалтын санал (амжилтын дэлгэц). `{date}` = санал болгох огноо */
+    secondSprayTitle: text(120),
+    secondSprayText: longText(400),
+    secondSprayCta: text(60),
+    /** 1-р цацалтаас хойш хэдэн хоногийн дараа (40–45 гэж зөвлөдөг) */
+    secondSprayGapDays: intIn(1, 120),
+  }),
+  /** Үнийн тооцоолуур. Тооцоо: lib/calculator.ts → estimateCost() */
+  calculator: z.object({
+    eyebrow: text(80),
+    title: text(160),
+    intro: longText(400),
+    unitAreaM2: intIn(1, 1_000_000),
+    chemicalPerUnitMnt: priceMnt,
+    laborPerUnitMnt: priceMnt,
+    toolPriceMnt: priceMnt,
+    defaultAreaM2: intIn(1, 10_000_000),
+    note: longText(400),
+  }),
+  faq: z.object({
+    eyebrow: text(80),
+    title: text(160),
+    items: z.array(z.object({ q: text(200), a: longText(1500) })).max(20),
+  }),
+  testimonials: z.object({
+    eyebrow: text(80),
+    title: text(160),
+    /** Зөвхөн жинхэнэ сэтгэгдэл. Хоосон бол хэсэг нуугдана. */
+    items: z
+      .array(z.object({ name: text(80), place: optionalText(80), text: longText(800), rating: intIn(1, 5) }))
+      .max(12),
+  }),
+  /** Ажлын зургийн галерей — зургууд cms_media (kind=photo)-оос, энд зөвхөн гарчиг */
+  gallery: z.object({
+    eyebrow: text(80),
+    title: text(160),
+    subtitle: optionalText(300),
+  }),
+  /** Лабораторийн тайлан, гэрчилгээ — файлууд cms_media (kind=document)-оос */
+  documents: z.object({
+    eyebrow: text(80),
+    title: text(160),
+    subtitle: optionalText(300),
+    downloadLabel: text(40),
+  }),
+  /** /turees — тоног төхөөрөмж түрээсийн хүсэлт (төхөөрөмж, үнэ нь pricing.rentals-аас) */
+  rental: z.object({
+    metaTitle: text(80),
+    metaDescription: longText(300),
+    title: text(120),
+    intro: longText(500),
+    submitLabel: text(40),
+    successTitle: text(120),
+    /** `{name}` = захиалагчийн нэр */
+    successText: longText(500),
+    linkLabel: text(60),
   }),
 });
 
@@ -117,6 +181,7 @@ export const contentDefaults: SiteContent = {
     description:
       "Монголын анхны шарилж устгалын мэргэжлийн байгууллага. Шарилжны бодис цацах, хадах, зүлэг тарих, мод засах үйлчилгээ. Өдөр, цагаа сонгож онлайнаар захиалаарай.",
     ogDescription: "Шарилжгүй гудамж, ногоон зүлэгтэй хашаа. 2027 оны захиалга нээлттэй.",
+    googleVerification: "",
   },
   company: {
     name: "Абая Гарден ХХК",
@@ -130,6 +195,9 @@ export const contentDefaults: SiteContent = {
     facebookLabel: "Facebook: Шарилж устгал",
     address:
       "УБ хот, СБД 8-р хороо, Монголын залуучуудын холбоо, 314 тоот (Спортын төв ордны хажууд)",
+    messengerUrl: "https://m.me/sharilj.ustgal",
+    messengerLabel: "Messenger-ээр бичих",
+    mapQuery: "Спортын төв ордон, Улаанбаатар",
   },
   header: {
     ctaLabel: "Захиалах",
@@ -137,6 +205,8 @@ export const contentDefaults: SiteContent = {
       { href: "/#services", label: "Үйлчилгээ" },
       { href: "/#results", label: "Үр дүн" },
       { href: "/#pricing", label: "Үнэ" },
+      { href: "/#calculator", label: "Тооцоолуур" },
+      { href: "/#faq", label: "Асуулт" },
       { href: "/#branches", label: "Салбарууд" },
       { href: "/#contact", label: "Холбоо барих" },
     ],
@@ -240,6 +310,74 @@ export const contentDefaults: SiteContent = {
     successTitle: "Хүсэлт илгээгдлээ",
     successText: "Баярлалаа, {name}. Оператор тантай утсаар холбогдож захиалгыг баталгаажуулна.",
     newBookingLabel: "Шинэ захиалга өгөх",
+    secondSprayTitle: "2-р цацалтаа одоо товлох уу?",
+    secondSprayText:
+      "Шарилжийг бүрэн устгахад 40–45 хоногийн зайтай 2 удаа цацна. Санал болгох огноо: {date}.",
+    secondSprayCta: "2-р цацалт захиалах",
+    secondSprayGapDays: 42,
+  },
+  calculator: {
+    eyebrow: "Тооцоолуур",
+    title: "Талбайнхаа үнийг тооцоол",
+    intro: "Талбайн хэмжээ, цацалтын тоо, хэн цацахаа сонгоход урьдчилсан үнэ гарна.",
+    unitAreaM2: 700,
+    chemicalPerUnitMnt: 66_000,
+    laborPerUnitMnt: 44_000,
+    toolPriceMnt: 55_000,
+    defaultAreaM2: 700,
+    note: "Урьдчилсан тооцоо: 700 м² тутамд жишиг үнээр. Эцсийн үнийг оператор талбайг тодруулж баталгаажуулна.",
+  },
+  faq: {
+    eyebrow: "Түгээмэл асуулт",
+    title: "Асуулт, хариулт",
+    items: [
+      {
+        q: "Бодис хүний эрүүл мэндэд хоргүй юу?",
+        a: "Хүний эрүүл мэндэд сөрөг нөлөөгүй, олон улсын шаардлага хангасан бодис. Байгаль орчны төлөв байдлын үнэлгээний дүгнэлттэй, 2 итгэмжлэгдсэн улсын лабораторийн шинжилгээний тайлантай.",
+      },
+      {
+        q: "Хэдэн удаа цацах шаардлагатай вэ?",
+        a: "40–45 хоногийн зайтай 2 удаа. 1-р цацалтаар тухайн жилийн шарилж 100% үхэж, 90% нь дахин ургана. 2-р цацалтаар тэр ургалт бүрэн үхэж, ердөө 5% л дахин ургана.",
+      },
+      {
+        q: "Хэзээ цацдаг вэ?",
+        a: "5/25 – 9/10 хооронд. Өдөр, цагаа сайтаас сонгож урьдчилан захиалж болно.",
+      },
+      {
+        q: "Өөрөө цацаж болох уу?",
+        a: "Болно. 700 м²-д жилийн 2 удаагийн бодис 132,000₮, цацах багаж 55,000₮. Бодис цацагчийг өдөрт 15,000₮-өөр түрээслэх боломжтой.",
+      },
+      {
+        q: "Орон нутагт үйлчилдэг үү?",
+        a: "9 дүүрэг, 21 аймагт үйлчилдэг, 14 аймагт төлөөлөгчтэй. Бусад газарт бодисыг унаанд тавьж илгээнэ.",
+      },
+    ],
+  },
+  testimonials: {
+    eyebrow: "Сэтгэгдэл",
+    title: "Үйлчлүүлэгчид юу хэлэв",
+    items: [],
+  },
+  gallery: {
+    eyebrow: "Ажлын зураг",
+    title: "Өмнө ба дараа",
+    subtitle: "Бидний хийсэн ажлууд",
+  },
+  documents: {
+    eyebrow: "Баталгаа",
+    title: "Лабораторийн тайлан, дүгнэлт",
+    subtitle: "2 итгэмжлэгдсэн улсын лабораторийн шинжилгээ, байгаль орчны төлөв байдлын үнэлгээний дүгнэлт.",
+    downloadLabel: "Татах (PDF)",
+  },
+  rental: {
+    metaTitle: "Тоног төхөөрөмж түрээс",
+    metaDescription: "Хадуур, зүлэг тэгшлэгч, бодис цацагчийг өдрөөр түрээслэх хүсэлтээ онлайнаар үлдээгээрэй.",
+    title: "Тоног төхөөрөмж түрээслэх",
+    intro: "Төхөөрөмж, өдрөө сонгоод мэдээллээ үлдээгээрэй. Оператор утсаар холбогдож баталгаажуулна.",
+    submitLabel: "Хүсэлт илгээх",
+    successTitle: "Хүсэлт илгээгдлээ",
+    successText: "Баярлалаа, {name}. Оператор тантай утсаар холбогдож түрээсийг баталгаажуулна.",
+    linkLabel: "Онлайнаар түрээслэх →",
   },
 };
 

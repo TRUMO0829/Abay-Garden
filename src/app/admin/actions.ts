@@ -29,6 +29,24 @@ export async function updateBookingStatus(id: string, next: BookingStatus): Prom
   return { ok: true };
 }
 
+export async function updateRentalStatus(id: string, next: BookingStatus): Promise<ActionResult> {
+  if (!isBookingStatus(next)) return { ok: false, message: "Буруу төлөв" };
+  const { supabase } = await requireAdmin();
+  const { data: current } = await supabase.from("rental_requests").select("status").eq("id", id).maybeSingle();
+  if (!current) return { ok: false, message: "Хүсэлт олдсонгүй" };
+  if (!isBookingStatus(current.status) || !statusTransitions[current.status].includes(next)) {
+    return { ok: false, message: "Энэ төлөв рүү шилжүүлэх боломжгүй" };
+  }
+  const { error } = await supabase
+    .from("rental_requests")
+    .update({ status: next })
+    .eq("id", id)
+    .eq("status", current.status);
+  if (error) return { ok: false, message: "Хадгалж чадсангүй" };
+  revalidatePath("/admin/rentals");
+  return { ok: true };
+}
+
 export async function blockDate(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
   const date = String(formData.get("date") ?? "");
   const reason = String(formData.get("reason") ?? "").trim().slice(0, 200) || null;

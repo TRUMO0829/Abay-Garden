@@ -28,7 +28,7 @@ export function MobileMenu({ nav, phone, phoneDisplay, ctaLabel }: Props) {
   const close = () => setOpen(false);
 
   return (
-    <div className="lg:hidden">
+    <div className="xl:hidden">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}

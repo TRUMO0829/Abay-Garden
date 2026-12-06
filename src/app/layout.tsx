@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Montserrat } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { getSiteContent } from "@/lib/cms/get-content";
 import "./globals.css";
 
@@ -10,11 +11,13 @@ const montserrat = Montserrat({
   display: "swap",
 });
 
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+
 /** SEO текст админаас засагдана (CMS `seo`, `company` хэсэг). */
 export async function generateMetadata(): Promise<Metadata> {
   const { seo, company } = await getSiteContent();
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+    metadataBase: new URL(siteUrl),
     title: { default: seo.title, template: `%s | ${company.shortName}` },
     description: seo.description,
     openGraph: {
@@ -25,13 +28,51 @@ export async function generateMetadata(): Promise<Metadata> {
       type: "website",
     },
     icons: { icon: "/logo.jpg" },
+    ...(seo.googleVerification ? { verification: { google: seo.googleVerification } } : {}),
   };
+}
+
+/** Google-д зориулсан бизнесийн мэдээлэл (schema.org LocalBusiness) */
+async function BusinessJsonLd() {
+  const { company, seo, branches } = await getSiteContent();
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name: company.name,
+    alternateName: company.shortName,
+    description: seo.description,
+    url: siteUrl,
+    logo: `${siteUrl}/logo.jpg`,
+    image: `${siteUrl}/logo.jpg`,
+    telephone: `+976${company.phone}`,
+    email: company.email,
+    address: { "@type": "PostalAddress", streetAddress: company.address, addressLocality: "Улаанбаатар", addressCountry: "MN" },
+    areaServed: "MN",
+    sameAs: [company.facebook],
+    ...(branches.items.length
+      ? {
+          contactPoint: branches.items.map((b) => ({
+            "@type": "ContactPoint",
+            telephone: `+976${b.phone}`,
+            contactType: "customer service",
+            areaServed: b.name,
+          })),
+        }
+      : {}),
+  };
+  // "<" escape — JSON доторх текстээр script таг хаагдахгүй
+  const json = JSON.stringify(data).replace(/</g, "\\u003c");
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />;
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="mn">
-      <body className={`${montserrat.variable} antialiased`}>{children}</body>
+      <body className={`${montserrat.variable} antialiased`}>
+        {children}
+        <BusinessJsonLd />
+        <Analytics />
+      </body>
     </html>
   );
 }

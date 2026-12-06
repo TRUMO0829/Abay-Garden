@@ -6,6 +6,7 @@ export function BookingSummary({
   title,
   priceLabel,
   priceNote,
+  estimate,
   submitLabel,
   service,
   date,
@@ -17,6 +18,8 @@ export function BookingSummary({
   title: string;
   priceLabel: string;
   priceNote: string;
+  /** Талбайгаар тооцсон урьдчилсан үнэ (байхгүй бол жишиг үнэ харуулна) */
+  estimate?: { areaM2: number; totalMnt: number } | null;
   submitLabel: string;
   service: Service | null;
   date: string | null;
@@ -37,8 +40,12 @@ export function BookingSummary({
       <SummaryRow label="Өдөр" value={date ? formatDate(date) : undefined} />
       <SummaryRow label="Цаг" value={slotLabel ?? undefined} />
       <div className="flex items-baseline justify-between gap-3 border-t border-forest-2 pt-4">
-        <span className="text-[15px] text-on-forest">{priceLabel}</span>
-        <span className="font-display text-2xl font-extrabold text-sun">{service ? formatMnt(service.priceMnt) : "—"}</span>
+        <span className="text-[15px] text-on-forest">
+          {estimate ? `Урьдчилсан үнэ (${estimate.areaM2.toLocaleString("en-US")} м²)` : priceLabel}
+        </span>
+        <span className="font-display text-2xl font-extrabold text-sun" aria-live="polite">
+          {estimate ? formatMnt(estimate.totalMnt) : service ? formatMnt(service.priceMnt) : "—"}
+        </span>
       </div>
       <p className="text-sm leading-normal text-on-forest-muted">
         {priceNote}

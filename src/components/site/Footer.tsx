@@ -1,6 +1,7 @@
 // Эзэмшигч: abay-garden-b5 — сайтын хөл. Props-гүй async Server Component; `/`, `/zahialga` хоёулаа ашиглана.
 import { Container } from "@/components/ui/Container";
 import { getSiteContent } from "@/lib/cms/get-content";
+import { MessengerButton } from "./MessengerButton";
 import { FacebookIcon, MailIcon, MapPinIcon, PhoneIcon } from "./icons";
 
 export async function Footer() {
@@ -55,6 +56,7 @@ export async function Footer() {
       <div className="border-t border-white/10">
         <Container className="py-6 text-sm text-on-forest-muted">{footer.copyright}</Container>
       </div>
+      <MessengerButton url={company.messengerUrl} label={company.messengerLabel} />
     </footer>
   );
 }

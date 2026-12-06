@@ -2,6 +2,7 @@
 import { BlockedDates } from "@/components/admin/BlockedDates";
 import { BookingFilters } from "@/components/admin/BookingFilters";
 import { BookingList } from "@/components/admin/BookingList";
+import { BookingStats } from "@/components/admin/BookingStats";
 import { getBookingConfig } from "@/lib/cms/booking-config";
 import { getAdminContext } from "@/server/admin-auth";
 import { BOOKING_COLUMNS, isBookingStatus, toBooking, type BookingRow } from "@/server/bookings";
@@ -46,6 +47,10 @@ export default async function AdminBookingsPage({
       <p className="mt-1 text-muted">
         Шинэ: <strong className="text-ink">{newCountRes.count ?? 0}</strong> · Шинэ нь дээрээ
       </p>
+
+      <div className="mt-6">
+        <BookingStats supabase={supabase} config={config} />
+      </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="grid min-w-0 content-start gap-4">

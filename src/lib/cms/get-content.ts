@@ -26,10 +26,29 @@ async function loadContent(): Promise<SiteContent> {
 }
 
 /**
+ * Кэш түлхүүр: schema-д хэсэг/талбар нэмэх бүрт ахиулна (Vercel-ийн data cache deploy хооронд хадгалагддаг).
+ */
+const CACHE_KEY = "cms-content-v2";
+
+const cachedContent = unstable_cache(loadContent, [CACHE_KEY], { tags: [CMS_TAG], revalidate: 3600 });
+
+/**
+ * Хуучин кэшийн утга шинэ schema-гийн хэсэг/талбаргүй байж болох тул анхдагч утгаар нөхнө
+ * (хэсэг бүрийг shallow merge — DB-ийн утга давуу).
+ */
+function withDefaults(c: Partial<SiteContent> | null | undefined): SiteContent {
+  const out = { ...contentDefaults } as Record<ContentKey, unknown>;
+  for (const key of contentKeys) {
+    const v = c?.[key];
+    if (v && typeof v === "object") out[key] = { ...contentDefaults[key], ...v };
+  }
+  return out as SiteContent;
+}
+
+/**
  * Сайтын бүх текст (DB-ийн засвар + анхдагч утга). Server Component / route дотор дуудна.
  * Кэштэй: админ хадгалахад `revalidateTag(CMS_TAG)` дуудагдаж шууд шинэчлэгдэнэ.
  */
-export const getSiteContent = unstable_cache(loadContent, ["cms-content-v1"], {
-  tags: [CMS_TAG],
-  revalidate: 3600,
-});
+export async function getSiteContent(): Promise<SiteContent> {
+  return withDefaults(await cachedContent());
+}

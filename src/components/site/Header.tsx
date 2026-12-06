@@ -26,8 +26,8 @@ export async function Header() {
         </Link>
 
         {header.nav.length > 0 ? (
-          <nav aria-label="Үндсэн цэс" className="hidden lg:block">
-            <ul className="flex items-center gap-7 text-[15px] font-semibold">
+          <nav aria-label="Үндсэн цэс" className="hidden xl:block">
+            <ul className="flex items-center gap-5 text-[15px] 2xl:gap-7 font-semibold">
               {header.nav.map((link) => (
                 <li key={link.href + link.label}>
                   <Link
