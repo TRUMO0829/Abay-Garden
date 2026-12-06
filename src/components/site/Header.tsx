@@ -1,13 +1,15 @@
-// Эзэмшигч: abay-garden-b5 — сайтын толгой. Props-гүй; `/`, `/zahialga` хоёулаа ашиглана.
+// Эзэмшигч: abay-garden-b5 — сайтын толгой. Props-гүй async Server Component; `/`, `/zahialga` хоёулаа ашиглана.
 import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { LinkButton } from "@/components/ui/Button";
-import { company, navLinks } from "@/lib/content";
+import { getSiteContent } from "@/lib/cms/get-content";
 import { PhoneIcon } from "./icons";
 import { MobileMenu } from "./MobileMenu";
 
-export function Header() {
+export async function Header() {
+  const { company, header } = await getSiteContent();
+
   return (
     <header className="relative border-b border-line bg-cream">
       <Container className="flex items-center justify-between gap-4 py-3 sm:py-4">
@@ -23,20 +25,22 @@ export function Header() {
           <span className="font-display text-base font-bold sm:text-lg">{company.shortName}</span>
         </Link>
 
-        <nav aria-label="Үндсэн цэс" className="hidden lg:block">
-          <ul className="flex items-center gap-7 text-[15px] font-semibold">
-            {navLinks.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className="inline-flex min-h-11 items-center text-forest transition-colors hover:text-brand-text"
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        {header.nav.length > 0 ? (
+          <nav aria-label="Үндсэн цэс" className="hidden lg:block">
+            <ul className="flex items-center gap-7 text-[15px] font-semibold">
+              {header.nav.map((link) => (
+                <li key={link.href + link.label}>
+                  <Link
+                    href={link.href}
+                    className="inline-flex min-h-11 items-center text-forest transition-colors hover:text-brand-text"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
 
         <div className="flex items-center gap-3 sm:gap-4">
           <a
@@ -47,9 +51,14 @@ export function Header() {
             {company.phoneDisplay}
           </a>
           <LinkButton href="/zahialga" className="hidden sm:inline-flex">
-            Захиалах
+            {header.ctaLabel}
           </LinkButton>
-          <MobileMenu />
+          <MobileMenu
+            nav={header.nav}
+            phone={company.phone}
+            phoneDisplay={company.phoneDisplay}
+            ctaLabel={header.ctaLabel}
+          />
         </div>
       </Container>
     </header>

@@ -1,14 +1,17 @@
 // Эзэмшигч: abay-garden-41.
-import type { DayAvailability } from "@/types";
-import { timeSlots } from "@/lib/content";
+import type { DayAvailability, TimeSlot } from "@/types";
 import { StepCard } from "./StepCard";
 
 export function SlotPicker({
+  title,
+  timeSlots,
   day,
   value,
   onChange,
   error,
 }: {
+  title: string;
+  timeSlots: TimeSlot[];
   day: DayAvailability | null;
   value: string | null;
   onChange: (slotId: string) => void;
@@ -18,7 +21,7 @@ export function SlotPicker({
   const slots = day?.slots ?? timeSlots.map((s) => ({ id: s.id, label: s.label, remaining: 0 }));
 
   return (
-    <StepCard id="step-slot" title="3. Цаг сонгох" error={error}>
+    <StepCard id="step-slot" title={title} error={error}>
       {!day ? <p className="mb-3 text-[15px] text-muted">Эхлээд өдрөө сонгоно уу.</p> : null}
       <div role="group" aria-labelledby="step-slot" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {slots.map((s) => {

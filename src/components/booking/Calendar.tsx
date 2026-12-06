@@ -30,6 +30,7 @@ const dayStyle: Record<DayStatus | "selected", string> = {
 const tagWord: Partial<Record<DayStatus, string>> = { few: "Цөөн", full: "Дүүрсэн" };
 
 export function Calendar({
+  title,
   month,
   canGoPrev,
   canGoNext,
@@ -42,6 +43,7 @@ export function Calendar({
   onSelect,
   error,
 }: {
+  title: string;
   month: YearMonth;
   canGoPrev: boolean;
   canGoNext: boolean;
@@ -103,7 +105,7 @@ export function Calendar({
   return (
     <StepCard
       id="step-date"
-      title="2. Өдөр сонгох"
+      title={title}
       error={error}
       aside={
         <div className="flex items-center gap-2">

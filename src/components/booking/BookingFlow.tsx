@@ -2,9 +2,9 @@
 // Эзэмшигч: abay-garden-41. Захиалгын урсгал: үйлчилгээ → өдөр → цаг → мэдээлэл → илгээх.
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
-import type { AvailabilityResponse, CreateBookingResponse, DayAvailability, Service, ServiceId } from "@/types";
+import type { AvailabilityResponse, CreateBookingResponse, DayAvailability, Service, ServiceId, TimeSlot } from "@/types";
 import { bookingInputSchema, type BookingInput } from "@/lib/validation";
-import { company } from "@/lib/content";
+import type { SiteContent } from "@/lib/cms/schema";
 import { addMonths, compareMonths, monthRange, parseIso, type YearMonth } from "./calendar-utils";
 import { ServicePicker } from "./ServicePicker";
 import { Calendar } from "./Calendar";
@@ -65,11 +65,20 @@ interface Success {
 }
 
 export function BookingFlow({
+  copy,
+  phone,
+  phoneDisplay,
   services,
+  timeSlots,
   todayIso,
   startMonth,
 }: {
+  /** CMS `booking` хэсэг (админаас засагдана) */
+  copy: SiteContent["booking"];
+  phone: string;
+  phoneDisplay: string;
   services: Service[];
+  timeSlots: TimeSlot[];
   todayIso: string;
   startMonth: YearMonth;
 }) {
@@ -219,10 +228,10 @@ export function BookingFlow({
       } else if (res.status === 429 || code === "rate_limited") {
         setFormError("Хэт олон хүсэлт илгээлээ, түр хүлээгээд дахин оролдоно уу.");
       } else {
-        setFormError(`Захиалга илгээхэд алдаа гарлаа. Дахин оролдох эсвэл ${company.phoneDisplay} утсаар холбогдоно уу.`);
+        setFormError(`Захиалга илгээхэд алдаа гарлаа. Дахин оролдох эсвэл ${phoneDisplay} утсаар холбогдоно уу.`);
       }
     } catch {
-      setFormError(`Сүлжээний алдаа гарлаа. Интернэтээ шалгаад дахин оролдох эсвэл ${company.phoneDisplay} утсаар холбогдоно уу.`);
+      setFormError(`Сүлжээний алдаа гарлаа. Интернэтээ шалгаад дахин оролдох эсвэл ${phoneDisplay} утсаар холбогдоно уу.`);
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
@@ -242,6 +251,12 @@ export function BookingFlow({
   if (success) {
     return (
       <BookingSuccess
+        title={copy.successTitle}
+        text={copy.successText}
+        newBookingLabel={copy.newBookingLabel}
+        backLabel={copy.backLink}
+        phone={phone}
+        phoneDisplay={phoneDisplay}
         bookingId={success.id}
         serviceTitle={success.serviceTitle}
         date={success.date}
@@ -261,6 +276,7 @@ export function BookingFlow({
       </div>
       <div className="flex min-w-0 flex-col gap-6">
         <ServicePicker
+          title={copy.stepService}
           services={services}
           value={serviceId}
           error={errors.serviceId}
@@ -270,6 +286,7 @@ export function BookingFlow({
           }}
         />
         <Calendar
+          title={copy.stepDate}
           month={month}
           canGoPrev={compareMonths(month, todayMonth) > 0}
           canGoNext={compareMonths(month, addMonths(todayMonth, MAX_MONTHS_AHEAD)) < 0}
@@ -288,6 +305,8 @@ export function BookingFlow({
           }}
         />
         <SlotPicker
+          title={copy.stepSlot}
+          timeSlots={timeSlots}
           day={effectiveDay}
           value={slot?.id ?? null}
           error={errors.slotId}
@@ -298,6 +317,7 @@ export function BookingFlow({
           }}
         />
         <ContactFields
+          title={copy.stepContact}
           values={contact}
           errors={errors}
           onChange={(field: ContactField, value) => {
@@ -308,6 +328,10 @@ export function BookingFlow({
       </div>
 
       <BookingSummary
+        title={copy.summaryTitle}
+        priceLabel={copy.priceLabel}
+        priceNote={copy.priceNote}
+        submitLabel={copy.submitLabel}
         service={service}
         date={effectiveDay?.date ?? null}
         slotLabel={slot?.label ?? null}

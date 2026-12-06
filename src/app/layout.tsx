@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Montserrat } from "next/font/google";
+import { getSiteContent } from "@/lib/cms/get-content";
 import "./globals.css";
 
 /** Montserrat — гарчиг ба текст хоёуланд (кирилл дэмждэг, variable font) */
@@ -9,23 +10,23 @@ const montserrat = Montserrat({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-  title: {
-    default: "Абая Гарден — Шарилж устгал",
-    template: "%s | Абая Гарден",
-  },
-  description:
-    "Монголын анхны шарилж устгалын мэргэжлийн байгууллага. Шарилжны бодис цацах, хадах, зүлэг тарих, мод засах үйлчилгээ. Өдөр, цагаа сонгож онлайнаар захиалаарай.",
-  openGraph: {
-    title: "Абая Гарден — Шарилж устгал",
-    description: "Шарилжгүй гудамж, ногоон зүлэгтэй хашаа. 2027 оны захиалга нээлттэй.",
-    images: ["/logo.jpg"],
-    locale: "mn_MN",
-    type: "website",
-  },
-  icons: { icon: "/logo.jpg" },
-};
+/** SEO текст админаас засагдана (CMS `seo`, `company` хэсэг). */
+export async function generateMetadata(): Promise<Metadata> {
+  const { seo, company } = await getSiteContent();
+  return {
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+    title: { default: seo.title, template: `%s | ${company.shortName}` },
+    description: seo.description,
+    openGraph: {
+      title: seo.title,
+      description: seo.ogDescription,
+      images: ["/logo.jpg"],
+      locale: "mn_MN",
+      type: "website",
+    },
+    icons: { icon: "/logo.jpg" },
+  };
+}
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

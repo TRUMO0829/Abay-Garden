@@ -4,18 +4,20 @@ import { formatMnt } from "@/lib/format";
 import { StepCard } from "./StepCard";
 
 export function ServicePicker({
+  title,
   services,
   value,
   onChange,
   error,
 }: {
+  title: string;
   services: Service[];
   value: ServiceId | null;
   onChange: (id: ServiceId) => void;
   error?: string;
 }) {
   return (
-    <StepCard id="step-service" title="1. Үйлчилгээ сонгох" error={error}>
+    <StepCard id="step-service" title={title} error={error}>
       <div role="group" aria-labelledby="step-service" className="grid gap-3 sm:grid-cols-2">
         {services.map((s) => {
           const selected = s.id === value;

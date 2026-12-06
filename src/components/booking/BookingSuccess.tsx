@@ -2,10 +2,16 @@
 // Эзэмшигч: abay-garden-41. Амжилттай илгээсний дараах дэлгэц.
 import { useEffect, useRef } from "react";
 import { LinkButton } from "@/components/ui/Button";
-import { company } from "@/lib/content";
 import { formatDate } from "@/lib/format";
+import { fillTemplate } from "@/lib/cms/schema";
 
 export function BookingSuccess({
+  title,
+  text,
+  newBookingLabel,
+  backLabel,
+  phone,
+  phoneDisplay,
   bookingId,
   serviceTitle,
   date,
@@ -13,6 +19,13 @@ export function BookingSuccess({
   name,
   onReset,
 }: {
+  title: string;
+  /** `{name}` placeholder-тэй */
+  text: string;
+  newBookingLabel: string;
+  backLabel: string;
+  phone: string;
+  phoneDisplay: string;
   bookingId: string;
   serviceTitle: string;
   date: string;
@@ -31,10 +44,10 @@ export function BookingSuccess({
         </svg>
       </div>
       <h2 id="success-title" ref={headingRef} tabIndex={-1} className="font-display text-2xl font-bold text-forest outline-none sm:text-3xl">
-        Хүсэлт илгээгдлээ
+        {title}
       </h2>
       <p className="mt-3 text-[17px] text-muted">
-        Баярлалаа, {name}. Оператор тантай утсаар холбогдож захиалгыг баталгаажуулна.
+        {fillTemplate(text, { name })}
       </p>
 
       <dl className="mt-6 grid gap-3 rounded-tile bg-mint-2 p-5 text-left sm:grid-cols-3">
@@ -47,21 +60,21 @@ export function BookingSuccess({
       </p>
       <p className="mt-1 text-sm text-muted">
         Асуух зүйл байвал:{" "}
-        <a href={`tel:${company.phone}`} className="font-bold text-forest underline hover:text-brand-text">
-          {company.phoneDisplay}
+        <a href={`tel:${phone}`} className="font-bold text-forest underline hover:text-brand-text">
+          {phoneDisplay}
         </a>
       </p>
 
       <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
         <LinkButton href="/" variant="primary">
-          Нүүр хуудас руу буцах
+          {backLabel.replace(/^←\s*/, "")}
         </LinkButton>
         <button
           type="button"
           onClick={onReset}
           className="inline-flex min-h-11 items-center justify-center rounded-full border-2 border-forest bg-white px-5 text-[15px] font-bold text-forest transition-colors hover:bg-mint"
         >
-          Шинэ захиалга өгөх
+          {newBookingLabel}
         </button>
       </div>
     </section>

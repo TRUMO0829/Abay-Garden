@@ -1,12 +1,9 @@
-import { bookingServices, timeSlots } from "@/lib/content";
 import { formatDate, formatPhone } from "@/lib/format";
 import { statusTransitions } from "@/server/bookings";
 import type { Booking } from "@/types";
 import { StatusActions } from "./StatusActions";
 import { StatusBadge } from "./StatusBadge";
 
-const serviceTitle = (id: string) => bookingServices.find((s) => s.id === id)?.title ?? id;
-const slotLabel = (id: string) => timeSlots.find((s) => s.id === id)?.label ?? id;
 const createdFmt = new Intl.DateTimeFormat("mn-MN", {
   timeZone: "Asia/Ulaanbaatar",
   month: "2-digit",
@@ -24,7 +21,15 @@ function PhoneIcon() {
   );
 }
 
-export function BookingList({ bookings }: { bookings: Booking[] }) {
+export function BookingList({
+  bookings,
+  serviceTitles,
+  slotLabels,
+}: {
+  bookings: Booking[];
+  serviceTitles: Record<string, string>;
+  slotLabels: Record<string, string>;
+}) {
   if (bookings.length === 0) {
     return (
       <p className="rounded-card border border-dashed border-line bg-white p-10 text-center text-muted">
@@ -39,9 +44,9 @@ export function BookingList({ bookings }: { bookings: Booking[] }) {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="font-display text-lg font-bold text-forest">
-                {formatDate(b.date)} · {slotLabel(b.slotId)}
+                {formatDate(b.date)} · {slotLabels[b.slotId] ?? b.slotId}
               </p>
-              <p className="mt-1 text-sm font-semibold text-brand-text">{serviceTitle(b.serviceId)}</p>
+              <p className="mt-1 text-sm font-semibold text-brand-text">{serviceTitles[b.serviceId] ?? b.serviceId}</p>
             </div>
             <StatusBadge status={b.status} />
           </div>

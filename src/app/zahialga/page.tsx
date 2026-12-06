@@ -1,30 +1,27 @@
 // Эзэмшигч: abay-garden-41 — захиалгын хуудас (дизайны "Захиалга" artboard).
+// Текст: CMS `booking` хэсэг (getSiteContent); үйлчилгээ, цаг, улирал: DB (getBookingConfig).
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { BookingFlow } from "@/components/booking/BookingFlow";
-import {
-  initialMonth,
-  todayInUlaanbaatar,
-} from "@/components/booking/calendar-utils";
-import { bookingServices } from "@/lib/content";
+import { initialMonth, todayInUlaanbaatar } from "@/components/booking/calendar-utils";
+import { getSiteContent } from "@/lib/cms/get-content";
+import { getBookingConfig } from "@/lib/cms/booking-config";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 
-export const metadata: Metadata = {
-  title: "Захиалга өгөх",
-  description:
-    "Шарилж устгал, хадалт, мод засах үйлчилгээгээ өдөр, цагаа сонгоод онлайнаар захиалаарай.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await getSiteContent();
+  return { title: c.booking.metaTitle, description: c.booking.metaDescription };
+}
 
 // "Өнөөдөр"-өөс хамаардаг (өнгөрсөн өдөр, анхны сар) тул хүсэлт бүрт render хийнэ.
 export const dynamic = "force-dynamic";
 
-export default function BookingPage() {
+export default async function BookingPage() {
+  const [c, cfg] = await Promise.all([getSiteContent(), getBookingConfig()]);
   const todayIso = todayInUlaanbaatar();
-  const services = bookingServices
-    .filter((s) => s.active)
-    .sort((a, b) => a.sort - b.sort);
+  const services = cfg.services.filter((s) => s.active);
 
   return (
     <>
@@ -35,19 +32,18 @@ export default function BookingPage() {
             href="/"
             className="inline-flex min-h-11 items-center text-[15px] font-semibold text-forest underline-offset-4 hover:text-brand-text hover:underline"
           >
-            ← Нүүр хуудас руу буцах
+            {c.booking.backLink}
           </Link>
-          <h1 className="mt-2 mb-2 font-display text-3xl font-bold text-forest sm:text-[44px]">
-            Захиалга өгөх
-          </h1>
-          <p className="mb-8 max-w-[720px] text-[17px] text-muted sm:mb-10 sm:text-lg">
-            Үйлчилгээ, өдөр, цагаа сонгоод мэдээллээ үлдээгээрэй. Оператор
-            утсаар холбогдож баталгаажуулна.
-          </p>
+          <h1 className="mt-2 mb-2 font-display text-3xl font-bold text-forest sm:text-[44px]">{c.booking.title}</h1>
+          <p className="mb-8 max-w-[720px] text-[17px] text-muted sm:mb-10 sm:text-lg">{c.booking.intro}</p>
           <BookingFlow
+            copy={c.booking}
+            phone={c.company.phone}
+            phoneDisplay={c.company.phoneDisplay}
             services={services}
+            timeSlots={cfg.timeSlots}
             todayIso={todayIso}
-            startMonth={initialMonth(todayIso)}
+            startMonth={initialMonth(todayIso, cfg.season)}
           />
         </Container>
       </main>

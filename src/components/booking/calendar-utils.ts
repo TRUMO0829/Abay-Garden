@@ -1,6 +1,11 @@
 // Эзэмшигч: abay-garden-41. Хуанлийн огнооны туслах функцууд (UTC-ээр тооцож, цагийн бүсийн алдаанаас сэргийлнэ).
-import { season } from "@/lib/content";
 import type { DayStatus } from "@/types";
+
+/** Цацалтын улирал (сар, өдөр) — `getBookingConfig().season`-тэй ижил хэлбэр */
+export interface Season {
+  start: { month: number; day: number };
+  end: { month: number; day: number };
+}
 
 export interface YearMonth {
   year: number;
@@ -56,7 +61,7 @@ export function todayInUlaanbaatar(now = new Date()): string {
 }
 
 /** Анх харуулах сар: улирал дотор бол энэ сар, улирлын өмнө бол энэ жилийн эхлэх сар, дараа бол дараа жилийнх. */
-export function initialMonth(todayIso: string): YearMonth {
+export function initialMonth(todayIso: string, season: Season): YearMonth {
   const { year, month, day } = parseIso(todayIso);
   const md = month * 100 + day;
   const start = season.start.month * 100 + season.start.day;

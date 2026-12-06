@@ -2,12 +2,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LoginForm } from "@/components/admin/LoginForm";
-import { company } from "@/lib/content";
+import { getSiteContent } from "@/lib/cms/get-content";
 import { isSupabaseAuthConfigured } from "@/server/supabase-env";
 
 export const metadata: Metadata = { title: "Админ нэвтрэх", robots: { index: false, follow: false } };
 
-export default function AdminLoginPage() {
+export default async function AdminLoginPage() {
+  const { company } = await getSiteContent();
   return (
     <main className="flex min-h-dvh items-center justify-center bg-mint-2 px-5 py-12">
       <div className="w-full max-w-md rounded-card border border-line bg-white p-8 shadow-sm sm:p-10">

@@ -16,10 +16,12 @@ const fieldClass =
   "rounded-field border bg-white px-3.5 text-base text-ink placeholder:text-muted/70 focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-brand";
 
 export function ContactFields({
+  title,
   values,
   errors,
   onChange,
 }: {
+  title: string;
   values: ContactValues;
   errors: Partial<Record<ContactField, string>>;
   onChange: (field: ContactField, value: string) => void;
@@ -34,7 +36,7 @@ export function ContactFields({
   });
 
   return (
-    <StepCard id="step-contact" title="4. Таны мэдээлэл">
+    <StepCard id="step-contact" title={title}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Нэр" field="name" error={errors.name}>
           <Input {...props("name")} type="text" placeholder="Таны нэр" autoComplete="name" required />

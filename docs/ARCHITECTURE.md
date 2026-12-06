@@ -15,12 +15,12 @@
 ## Файл эзэмшил (БУСДЫН ФАЙЛЫГ ЗАСАХГҮЙ)
 | Session | Эзэмших |
 |---|---|
-| **abay-garden-45** (зохицуулагч) | `src/types/*`, `src/lib/*`, `src/components/ui/*`, `src/app/globals.css`, `src/app/layout.tsx`, `docs/*`, `CLAUDE.md`, `package.json` |
+| **abay-garden-website-architecture** (зохицуулагч, хуучнаар abay-garden-45) | `src/types/*`, `src/lib/*`, `src/components/ui/*`, `src/app/globals.css`, `src/app/layout.tsx`, `docs/*`, `CLAUDE.md`, `package.json` |
 | **abay-garden-b5** (нүүр хуудас) | `src/app/page.tsx`, `src/components/site/*` (Header, Footer), `src/components/landing/*` |
 | **abay-garden-41** (захиалгын UI) | `src/app/zahialga/*`, `src/components/booking/*` |
 | **abay-garden-67** (backend, админ) | `src/app/api/*`, `src/server/*`, `src/app/admin/*`, `src/components/admin/*`, `src/middleware.ts`, `supabase/*` |
 
-- Гэрээний файл (`src/types`, `src/lib`, `components/ui`) өөрчлөх, эсвэл **npm пакет нэмэх** хэрэгтэй бол abay-garden-45 руу мессеж илгээнэ.
+- Гэрээний файл (`src/types`, `src/lib`, `components/ui`) өөрчлөх, эсвэл **npm пакет нэмэх** хэрэгтэй бол abay-garden-website-architecture руу мессеж илгээнэ.
 - Header/Footer-ийг b5 хийнэ; `/zahialga` ба бусад хуудас `@/components/site/Header`, `Footer`-ийг import хийж ашиглана.
 
 ## Гэрээ
@@ -30,8 +30,16 @@
 ### Validation — `src/lib/validation.ts`
 `bookingInputSchema` (zod) — маягт (client) ба `POST /api/bookings` (server) хоёулаа ашиглана.
 
-### Контент — `src/lib/content.ts`
-`company`, `sprayFacts`, `stats`, `serviceCards`, `prices`, `rentals`, `branches`, `navLinks`, `bookingServices`, `timeSlots`, `season`. Текстийг компонент дотор хатуу бичихгүй — эндээс авна.
+### Контент (CMS) — `src/lib/cms/*` — админаас засагдана
+- `schema.ts` — `contentSchema` (zod), `contentDefaults`, `SiteContent`, `ContentKey`, `fillTemplate()`, `parseSection()`. Хэсгүүд: `seo`, `company`, `header`, `hero`, `stats`, `services`, `pricing`, `branches`, `cta`, `footer`, `booking`.
+- `get-content.ts` — `await getSiteContent()` → `SiteContent` (**server-only**, кэш tag `cms`). DB-д мөр байхгүй/буруу бол анхдагч утга.
+- `save.ts` — `saveContentSection(key, data, userId)`, `resetContentSection(key)` (**дуудагч `requireAdmin()` хийнэ**), хадгалахад `revalidateTag("cms")`.
+- `fields.ts` — `sectionDefs`: админы маягтын тодорхойлолт (монгол шошго, төрөл, жагсаалтын талбар) — засварлагчийг үүнээс автоматаар үүсгэнэ.
+- `booking-config.ts` — `await getBookingConfig()` → `{services, timeSlots, season}` DB-ээс (`services`, `time_slots`, `settings`), кэш tag `booking-config`. Админ эдгээрийг өөрчлөхөд `revalidateTag(BOOKING_CONFIG_TAG)`.
+- DB: `cms_content(key, data jsonb, updated_at, updated_by)` — `0004_cms_content` (RLS: зөвхөн админ; сайт service role-оор уншина). ⚠️ `site_content` нэртэй хүснэгт өөр сайтынх.
+
+**Дүрэм:** сайтад харагдах текстийг компонентод хатуу бичихгүй, `@/lib/content`-ийн `company`/`stats`/… -г шууд import хийхгүй — Server Component-д `getSiteContent()`, client component-д props-оор дамжуулна. Жижиг UI шошго (алдааны мессеж, aria, placeholder, "Сонгоогүй") кодонд үлдэж болно.
+`src/lib/content.ts` — зөвхөн fallback (`bookingServices`, `timeSlots`, `season` — DB холбогдоогүй үед) болон хуучин экспорт; шинэ кодонд ашиглахгүй.
 
 ### Туслах — `src/lib/format.ts`
 `formatMnt(132000) → "132,000₮"`, `formatDate`, `formatPhone`.

@@ -1,10 +1,10 @@
-// Эзэмшигч: abay-garden-b5 — сайтын хөл. Props-гүй; `/`, `/zahialga` хоёулаа ашиглана.
+// Эзэмшигч: abay-garden-b5 — сайтын хөл. Props-гүй async Server Component; `/`, `/zahialga` хоёулаа ашиглана.
 import { Container } from "@/components/ui/Container";
-import { company } from "@/lib/content";
+import { getSiteContent } from "@/lib/cms/get-content";
 import { FacebookIcon, MailIcon, MapPinIcon, PhoneIcon } from "./icons";
 
-export function Footer() {
-  const year = new Date().getFullYear();
+export async function Footer() {
+  const { company, footer } = await getSiteContent();
 
   return (
     <footer id="contact" className="scroll-mt-4 bg-deep text-on-forest">
@@ -17,7 +17,7 @@ export function Footer() {
         </div>
 
         <div className="flex flex-col gap-2.5 text-base leading-relaxed">
-          <h2 className="font-bold text-cream">Оффис</h2>
+          <h2 className="font-bold text-cream">{footer.officeTitle}</h2>
           <p className="flex gap-2">
             <MapPinIcon size={20} className="mt-0.5 shrink-0 text-on-forest-muted" />
             <span>{company.address}</span>
@@ -25,7 +25,7 @@ export function Footer() {
         </div>
 
         <div className="flex flex-col gap-1 text-base">
-          <h2 className="mb-1.5 font-bold text-cream">Холбоо барих</h2>
+          <h2 className="mb-1.5 font-bold text-cream">{footer.contactTitle}</h2>
           <a
             href={`tel:${company.phone}`}
             className="inline-flex min-h-11 items-center gap-2 text-cream hover:text-sun"
@@ -47,15 +47,13 @@ export function Footer() {
             className="inline-flex min-h-11 items-center gap-2 text-on-forest-muted underline underline-offset-2 hover:text-cream"
           >
             <FacebookIcon size={18} className="shrink-0" />
-            Facebook: Шарилж устгал
+            {company.facebookLabel}
           </a>
         </div>
       </Container>
 
       <div className="border-t border-white/10">
-        <Container className="py-6 text-sm text-on-forest-muted">
-          © {year} {company.name}
-        </Container>
+        <Container className="py-6 text-sm text-on-forest-muted">{footer.copyright}</Container>
       </div>
     </footer>
   );

@@ -2,22 +2,24 @@ import type { ComponentType } from "react";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { GrassIcon, SprayIcon, ToolIcon, TreeIcon } from "@/components/site/icons";
-import { serviceCards } from "@/lib/content";
-import { landingCopy } from "./copy";
+import { getSiteContent } from "@/lib/cms/get-content";
 
-/** serviceCards-ийн дарааллаар: бодис, хадах/зүлэг, мод, түрээс */
+/** Карт бүрийн icon — дарааллаар давтагдана (бодис, хадах/зүлэг, мод, түрээс) */
 const icons: ComponentType<{ size?: number }>[] = [SprayIcon, GrassIcon, TreeIcon, ToolIcon];
 
-export function Services() {
+export async function Services() {
+  const { services } = await getSiteContent();
+  if (services.items.length === 0) return null;
+
   return (
     <section id="services" className="scroll-mt-4 py-16 sm:py-[72px]">
       <Container>
-        <SectionHeading eyebrow={landingCopy.services.eyebrow} title={landingCopy.services.title} />
+        <SectionHeading eyebrow={services.eyebrow} title={services.title} />
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {serviceCards.map((card, i) => {
-            const Icon = icons[i] ?? SprayIcon;
+          {services.items.map((card, i) => {
+            const Icon = icons[i % icons.length];
             return (
-              <li key={card.title} className="flex flex-col gap-3.5 rounded-card border border-line bg-white p-7">
+              <li key={i} className="flex flex-col gap-3.5 rounded-card border border-line bg-white p-7">
                 <div className="flex size-[52px] items-center justify-center rounded-tile bg-mint text-brand-text">
                   <Icon size={26} />
                 </div>

@@ -1,12 +1,18 @@
 "use client";
-// Эзэмшигч: abay-garden-b5 — гар утасны цэс (Header-ийн цорын ганц client хэсэг).
+// Эзэмшигч: abay-garden-b5 — гар утасны цэс (Header-ийн цорын ганц client хэсэг). Текстийг props-оор авна.
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { buttonClass } from "@/components/ui/Button";
-import { company, navLinks } from "@/lib/content";
 import { CloseIcon, MenuIcon, PhoneIcon } from "./icons";
 
-export function MobileMenu() {
+type Props = {
+  nav: { href: string; label: string }[];
+  phone: string;
+  phoneDisplay: string;
+  ctaLabel: string;
+};
+
+export function MobileMenu({ nav, phone, phoneDisplay, ctaLabel }: Props) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
 
@@ -40,9 +46,9 @@ export function MobileMenu() {
         className="absolute inset-x-0 top-full z-40 border-b border-line bg-cream shadow-lg"
       >
         <nav aria-label="Үндсэн цэс" className="mx-auto flex max-w-[1240px] flex-col px-5 py-4 sm:px-8">
-          {navLinks.map((link) => (
+          {nav.map((link) => (
             <Link
-              key={link.href}
+              key={link.href + link.label}
               href={link.href}
               onClick={close}
               className="flex min-h-12 items-center border-b border-line text-[17px] font-semibold text-forest hover:text-brand-text"
@@ -52,15 +58,15 @@ export function MobileMenu() {
           ))}
           <div className="mt-4 flex flex-col gap-3">
             <a
-              href={`tel:${company.phone}`}
+              href={`tel:${phone}`}
               onClick={close}
               className="inline-flex min-h-12 items-center gap-2 text-[17px] font-bold text-forest"
             >
               <PhoneIcon size={20} className="text-brand-text" />
-              {company.phoneDisplay}
+              {phoneDisplay}
             </a>
             <Link href="/zahialga" onClick={close} className={buttonClass("primary", "lg", "w-full")}>
-              Захиалах
+              {ctaLabel}
             </Link>
           </div>
         </nav>

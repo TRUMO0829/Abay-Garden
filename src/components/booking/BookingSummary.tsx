@@ -1,9 +1,12 @@
 // Эзэмшигч: abay-garden-41. Баруун талын (утсан дээр доод) хураангуй самбар.
 import type { Service } from "@/types";
 import { formatDate, formatMnt } from "@/lib/format";
-import { sprayFacts } from "@/lib/content";
 
 export function BookingSummary({
+  title,
+  priceLabel,
+  priceNote,
+  submitLabel,
   service,
   date,
   slotLabel,
@@ -11,6 +14,10 @@ export function BookingSummary({
   submitting,
   formError,
 }: {
+  title: string;
+  priceLabel: string;
+  priceNote: string;
+  submitLabel: string;
   service: Service | null;
   date: string | null;
   slotLabel: string | null;
@@ -24,17 +31,17 @@ export function BookingSummary({
       className="flex flex-col gap-[18px] rounded-card bg-forest p-6 text-cream sm:p-7 lg:sticky lg:top-6"
     >
       <h2 id="summary-title" className="font-display text-xl font-bold">
-        Захиалгын хураангуй
+        {title}
       </h2>
       <SummaryRow label="Үйлчилгээ" value={service?.title} />
       <SummaryRow label="Өдөр" value={date ? formatDate(date) : undefined} />
       <SummaryRow label="Цаг" value={slotLabel ?? undefined} />
       <div className="flex items-baseline justify-between gap-3 border-t border-forest-2 pt-4">
-        <span className="text-[15px] text-on-forest">Жишиг үнэ (700 м²)</span>
+        <span className="text-[15px] text-on-forest">{priceLabel}</span>
         <span className="font-display text-2xl font-extrabold text-sun">{service ? formatMnt(service.priceMnt) : "—"}</span>
       </div>
       <p className="text-sm leading-normal text-on-forest-muted">
-        Эцсийн үнийг талбайн хэмжээгээр оператор тооцоолно. {sprayFacts.schedule}
+        {priceNote}
       </p>
 
       {formError ? (
@@ -59,7 +66,7 @@ export function BookingSummary({
             Илгээж байна…
           </>
         ) : (
-          "Захиалга илгээх"
+          submitLabel
         )}
       </button>
       {!ready ? (
