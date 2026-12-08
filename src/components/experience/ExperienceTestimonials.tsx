@@ -1,10 +1,10 @@
+// Эзэмшигч: abay-garden-41. Сэтгэгдэл (landing/Testimonials.tsx-ийн аргаар) — хоосон бол нуугдана.
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { StarIcon } from "@/components/site/icons";
-import { getSiteContent } from "@/lib/cms/get-content";
+import type { SiteContent } from "@/lib/cms/schema";
 
-export async function Testimonials() {
-  const { testimonials } = await getSiteContent();
+export function ExperienceTestimonials({ testimonials }: { testimonials: SiteContent["testimonials"] }) {
   if (testimonials.items.length === 0) return null;
 
   return (

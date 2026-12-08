@@ -33,6 +33,7 @@ export interface Booking {
   slotId: string;
   name: string;
   phone: string;
+  /** Дэлгэрэнгүй хаяг (талбарын нэр түүхэн шалтгаанаар `district`) */
   district: string;
   areaM2: number | null;
   note: string | null;

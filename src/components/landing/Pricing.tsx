@@ -4,21 +4,26 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getSiteContent } from "@/lib/cms/get-content";
 import { formatMnt } from "@/lib/format";
 
-export async function Pricing() {
+/** `hideHeading` — /une дээр PageHeader гарчгийг харуулдаг тул; subtitle жижиг мөрөөр үлдэнэ */
+export async function Pricing({ hideHeading = false }: { hideHeading?: boolean }) {
   const { pricing, rental } = await getSiteContent();
   const hasTable = pricing.items.length > 0;
   const hasRentals = pricing.rentals.length > 0;
 
   return (
     <section id="pricing" className="scroll-mt-4 bg-mint-2">
-      <Container className={`grid gap-8 py-16 sm:py-[88px] ${hasTable ? "lg:grid-cols-[1.6fr_1fr]" : ""}`}>
+      <Container className={`grid gap-8 ${hideHeading ? "py-12 sm:py-16" : "py-16 sm:py-[88px]"} ${hasTable ? "lg:grid-cols-[1.6fr_1fr]" : ""}`}>
         <div className="min-w-0">
-          <SectionHeading
-            eyebrow={pricing.eyebrow}
-            title={pricing.title}
-            subtitle={pricing.subtitle || undefined}
-            className={hasTable ? "mb-7!" : "mb-0!"}
-          />
+          {hideHeading ? (
+            pricing.subtitle ? <p className="mb-4 text-[17px] font-semibold text-muted">{pricing.subtitle}</p> : null
+          ) : (
+            <SectionHeading
+              eyebrow={pricing.eyebrow}
+              title={pricing.title}
+              subtitle={pricing.subtitle || undefined}
+              className={hasTable ? "mb-7!" : "mb-0!"}
+            />
+          )}
           {hasTable ? (
             <dl className="overflow-hidden rounded-card border border-line bg-white">
               {pricing.items.map((p, i) => (

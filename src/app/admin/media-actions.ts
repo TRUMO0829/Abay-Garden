@@ -71,3 +71,28 @@ export async function deleteMedia(id: string): Promise<MediaResult> {
   changed();
   return { ok: true };
 }
+
+/** Дарааллыг нэг алхам зөөнө: тухайн төрлийн жагсаалтыг дахин дугаарлана (sort = 10, 20, …). */
+export async function moveMedia(id: string, dir: -1 | 1): Promise<MediaResult> {
+  const { supabase } = await requireAdmin();
+  const { data: row } = await supabase.from("cms_media").select("kind").eq("id", id).maybeSingle();
+  if (!row) return { ok: false, message: "Олдсонгүй" };
+  const { data: list, error } = await supabase
+    .from("cms_media")
+    .select("id")
+    .eq("kind", row.kind)
+    .order("sort")
+    .order("created_at", { ascending: false });
+  if (error || !list) return { ok: false, message: "Уншиж чадсангүй" };
+  const ids = list.map((r) => r.id as string);
+  const i = ids.indexOf(id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= ids.length) return { ok: true };
+  [ids[i], ids[j]] = [ids[j], ids[i]];
+  for (let k = 0; k < ids.length; k++) {
+    const { error: e } = await supabase.from("cms_media").update({ sort: (k + 1) * 10 }).eq("id", ids[k]);
+    if (e) return { ok: false, message: "Дараалал хадгалж чадсангүй" };
+  }
+  changed();
+  return { ok: true };
+}

@@ -2,13 +2,18 @@
 // Эзэмшигч: abay-garden-67. Нэвтэрсэн админы browser client-аар storage руу шууд upload (RLS) → server action мөр бичнэ.
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type FormEvent } from "react";
-import { deleteMedia, recordMedia, updateMedia } from "@/app/admin/media-actions";
+import { deleteMedia, moveMedia, recordMedia, updateMedia } from "@/app/admin/media-actions";
 import { createClient } from "@/lib/supabase/client";
 import type { MediaItem, MediaKind } from "@/types";
 import { inputClass, Panel } from "./settings-ui";
 
 const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf" };
-const kindLabel: Record<MediaKind, string> = { photo: "Зураг", document: "Баримт бичиг (PDF)" };
+const kindLabel: Record<MediaKind, string> = { photo: "Постер (хийсэн ажил)", document: "Баримт бичиг (PDF)" };
+const kindHint: Record<MediaKind, string> = {
+  photo: "Босоо 3:4 харьцаа зөвлөнө (жишээ: 1200×1600). JPG, PNG, WebP, 10MB хүртэл.",
+  document: "PDF, 10MB хүртэл.",
+};
+const previewHref: Record<MediaKind, string> = { photo: "/turshlaga", document: "/une#documents" };
 
 function Msg({ s }: { s: { ok: boolean; text: string } | null }) {
   if (!s) return null;
@@ -60,7 +65,7 @@ function UploadForm({ bucket, mime, maxBytes }: { bucket: string; mime: Record<M
   }
 
   return (
-    <Panel id="upload-h" title="Шинэ файл нэмэх" description="Зураг галерейд, PDF баримт бичгийн хэсэгт харагдана.">
+    <Panel id="upload-h" title="Шинэ постер, файл нэмэх" description="Постер «Туршлага» хуудсанд, PDF «Үнэ» хуудасны баримт бичгийн хэсэгт харагдана.">
       <form ref={formRef} onSubmit={onSubmit} noValidate className="grid gap-3 sm:grid-cols-2">
         <label className="text-xs font-semibold text-muted">
           Төрөл
@@ -75,8 +80,12 @@ function UploadForm({ bucket, mime, maxBytes }: { bucket: string; mime: Record<M
             name="file"
             type="file"
             accept={mime[kind].join(",")}
+            aria-describedby="upload-hint"
             className={`${inputClass} mt-1 py-2 file:mr-3 file:rounded-full file:border-0 file:bg-mint file:px-3 file:py-1 file:font-bold file:text-brand-text`}
           />
+          <span id="upload-hint" className="mt-1 block font-normal">
+            {kindHint[kind]}
+          </span>
         </label>
         <label className="text-xs font-semibold text-muted">
           Гарчиг *
@@ -105,12 +114,27 @@ function UploadForm({ bucket, mime, maxBytes }: { bucket: string; mime: Record<M
   );
 }
 
-function MediaRow({ item }: { item: MediaItem }) {
+function MediaRow({ item, isFirst, isLast }: { item: MediaItem; isFirst: boolean; isLast: boolean }) {
   const [title, setTitle] = useState(item.title);
   const [caption, setCaption] = useState(item.caption ?? "");
   const [sort, setSort] = useState(String(item.sort));
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(item.url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt("URL-ийг хуулна уу:", item.url);
+    }
+  };
+  const move = (dir: -1 | 1) =>
+    start(async () => {
+      const res = await moveMedia(item.id, dir);
+      if (!res.ok) setStatus({ ok: false, text: res.message });
+    });
   const dirty = title !== item.title || caption !== (item.caption ?? "") || sort !== String(item.sort);
 
   const save = () =>
@@ -127,13 +151,13 @@ function MediaRow({ item }: { item: MediaItem }) {
   };
 
   return (
-    <li className="grid gap-4 rounded-tile border border-line bg-white p-4 sm:grid-cols-[120px_1fr]">
+    <li className="grid gap-4 rounded-tile border border-line bg-white p-4 sm:grid-cols-[132px_1fr]">
       <a href={item.url} target="_blank" rel="noreferrer" className="block">
         {item.kind === "photo" ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={item.url} alt={item.title} loading="lazy" className="aspect-square w-full rounded-field object-cover" />
+          <img src={item.url} alt={item.title} loading="lazy" className="aspect-[3/4] w-full rounded-field bg-mint-2 object-cover" />
         ) : (
-          <span className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-field bg-mint text-brand-text">
+          <span className="flex aspect-[3/4] w-full flex-col items-center justify-center gap-1 rounded-field bg-mint text-brand-text">
             <svg aria-hidden width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
               <path d="M14 2v6h6" />
@@ -163,6 +187,31 @@ function MediaRow({ item }: { item: MediaItem }) {
             className="min-h-11 rounded-full bg-brand-text px-5 text-sm font-bold text-white hover:bg-forest disabled:opacity-50"
           >
             Хадгалах
+          </button>
+          <button
+            type="button"
+            onClick={() => move(-1)}
+            disabled={pending || isFirst}
+            aria-label="Дээш зөөх"
+            className="min-h-11 rounded-full border border-line px-4 text-sm font-bold text-ink hover:bg-mint-2 disabled:opacity-40"
+          >
+            ↑ Дээш
+          </button>
+          <button
+            type="button"
+            onClick={() => move(1)}
+            disabled={pending || isLast}
+            aria-label="Доош зөөх"
+            className="min-h-11 rounded-full border border-line px-4 text-sm font-bold text-ink hover:bg-mint-2 disabled:opacity-40"
+          >
+            ↓ Доош
+          </button>
+          <button
+            type="button"
+            onClick={copy}
+            className="min-h-11 rounded-full border border-line px-4 text-sm font-bold text-brand-text hover:bg-mint-2"
+          >
+            {copied ? "Хуулагдлаа ✓" : "URL хуулах"}
           </button>
           <button
             type="button"
@@ -198,12 +247,24 @@ export function MediaManager({
         return (
           <section key={k} aria-labelledby={`media-${k}`}>
             <h2 id={`media-${k}`} className="font-display text-lg font-bold text-forest">
-              {k === "photo" ? "Галерейн зураг" : "Баримт бичиг"} ({list.length})
+              {k === "photo" ? "Постерууд" : "Баримт бичиг"} ({list.length})
             </h2>
+            <a
+              href={previewHref[k]}
+              target="_blank"
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-text underline"
+            >
+              Сайт дээр харах ↗
+            </a>
             {list.length ? (
               <ul className="mt-3 grid gap-3 lg:grid-cols-2">
-                {list.map((i) => (
-                  <MediaRow key={`${i.id}-${i.title}-${i.caption}-${i.sort}`} item={i} />
+                {list.map((i, idx) => (
+                  <MediaRow
+                    key={`${i.id}-${i.title}-${i.caption}-${i.sort}`}
+                    item={i}
+                    isFirst={idx === 0}
+                    isLast={idx === list.length - 1}
+                  />
                 ))}
               </ul>
             ) : (

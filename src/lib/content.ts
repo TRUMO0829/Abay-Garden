@@ -84,14 +84,6 @@ export const branches = [
 
 export const regionalNote = "14 аймагт төлөөлөгчтэй. Бусад газарт бодисыг унаанд тавьж илгээнэ.";
 
-export const navLinks = [
-  { href: "/#services", label: "Үйлчилгээ" },
-  { href: "/#results", label: "Үр дүн" },
-  { href: "/#pricing", label: "Үнэ" },
-  { href: "/#branches", label: "Салбарууд" },
-  { href: "/#contact", label: "Холбоо барих" },
-] as const;
-
 /**
  * Захиалгын үйлчилгээ — DB-ийн `services` seed-тэй ижил байх ёстой (supabase/seed.sql).
  * spray = бодис 132,000 + 2 × цацалт 44,000.
@@ -105,10 +97,13 @@ export const bookingServices: Service[] = [
 
 /** Цагийн хуваарь — DB-ийн `time_slots` seed-тэй ижил. */
 export const timeSlots: TimeSlot[] = [
-  { id: "s0911", label: "09:00 – 11:00", startTime: "09:00", endTime: "11:00", capacity: 3, sort: 1 },
-  { id: "s1113", label: "11:00 – 13:00", startTime: "11:00", endTime: "13:00", capacity: 3, sort: 2 },
-  { id: "s1416", label: "14:00 – 16:00", startTime: "14:00", endTime: "16:00", capacity: 3, sort: 3 },
-  { id: "s1618", label: "16:00 – 18:00", startTime: "16:00", endTime: "18:00", capacity: 3, sort: 4 },
+  // 1 цагийн ажил + 30 минутын завсар. s0911 нь түүхэн ID (одоо 09:00–10:00) — хуучин захиалга FK-оор холбогдсон.
+  { id: "s0911", label: "09:00 – 10:00", startTime: "09:00", endTime: "10:00", capacity: 3, sort: 1 },
+  { id: "s1030", label: "10:30 – 11:30", startTime: "10:30", endTime: "11:30", capacity: 3, sort: 2 },
+  { id: "s1200", label: "12:00 – 13:00", startTime: "12:00", endTime: "13:00", capacity: 3, sort: 3 },
+  { id: "s1330", label: "13:30 – 14:30", startTime: "13:30", endTime: "14:30", capacity: 3, sort: 4 },
+  { id: "s1500", label: "15:00 – 16:00", startTime: "15:00", endTime: "16:00", capacity: 3, sort: 5 },
+  { id: "s1630", label: "16:30 – 17:30", startTime: "16:30", endTime: "17:30", capacity: 3, sort: 6 },
 ];
 
 /** Цацалтын улирал (сар, өдөр) — DB-ийн `settings` хүснэгттэй ижил. */

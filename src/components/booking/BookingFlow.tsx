@@ -13,6 +13,7 @@ import { Calendar } from "./Calendar";
 import { SlotPicker } from "./SlotPicker";
 import { ContactFields, type ContactField, type ContactValues } from "./ContactFields";
 import { BookingSummary } from "./BookingSummary";
+import { BookingCalculator } from "./BookingCalculator";
 import { BookingSuccess } from "./BookingSuccess";
 
 type FieldName = keyof BookingInput;
@@ -37,7 +38,7 @@ const FALLBACK: Record<FieldName, string> = {
   slotId: "Цаг сонгоно уу",
   name: "Нэрээ 2–80 тэмдэгтээр оруулна уу",
   phone: "8 оронтой утасны дугаар оруулна уу",
-  district: "Дүүрэг / аймгаа 2–80 тэмдэгтээр оруулна уу",
+  district: "Хаягаа дэлгэрэнгүй оруулна уу",
   areaM2: "Талбайн хэмжээг м²-аар бүхэл эерэг тоогоор оруулна уу",
   note: "Тайлбар 1000 тэмдэгтээс хэтрэхгүй байна",
 };
@@ -88,7 +89,7 @@ export function BookingFlow({
   timeSlots: TimeSlot[];
   todayIso: string;
   startMonth: YearMonth;
-  calculator: CalculatorParams & { note: string };
+  calculator: CalculatorParams & { note: string; defaultAreaM2: number };
   season: Season;
   /** URL-ээс урьдчилан бөглөх (?service=&date=) — буруу бол page.tsx null дамжуулна */
   initialServiceId?: ServiceId | null;
@@ -116,6 +117,8 @@ export function BookingFlow({
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState<Success | null>(null);
+  const [sprays, setSprays] = useState<1 | 2>(2);
+  const [includeTool, setIncludeTool] = useState(false);
   const submittingRef = useRef(false);
 
   // Сарын сул өдрүүдийг ачаална.
@@ -156,14 +159,15 @@ export function BookingFlow({
   const ready = !!(service && effectiveDay && slot);
 
   // Талбай оруулсан бол spray/self-д урьдчилсан үнэ.
+  // Тооцоолуур: талбай = маягтын areaM2 (хоосон бол defaultAreaM2), spray=crew, self=self.
   const areaNum = Number(contact.areaM2);
-  const estimate =
-    (serviceId === "spray" || serviceId === "self") && contact.areaM2.trim() !== "" && Number.isFinite(areaNum) && areaNum > 0
-      ? {
-          areaM2: areaNum,
-          totalMnt: estimateCost(calculator, { areaM2: areaNum, sprays: 2, mode: serviceId === "self" ? "self" : "crew" }).totalMnt,
-        }
-      : null;
+  const areaEntered = contact.areaM2.trim() !== "" && Number.isFinite(areaNum) && areaNum > 0;
+  const calcArea = areaEntered ? areaNum : calculator.defaultAreaM2;
+  const calcMode = serviceId === "spray" ? "crew" : serviceId === "self" ? "self" : null;
+  const breakdown = calcMode
+    ? estimateCost(calculator, { areaM2: calcArea, sprays, mode: calcMode, includeTool: calcMode === "self" && includeTool })
+    : null;
+  const estimate = breakdown ? { areaM2: calcArea, totalMnt: breakdown.totalMnt } : null;
 
   const clearError = useCallback((field: FieldName) => {
     setErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
@@ -376,10 +380,26 @@ export function BookingFlow({
         />
       </div>
 
+      <div className="flex flex-col gap-6 lg:sticky lg:top-6">
+      <BookingCalculator
+        mode={calcMode}
+        areaValue={contact.areaM2}
+        defaultAreaM2={calculator.defaultAreaM2}
+        onAreaChange={(v) => {
+          setContact((c) => ({ ...c, areaM2: v }));
+          clearError("areaM2");
+        }}
+        sprays={sprays}
+        onSpraysChange={setSprays}
+        includeTool={includeTool}
+        onIncludeToolChange={setIncludeTool}
+        breakdown={breakdown}
+        note={calculator.note}
+      />
       <BookingSummary
         title={copy.summaryTitle}
         priceLabel={copy.priceLabel}
-        priceNote={estimate ? calculator.note : copy.priceNote}
+        priceNote={copy.priceNote}
         estimate={estimate}
         submitLabel={copy.submitLabel}
         service={service}
@@ -389,6 +409,7 @@ export function BookingFlow({
         submitting={submitting}
         formError={formError}
       />
+      </div>
     </form>
   );
 }

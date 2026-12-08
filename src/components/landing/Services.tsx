@@ -7,14 +7,15 @@ import { getSiteContent } from "@/lib/cms/get-content";
 /** Карт бүрийн icon — дарааллаар давтагдана (бодис, хадах/зүлэг, мод, түрээс) */
 const icons: ComponentType<{ size?: number }>[] = [SprayIcon, GrassIcon, TreeIcon, ToolIcon];
 
-export async function Services() {
+/** `hideHeading` — дэд хуудсанд PageHeader гарчгийг харуулдаг үед */
+export async function Services({ hideHeading = false }: { hideHeading?: boolean }) {
   const { services } = await getSiteContent();
   if (services.items.length === 0) return null;
 
   return (
     <section id="services" className="scroll-mt-4 py-16 sm:py-[72px]">
       <Container>
-        <SectionHeading eyebrow={services.eyebrow} title={services.title} />
+        {hideHeading ? null : <SectionHeading eyebrow={services.eyebrow} title={services.title} />}
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {services.items.map((card, i) => {
             const Icon = icons[i % icons.length];

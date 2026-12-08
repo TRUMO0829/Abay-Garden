@@ -68,16 +68,21 @@ export function BookingList({
                 </a>
               </dd>
             </div>
-            <div>
-              <dt className="text-xs font-semibold text-muted">Байршил</dt>
-              <dd className="text-ink">{b.district}</dd>
+            <div className="sm:col-span-2 lg:col-span-4">
+              <dt className="text-xs font-semibold text-muted">Хаяг</dt>
+              <dd className="break-words whitespace-pre-line text-ink">{b.district}</dd>
             </div>
             <div>
               <dt className="text-xs font-semibold text-muted">Талбай</dt>
               <dd className="text-ink">{b.areaM2 ? `${b.areaM2.toLocaleString("en-US")} м²` : "—"}</dd>
             </div>
           </dl>
-          {b.note && <p className="mt-3 rounded-field bg-mint-2 px-4 py-3 text-[15px] text-ink">{b.note}</p>}
+          {b.note && (
+            <div className="mt-3 rounded-field bg-mint-2 px-4 py-3">
+              <p className="text-xs font-semibold text-muted">Нэмэлт тайлбар</p>
+              <p className="break-words whitespace-pre-line text-[15px] text-ink">{b.note}</p>
+            </div>
+          )}
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
             <p className="text-xs text-muted">Ирсэн: {createdFmt.format(new Date(b.createdAt))}</p>

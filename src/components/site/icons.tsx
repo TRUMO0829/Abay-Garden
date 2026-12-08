@@ -157,3 +157,21 @@ export function ChevronDownIcon(props: IconProps) {
     </Svg>
   );
 }
+
+export function CheckIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M20 6 9 17l-5-5" />
+    </Svg>
+  );
+}
+
+/** Бодис цацагч (нурууны сав + хошуу) */
+export function SprayerIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <rect x="5" y="6" width="9" height="15" rx="2" />
+      <path d="M8 6V3h3v3M14 10h3l3-3M17 10v8M7 11h5" />
+    </Svg>
+  );
+}

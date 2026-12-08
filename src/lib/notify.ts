@@ -17,6 +17,7 @@ export interface BookingNotice {
   slotLabel: string;
   name: string;
   phone: string;
+  /** Дэлгэрэнгүй хаяг */
   district: string;
   areaM2?: number | null;
   note?: string | null;
@@ -87,7 +88,7 @@ export async function notifyNewBooking(b: BookingNotice): Promise<void> {
       `Өдөр: ${b.date}, ${b.slotLabel}`,
       `Нэр: ${b.name}`,
       `Утас: ${b.phone}`,
-      `Байршил: ${b.district}`,
+      `Хаяг: ${b.district}`,
       ...(b.areaM2 ? [`Талбай: ${b.areaM2} м²`] : []),
       ...(b.note ? [`Тэмдэглэл: ${b.note}`] : []),
       ...(siteUrl() ? ["", `${siteUrl()}/admin`] : []),

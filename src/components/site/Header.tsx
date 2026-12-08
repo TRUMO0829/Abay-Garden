@@ -6,6 +6,7 @@ import { LinkButton } from "@/components/ui/Button";
 import { getSiteContent } from "@/lib/cms/get-content";
 import { PhoneIcon } from "./icons";
 import { MobileMenu } from "./MobileMenu";
+import { NavLinks } from "./NavLinks";
 
 export async function Header() {
   const { company, header } = await getSiteContent();
@@ -27,18 +28,7 @@ export async function Header() {
 
         {header.nav.length > 0 ? (
           <nav aria-label="Үндсэн цэс" className="hidden xl:block">
-            <ul className="flex items-center gap-5 text-[15px] 2xl:gap-7 font-semibold">
-              {header.nav.map((link) => (
-                <li key={link.href + link.label}>
-                  <Link
-                    href={link.href}
-                    className="inline-flex min-h-11 items-center text-forest transition-colors hover:text-brand-text"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <NavLinks nav={header.nav} />
           </nav>
         ) : null}
 

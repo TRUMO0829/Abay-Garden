@@ -15,13 +15,18 @@ export const bookingInputSchema = z.object({
     .string({ message: "Утасны дугаараа оруулна уу" })
     .transform((v) => v.replace(/[\s-]/g, ""))
     .pipe(z.string().regex(/^[5-9]\d{7}$/, "8 оронтой утасны дугаар оруулна уу")),
+  /**
+   * Дэлгэрэнгүй хаяг (дүүрэг/аймаг, хороо, гудамж, байр, хашааны дугаар).
+   * Түүхэн шалтгаанаар талбарын нэр `district` (DB багана, create_booking RPC-ийн p_district) хэвээр.
+   */
   district: z
-    .string({ message: "Дүүрэг / аймгаа оруулна уу" })
+    .string({ message: "Хаягаа дэлгэрэнгүй оруулна уу" })
     .trim()
-    .min(2, "Дүүрэг / аймгаа оруулна уу")
-    .max(80, "Хэт урт байна"),
+    .min(5, "Хаягаа дэлгэрэнгүй оруулна уу")
+    .max(300, "Хаяг хэт урт байна"),
   areaM2: z.coerce.number().int().positive().max(10_000_000).nullable().optional(),
-  note: z.string().trim().max(1000).nullable().optional(),
+  /** Нэмэлт тайлбар (заавал биш) */
+  note: z.string().trim().max(1000, "Тайлбар хэт урт байна").nullable().optional(),
 });
 
 export type BookingInput = z.infer<typeof bookingInputSchema>;

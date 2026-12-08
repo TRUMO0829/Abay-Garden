@@ -55,28 +55,28 @@ export async function BookingStats({ supabase, config }: { supabase: SupabaseCli
     supabase.from("bookings").select("id", { count: "exact", head: true }).gte("created_at", `${monthStart}T00:00:00+08:00`),
     supabase.from("bookings").select("id", { count: "exact", head: true }).eq("status", "new"),
     supabase.from("bookings").select("id", { count: "exact", head: true }).in("status", ["new", "confirmed"]),
-    supabase.from("bookings").select("service_id, district").neq("status", "cancelled").limit(10000),
-    supabase.from("bookings").select("date").neq("status", "cancelled").gte("date", today).lte("date", weekEnd),
+    supabase.from("bookings").select("service_id").neq("status", "cancelled").limit(10000),
+    supabase.from("bookings").select("date, slot_id").neq("status", "cancelled").gte("date", today).lte("date", weekEnd),
   ]);
 
   const bySvc = new Map<string, number>();
-  const byDistrict = new Map<string, number>();
-  for (const r of all.data ?? []) {
-    bySvc.set(r.service_id, (bySvc.get(r.service_id) ?? 0) + 1);
-    const d = String(r.district).trim().replace(/\s+/g, " ");
-    byDistrict.set(d, (byDistrict.get(d) ?? 0) + 1);
-  }
+  for (const r of all.data ?? []) bySvc.set(r.service_id, (bySvc.get(r.service_id) ?? 0) + 1);
   const svcRows = config.services
     .map((s) => ({ label: s.title, value: bySvc.get(s.id) ?? 0 }))
     .sort((a, b) => b.value - a.value);
-  const districtRows = [...byDistrict]
-    .map(([label, value]) => ({ label, value }))
-    .sort((a, b) => b.value - a.value)
-    .slice(0, 5);
 
   const capacity = config.timeSlots.reduce((s, t) => s + t.capacity, 0);
   const perDay = new Map<string, number>();
-  for (const r of week.data ?? []) perDay.set(r.date, (perDay.get(r.date) ?? 0) + 1);
+  const perSlot = new Map<string, number>();
+  for (const r of week.data ?? []) {
+    perDay.set(r.date, (perDay.get(r.date) ?? 0) + 1);
+    perSlot.set(r.slot_id, (perSlot.get(r.slot_id) ?? 0) + 1);
+  }
+  // Цаг бүрийн ирэх 7 хоногийн захиалгын тоо
+  const slotRows = config.timeSlots.map((t) => ({
+    label: t.label,
+    value: perSlot.get(t.id) ?? 0,
+  }));
   const days = Array.from({ length: 7 }, (_, i) => addDays(today, i));
 
   return (
@@ -88,7 +88,7 @@ export async function BookingStats({ supabase, config }: { supabase: SupabaseCli
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
         <Bars title="Үйлчилгээгээр" rows={svcRows} />
-        <Bars title="Дүүрэг / аймаг — топ 5" rows={districtRows} />
+        <Bars title="Цагаар — ирэх 7 хоног" rows={slotRows} />
         <div className="rounded-tile border border-line bg-white p-5">
           <h3 className="text-sm font-bold text-forest">Ирэх 7 хоногийн ачаалал</h3>
           <table className="mt-3 w-full text-sm">

@@ -1,4 +1,4 @@
-// Эзэмшигч: abay-garden-67 — галерейн зураг, баримт бичиг (PDF).
+// Эзэмшигч: abay-garden-67 — хийсэн ажлын постер (/turshlaga), баримт бичиг (PDF).
 import { MediaManager } from "@/components/admin/MediaManager";
 import { MEDIA_BUCKET, MEDIA_MAX_BYTES, MEDIA_MIME, mediaPublicUrl } from "@/lib/media";
 import { getAdminContext } from "@/server/admin-auth";
@@ -27,8 +27,8 @@ export default async function AdminMediaPage() {
 
   return (
     <>
-      <h1 className="font-display text-2xl font-bold text-forest sm:text-3xl">Зураг, файл</h1>
-      <p className="mt-1 text-muted">Галерейн зураг (JPG, PNG, WebP) ба баримт бичиг (PDF), {MEDIA_MAX_BYTES / 1024 / 1024}MB хүртэл.</p>
+      <h1 className="font-display text-2xl font-bold text-forest sm:text-3xl">Постер, файл</h1>
+      <p className="mt-1 text-muted">«Туршлага» хуудасны хийсэн ажлын постер (JPG, PNG, WebP) ба баримт бичиг (PDF), {MEDIA_MAX_BYTES / 1024 / 1024}MB хүртэл.</p>
       {error ? (
         <p role="alert" className="mt-6 rounded-tile bg-sun-soft p-6 text-ink">Уншиж чадсангүй.</p>
       ) : (

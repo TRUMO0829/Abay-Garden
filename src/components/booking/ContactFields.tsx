@@ -44,17 +44,25 @@ export function ContactFields({
         <Field label="Утас" field="phone" error={errors.phone}>
           <Input {...props("phone")} type="tel" inputMode="tel" placeholder="8800-0000" autoComplete="tel-national" required />
         </Field>
-        <Field label="Дүүрэг / аймаг" field="district" error={errors.district}>
-          <Input {...props("district")} type="text" placeholder="Жишээ нь: Сонгинохайрхан" autoComplete="address-level2" required />
-        </Field>
         <Field label="Талбайн хэмжээ (м²)" optional field="areaM2" error={errors.areaM2}>
           <Input {...props("areaM2")} type="number" inputMode="numeric" min={1} step={1} placeholder="700" />
         </Field>
-        <Field label="Хаяг, нэмэлт тайлбар" optional field="note" error={errors.note} wide>
+        <Field label="Хаяг (дэлгэрэнгүй)" field="district" error={errors.district} wide>
+          <textarea
+            {...props("district")}
+            rows={3}
+            required
+            aria-required="true"
+            autoComplete="street-address"
+            placeholder="Дүүрэг/аймаг, хороо, гудамж, байр, хашааны дугаар"
+            className={`${fieldClass} resize-y py-3 ${errors.district ? "border-danger" : "border-field"}`}
+          />
+        </Field>
+        <Field label="Нэмэлт тайлбар" optional field="note" error={errors.note} wide>
           <textarea
             {...props("note")}
-            rows={3}
-            placeholder="Гудамж, байр, хашааны дугаар…"
+            rows={2}
+            placeholder="Орц, код, очих заавар, бусад хүсэлт…"
             className={`${fieldClass} resize-y py-3 ${errors.note ? "border-danger" : "border-field"}`}
           />
         </Field>

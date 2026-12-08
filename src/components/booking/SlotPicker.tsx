@@ -23,7 +23,7 @@ export function SlotPicker({
   return (
     <StepCard id="step-slot" title={title} error={error}>
       {!day ? <p className="mb-3 text-[15px] text-muted">Эхлээд өдрөө сонгоно уу.</p> : null}
-      <div role="group" aria-labelledby="step-slot" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div role="group" aria-labelledby="step-slot" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {slots.map((s) => {
           const full = s.remaining === 0;
           const selected = s.id === value;

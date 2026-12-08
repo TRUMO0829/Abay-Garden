@@ -10,13 +10,13 @@ export async function Hero() {
   return (
     <section id="top" className="bg-forest text-cream">
       <Container
-        className={`grid items-center gap-10 py-16 sm:py-24 lg:gap-14 lg:pt-24 lg:pb-[104px] ${hasFactsCard ? "lg:grid-cols-[1.6fr_1fr]" : ""}`}
+        className={`grid items-center gap-10 py-16 sm:py-24 lg:gap-14 lg:pt-24 lg:pb-[104px] ${hasFactsCard ? "lg:grid-cols-[1.1fr_1fr]" : ""}`}
       >
         <div className="flex min-w-0 flex-col items-start gap-6 sm:gap-7">
           {hero.badge ? (
             <p className="rounded-full bg-sun px-4 py-2 text-sm font-bold text-ink">{hero.badge}</p>
           ) : null}
-          <h1 className="font-display text-[34px] leading-[1.1] font-extrabold tracking-[-0.5px] sm:text-5xl lg:text-[60px] lg:leading-[1.08]">
+          <h1 className="font-display text-[34px] leading-[1.1] font-extrabold tracking-[-0.5px] text-balance sm:text-5xl xl:text-[60px] xl:leading-[1.08]">
             {hero.headline}
           </h1>
           <p className="max-w-[620px] text-lg leading-relaxed text-on-forest sm:text-xl">{hero.intro}</p>
@@ -35,13 +35,14 @@ export async function Hero() {
           <div className="flex min-w-0 flex-col gap-5 rounded-[28px] bg-forest-2 p-6 sm:p-8">
             <h2 className="text-sm font-bold tracking-wider text-on-forest-muted uppercase">{hero.factsTitle}</h2>
             {hero.facts.length > 0 ? (
-              <dl className="flex flex-col gap-5">
+              <dl className="flex flex-col gap-5 min-[400px]:grid min-[400px]:grid-cols-[auto_1fr] min-[400px]:items-baseline min-[400px]:gap-x-4 min-[400px]:gap-y-4">
                 {hero.facts.map((fact, i) => (
-                  <div key={i} className="flex items-baseline gap-4">
-                    <dt className="font-display text-[40px] leading-none font-extrabold text-sun sm:text-[44px]">
+                  // ≥400px: `contents` → dt/dd нь dl-ийн grid-д шууд орж, бүх текст нэг баганад зэрэгцэнэ
+                  <div key={i} className="flex flex-col gap-1 min-[400px]:contents">
+                    <dt className="font-display text-[32px] leading-none font-extrabold whitespace-nowrap text-sun sm:text-4xl lg:text-[30px] xl:text-[32px]">
                       {fact.value}
                     </dt>
-                    <dd className="text-base leading-normal">{fact.text}</dd>
+                    <dd className="text-[15px] leading-relaxed sm:text-base">{fact.text}</dd>
                   </div>
                 ))}
               </dl>

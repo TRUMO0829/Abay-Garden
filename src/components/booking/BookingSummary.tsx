@@ -31,7 +31,7 @@ export function BookingSummary({
   return (
     <aside
       aria-labelledby="summary-title"
-      className="flex flex-col gap-[18px] rounded-card bg-forest p-6 text-cream sm:p-7 lg:sticky lg:top-6"
+      className="flex flex-col gap-[18px] rounded-card bg-forest p-6 text-cream sm:p-7"
     >
       <h2 id="summary-title" className="font-display text-xl font-bold">
         {title}

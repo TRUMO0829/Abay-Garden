@@ -7,10 +7,12 @@ insert into public.services (id, title, note, price_mnt, sort) values
 on conflict (id) do update set title = excluded.title, note = excluded.note, price_mnt = excluded.price_mnt, sort = excluded.sort;
 
 insert into public.time_slots (id, label, start_time, end_time, capacity, sort) values
-  ('s0911', '09:00 – 11:00', '09:00', '11:00', 3, 1),
-  ('s1113', '11:00 – 13:00', '11:00', '13:00', 3, 2),
-  ('s1416', '14:00 – 16:00', '14:00', '16:00', 3, 3),
-  ('s1618', '16:00 – 18:00', '16:00', '18:00', 3, 4)
+  ('s0911', '09:00 – 10:00', '09:00', '10:00', 3, 1),
+  ('s1030', '10:30 – 11:30', '10:30', '11:30', 3, 2),
+  ('s1200', '12:00 – 13:00', '12:00', '13:00', 3, 3),
+  ('s1330', '13:30 – 14:30', '13:30', '14:30', 3, 4),
+  ('s1500', '15:00 – 16:00', '15:00', '16:00', 3, 5),
+  ('s1630', '16:30 – 17:30', '16:30', '17:30', 3, 6)
 on conflict (id) do nothing;
 
 -- Цацалтын улирал 5/25 – 9/10 (MMDD тоогоор)

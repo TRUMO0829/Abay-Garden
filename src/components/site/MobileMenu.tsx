@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { buttonClass } from "@/components/ui/Button";
 import { CloseIcon, MenuIcon, PhoneIcon } from "./icons";
+import { useIsActive } from "./NavLinks";
 
 type Props = {
   nav: { href: string; label: string }[];
@@ -15,6 +16,7 @@ type Props = {
 export function MobileMenu({ nav, phone, phoneDisplay, ctaLabel }: Props) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
+  const isActive = useIsActive();
 
   useEffect(() => {
     if (!open) return;
@@ -51,7 +53,8 @@ export function MobileMenu({ nav, phone, phoneDisplay, ctaLabel }: Props) {
               key={link.href + link.label}
               href={link.href}
               onClick={close}
-              className="flex min-h-12 items-center border-b border-line text-[17px] font-semibold text-forest hover:text-brand-text"
+              aria-current={isActive(link.href) ? "page" : undefined}
+              className={`flex min-h-12 items-center border-b border-line text-[17px] font-semibold hover:text-brand-text ${isActive(link.href) ? "text-brand-text underline underline-offset-4" : "text-forest"}`}
             >
               {link.label}
             </Link>

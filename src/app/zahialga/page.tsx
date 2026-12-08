@@ -39,7 +39,7 @@ export default async function BookingPage({
   const startMonth = validDate
     ? { year: parseIso(validDate).year, month: parseIso(validDate).month }
     : initialMonth(todayIso, cfg.season);
-  const { unitAreaM2, chemicalPerUnitMnt, laborPerUnitMnt, toolPriceMnt, note } = c.calculator;
+  const { unitAreaM2, chemicalPerUnitMnt, laborPerUnitMnt, toolPriceMnt, note, defaultAreaM2 } = c.calculator;
 
   return (
     <>
@@ -63,7 +63,7 @@ export default async function BookingPage({
             timeSlots={cfg.timeSlots}
             todayIso={todayIso}
             startMonth={startMonth}
-            calculator={{ unitAreaM2, chemicalPerUnitMnt, laborPerUnitMnt, toolPriceMnt, note }}
+            calculator={{ unitAreaM2, chemicalPerUnitMnt, laborPerUnitMnt, toolPriceMnt, note, defaultAreaM2 }}
             season={cfg.season}
             initialServiceId={initialServiceId as ServiceId | null}
             initialDate={validDate}
