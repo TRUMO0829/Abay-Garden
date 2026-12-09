@@ -3,7 +3,19 @@
  * Эзэмшигч: abay-garden-45. Өөрчлөлт хэрэгтэй бол abay-garden-45 руу мессеж илгээнэ үү.
  */
 
-export type ServiceId = "spray" | "self" | "mow" | "tree";
+export type ServiceId = "spray" | "self" | "mow" | "lawn" | "tree";
+
+/** Сар, өдөр (жил хамаарахгүй) */
+export interface MonthDay {
+  month: number;
+  day: number;
+}
+
+/** Захиалга авах хугацаа (хоёр талдаа орно) */
+export interface SeasonRange {
+  start: MonthDay;
+  end: MonthDay;
+}
 
 export interface Service {
   id: ServiceId;
@@ -13,6 +25,8 @@ export interface Service {
   priceMnt: number | null;
   sort: number;
   active: boolean;
+  /** Энэ үйлчилгээний захиалгын хугацаа. null/байхгүй = ерөнхий улирал (settings.season). */
+  season?: SeasonRange | null;
 }
 
 export interface TimeSlot {

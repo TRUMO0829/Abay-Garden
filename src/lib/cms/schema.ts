@@ -104,6 +104,8 @@ export const contentSchema = z.object({
     summaryTitle: text(60),
     priceLabel: text(60),
     priceNote: longText(400),
+    /** Зөвхөн бодис цацуулах үйлчилгээнд хураангуйд нэмж харуулна */
+    sprayNote: longText(300),
     submitLabel: text(40),
     successTitle: text(120),
     /** `{name}` = захиалагчийн нэр */
@@ -339,7 +341,8 @@ export const contentDefaults: SiteContent = {
     stepContact: "4. Таны мэдээлэл",
     summaryTitle: "Захиалгын хураангуй",
     priceLabel: "Жишиг үнэ (700 м²)",
-    priceNote: "Эцсийн үнийг талбайн хэмжээгээр оператор тооцоолно. 5/25 – 9/10 хооронд, 40–45 хоногийн зайтай 2 удаа цацна.",
+    priceNote: "Эцсийн үнийг талбайн хэмжээгээр оператор тооцоолно.",
+    sprayNote: "Шарилжийг бүрэн устгахын тулд 40–45 хоногийн зайтай 2 удаа цацна.",
     submitLabel: "Захиалга илгээх",
     successTitle: "Хүсэлт илгээгдлээ",
     successText: "Баярлалаа, {name}. Оператор тантай утсаар холбогдож захиалгыг баталгаажуулна.",

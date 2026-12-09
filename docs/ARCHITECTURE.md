@@ -66,6 +66,13 @@
 
 - 2026-12-08: Цагийн хуваарь = 1 цагийн ажил + 30 мин завсар: s0911 (09:00–10:00, түүхэн ID), s1030, s1200, s1330, s1500, s1630 (DB-д шинэчилсэн). Захиалгын `district` талбар = **дэлгэрэнгүй хаяг** (5–300 тэмдэгт), `note` = нэмэлт тайлбар. Захиалгын хуудсанд тооцоолуур хажууд.
 
+### Үйлчилгээ бүрийн захиалгын хугацаа (2026-12-09)
+- DB `0006_service_seasons`: `services.season_start_md/season_end_md` (сар*100+өдөр, NULL = settings.season). Шинэ үйлчилгээ **`lawn` "Зүлэг тарих"**; `mow` = "Хадах".
+- Хугацаа: spray 5/25–9/10 · self 5/1–9/30 · mow 5/1–9/30 · lawn 5/15–7/20 · tree 5/1–9/30.
+- `get_availability(p_from, p_to, p_service_id default null)` — үйлчилгээ өгвөл түүний хугацаагаар `day_closed`. `create_booking` нь тухайн үйлчилгээний хугацаа + `active`-ийг шалгана (`day_closed`).
+- Төрөл: `Service.season?: SeasonRange | null`, `SeasonRange`, `MonthDay`; `ServiceId` + `lawn`. Туслах: `src/lib/season.ts` (`effectiveSeason`, `isInSeason`, `seasonLabel`, `seasonBounds`, `mdNumber`, `mdFromNumber`). `mockAvailability(from, to, range?)`.
+- API: `GET /api/availability?from&to&service=<id>` — service өгвөл тухайн үйлчилгээний хугацаагаар.
+
 ### Туслах — `src/lib/format.ts`
 `formatMnt(132000) → "132,000₮"`, `formatDate`, `formatPhone`.
 

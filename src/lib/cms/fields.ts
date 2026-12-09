@@ -218,6 +218,7 @@ export const sectionDefs: SectionDef[] = [
       t("summaryTitle", "Хураангуйн гарчиг"),
       t("priceLabel", "Үнийн шошго"),
       ta("priceNote", "Үнийн тэмдэглэл"),
+      ta("sprayNote", "Цацалтын тэмдэглэл", "Зөвхөн «Бодис цацуулах»-ыг сонгоход хураангуйд харагдана"),
       t("submitLabel", "Илгээх товч"),
       t("successTitle", "Амжилтын гарчиг"),
       ta("successText", "Амжилтын мессеж", "{name} — захиалагчийн нэрээр солигдоно"),

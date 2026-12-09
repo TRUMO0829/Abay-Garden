@@ -4,7 +4,7 @@
  */
 import { z } from "zod";
 
-export const SERVICE_IDS = ["spray", "self", "mow", "tree"] as const;
+export const SERVICE_IDS = ["spray", "self", "mow", "lawn", "tree"] as const;
 
 export const bookingInputSchema = z.object({
   serviceId: z.enum(SERVICE_IDS, { message: "Үйлчилгээ сонгоно уу" }),

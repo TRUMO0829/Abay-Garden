@@ -6,6 +6,7 @@ import { Container } from "@/components/ui/Container";
 import { BookingFlow } from "@/components/booking/BookingFlow";
 import { initialMonth, parseIso, todayInUlaanbaatar } from "@/components/booking/calendar-utils";
 import type { ServiceId } from "@/types";
+import { effectiveSeason, isInSeason } from "@/lib/season";
 import { getSiteContent } from "@/lib/cms/get-content";
 import { getBookingConfig } from "@/lib/cms/booking-config";
 import { Header } from "@/components/site/Header";
@@ -34,11 +35,20 @@ export default async function BookingPage({
   const qService = typeof sp.service === "string" ? sp.service : null;
   const initialServiceId = services.find((s) => s.id === qService)?.id ?? null;
   const qDate = typeof sp.date === "string" ? sp.date : null;
+  // Огноог сонгогдох үйлчилгээний (байхгүй бол эхний үйлчилгээний) хугацаагаар шалгана.
+  const activeService = services.find((s) => s.id === initialServiceId) ?? services[0];
+  const range = effectiveSeason(activeService, cfg.season);
   const validDate =
-    qDate && ISO.test(qDate) && !Number.isNaN(Date.parse(`${qDate}T00:00:00Z`)) && qDate >= todayIso ? qDate : null;
+    qDate &&
+    ISO.test(qDate) &&
+    !Number.isNaN(Date.parse(`${qDate}T00:00:00Z`)) &&
+    qDate >= todayIso &&
+    isInSeason(qDate, range)
+      ? qDate
+      : null;
   const startMonth = validDate
     ? { year: parseIso(validDate).year, month: parseIso(validDate).month }
-    : initialMonth(todayIso, cfg.season);
+    : initialMonth(todayIso, range);
   const { unitAreaM2, chemicalPerUnitMnt, laborPerUnitMnt, toolPriceMnt, note, defaultAreaM2 } = c.calculator;
 
   return (

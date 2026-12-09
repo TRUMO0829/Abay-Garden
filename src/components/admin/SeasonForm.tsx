@@ -7,7 +7,7 @@ import { inputClass, Panel, SaveRow } from "./settings-ui";
 const MONTHS = ["1-р сар", "2-р сар", "3-р сар", "4-р сар", "5-р сар", "6-р сар", "7-р сар", "8-р сар", "9-р сар", "10-р сар", "11-р сар", "12-р сар"];
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
 
-function MonthDay({ legend, value, onChange }: { legend: string; value: Season["start"]; onChange: (v: Season["start"]) => void }) {
+export function MonthDayPicker({ legend, value, onChange }: { legend: string; value: Season["start"]; onChange: (v: Season["start"]) => void }) {
   return (
     <fieldset>
       <legend className="text-sm font-semibold text-ink">{legend}</legend>
@@ -48,11 +48,11 @@ export function SeasonForm({ season }: { season: Season }) {
   }
 
   return (
-    <Panel id="season-h" title="Захиалгын улирал" description="Энэ хугацааны гаднах өдрүүд захиалгын хуанлид хаалттай харагдана. Жил бүр давтагдана.">
+    <Panel id="season-h" title="Ерөнхий улирал (хугацаа тохируулаагүй үйлчилгээнд)" description="Өөрийн хугацаа тохируулаагүй үйлчилгээнд хамаарна. Энэ хугацааны гаднах өдрүүд хуанлид хаалттай харагдана. Жил бүр давтагдана. Үйлчилгээ бүрийн хугацааг дээрх «Үйлчилгээ» хэсэгт тохируулна.">
       <form onSubmit={onSubmit} noValidate>
         <div className="grid gap-4 sm:grid-cols-2">
-          <MonthDay legend="Эхлэх" value={value.start} onChange={(start) => (setStatus(null), setValue((v) => ({ ...v, start })))} />
-          <MonthDay legend="Дуусах" value={value.end} onChange={(end) => (setStatus(null), setValue((v) => ({ ...v, end })))} />
+          <MonthDayPicker legend="Эхлэх" value={value.start} onChange={(start) => (setStatus(null), setValue((v) => ({ ...v, start })))} />
+          <MonthDayPicker legend="Дуусах" value={value.end} onChange={(end) => (setStatus(null), setValue((v) => ({ ...v, end })))} />
         </div>
         <SaveRow pending={pending} dirty={dirty} status={status} />
       </form>

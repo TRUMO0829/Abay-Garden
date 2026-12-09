@@ -2,14 +2,13 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { bookingServices, season as defaultSeason, timeSlots as defaultSlots } from "@/lib/content";
 import { createAdminClient, isSupabaseConfigured } from "@/lib/supabase/admin";
-import type { Service, ServiceId, TimeSlot } from "@/types";
+import { mdFromNumber } from "@/lib/season";
+import type { SeasonRange, Service, ServiceId, TimeSlot } from "@/types";
 
 export const BOOKING_CONFIG_TAG = "booking-config";
 
-export interface Season {
-  start: { month: number; day: number };
-  end: { month: number; day: number };
-}
+/** Ерөнхий улирал (settings.season) — үйлчилгээ өөрийн хугацаагүй үед. */
+export type Season = SeasonRange;
 
 export interface BookingConfig {
   /** Бүх үйлчилгээ (идэвхгүй нь ч орно — UI `active`-аар шүүнэ), sort-оор эрэмбэлсэн */
@@ -27,7 +26,7 @@ async function loadBookingConfig(): Promise<BookingConfig> {
   try {
     const db = createAdminClient();
     const [svc, slots, settings] = await Promise.all([
-      db.from("services").select("id, title, note, price_mnt, sort, active").order("sort"),
+      db.from("services").select("id, title, note, price_mnt, sort, active, season_start_md, season_end_md").order("sort"),
       db.from("time_slots").select("id, label, start_time, end_time, capacity, sort").order("sort"),
       db.from("settings").select("value").eq("key", "season").maybeSingle(),
     ]);
@@ -41,6 +40,10 @@ async function loadBookingConfig(): Promise<BookingConfig> {
         priceMnt: r.price_mnt,
         sort: r.sort,
         active: r.active,
+        season:
+          r.season_start_md && r.season_end_md
+            ? { start: mdFromNumber(r.season_start_md), end: mdFromNumber(r.season_end_md) }
+            : null,
       })),
       timeSlots: (slots.data ?? []).map((r) => ({
         id: r.id,
@@ -63,7 +66,7 @@ async function loadBookingConfig(): Promise<BookingConfig> {
  * Үйлчилгээ, цагийн хуваарь, улирал — DB-ээс (админ засна). Кэштэй;
  * админ services / time_slots / settings өөрчлөхөд `revalidateTag(BOOKING_CONFIG_TAG)` дуудна.
  */
-export const getBookingConfig = unstable_cache(loadBookingConfig, ["booking-config-v2"], {
+export const getBookingConfig = unstable_cache(loadBookingConfig, ["booking-config-v3"], {
   tags: [BOOKING_CONFIG_TAG],
   revalidate: 3600,
 });

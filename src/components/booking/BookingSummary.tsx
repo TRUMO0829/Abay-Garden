@@ -6,6 +6,7 @@ export function BookingSummary({
   title,
   priceLabel,
   priceNote,
+  sprayNote,
   estimate,
   submitLabel,
   service,
@@ -18,6 +19,8 @@ export function BookingSummary({
   title: string;
   priceLabel: string;
   priceNote: string;
+  /** Зөвхөн spray үйлчилгээнд харагдана */
+  sprayNote: string;
   /** Талбайгаар тооцсон урьдчилсан үнэ (байхгүй бол жишиг үнэ харуулна) */
   estimate?: { areaM2: number; totalMnt: number } | null;
   submitLabel: string;
@@ -50,6 +53,7 @@ export function BookingSummary({
       <p className="text-sm leading-normal text-on-forest-muted">
         {priceNote}
       </p>
+      {service?.id === "spray" ? <p className="-mt-2 text-sm leading-normal text-on-forest-muted">{sprayNote}</p> : null}
 
       {formError ? (
         <div role="alert" className="rounded-tile bg-sun-soft p-4 text-[15px] leading-normal font-semibold text-ink">

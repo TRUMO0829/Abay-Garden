@@ -2,20 +2,17 @@
  * Supabase холбогдохоос өмнөх mock availability. API stub ба захиалгын UI хөгжүүлэлтэд ашиглана.
  * Дүрэм: улирлын гадна = closed; 2027-05-26 = full; 2027-05-25 = few (зөвхөн сүүлийн цаг үлдсэн).
  */
-import type { DayAvailability } from "@/types";
-import { season, timeSlots } from "@/lib/content";
+import type { DayAvailability, SeasonRange } from "@/types";
+import { season as defaultSeason, timeSlots } from "@/lib/content";
+import { isInSeason } from "@/lib/season";
 
-function inSeason(d: Date) {
-  const md = (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
-  return md >= season.start.month * 100 + season.start.day && md <= season.end.month * 100 + season.end.day;
-}
-
-export function mockAvailability(from: string, to: string): DayAvailability[] {
+/** `range` = тухайн үйлчилгээний хугацаа (байхгүй бол ерөнхий улирал). */
+export function mockAvailability(from: string, to: string, range: SeasonRange = defaultSeason): DayAvailability[] {
   const days: DayAvailability[] = [];
   const end = new Date(`${to}T00:00:00Z`);
   for (let d = new Date(`${from}T00:00:00Z`); d <= end; d.setUTCDate(d.getUTCDate() + 1)) {
     const date = d.toISOString().slice(0, 10);
-    const closed = !inSeason(d);
+    const closed = !isInSeason(date, range);
     const full = date === "2027-05-26";
     const few = date === "2027-05-25";
     const slots = timeSlots.map((s, i) => ({

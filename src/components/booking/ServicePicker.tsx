@@ -1,6 +1,7 @@
 // Эзэмшигч: abay-garden-41.
-import type { Service, ServiceId } from "@/types";
+import type { SeasonRange, Service, ServiceId } from "@/types";
 import { formatMnt } from "@/lib/format";
+import { effectiveSeason, seasonLabel } from "@/lib/season";
 import { StepCard } from "./StepCard";
 
 export function ServicePicker({
@@ -9,16 +10,19 @@ export function ServicePicker({
   value,
   onChange,
   error,
+  defaultSeason,
 }: {
   title: string;
   services: Service[];
   value: ServiceId | null;
   onChange: (id: ServiceId) => void;
   error?: string;
+  /** Үйлчилгээнд өөрийн хугацаа байхгүй бол ашиглах ерөнхий улирал */
+  defaultSeason: SeasonRange;
 }) {
   return (
     <StepCard id="step-service" title={title} error={error}>
-      <div role="group" aria-labelledby="step-service" className="grid gap-3 sm:grid-cols-2">
+      <div role="group" aria-labelledby="step-service" className="grid gap-3 sm:grid-cols-2 [&>button:last-child:nth-child(odd)]:sm:col-span-2">
         {services.map((s) => {
           const selected = s.id === value;
           return (
@@ -33,6 +37,7 @@ export function ServicePicker({
             >
               <strong className="text-base">{s.title}</strong>
               <span className="text-sm text-muted">{s.note}</span>
+              <span className="text-[13px] text-muted/80">Захиалга: {seasonLabel(effectiveSeason(s, defaultSeason))}</span>
               <span className="sr-only">Жишиг үнэ: {formatMnt(s.priceMnt)}</span>
             </button>
           );

@@ -15,7 +15,7 @@ export default async function AdminSettingsPage() {
 
   // Кэшгүй, шууд DB-ээс (нэвтэрсэн админы эрхээр, RLS).
   const [svc, slots, settings] = await Promise.all([
-    supabase.from("services").select("id, title, note, price_mnt, sort, active").order("sort"),
+    supabase.from("services").select("id, title, note, price_mnt, sort, active, season_start_md, season_end_md").order("sort"),
     supabase.from("time_slots").select("id, label, start_time, end_time, capacity, sort").order("sort"),
     supabase.from("settings").select("value").eq("key", "season").maybeSingle(),
   ]);
@@ -34,6 +34,10 @@ export default async function AdminSettingsPage() {
     priceMnt: r.price_mnt,
     sort: r.sort,
     active: r.active,
+    season:
+      r.season_start_md && r.season_end_md
+        ? { start: mdToDate(r.season_start_md), end: mdToDate(r.season_end_md) }
+        : null,
   }));
   const timeSlots: TimeSlot[] = (slots.data ?? []).map((r) => ({
     id: r.id,

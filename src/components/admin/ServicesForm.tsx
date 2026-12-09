@@ -1,10 +1,11 @@
 "use client";
 import { useState, useTransition, type FormEvent } from "react";
 import { saveServices, type SettingsResult } from "@/app/admin/settings-actions";
-import type { Service } from "@/types";
+import type { SeasonRange, Service } from "@/types";
+import { MonthDayPicker } from "./SeasonForm";
 import { inputClass, Panel, SaveRow } from "./settings-ui";
 
-type Row = { id: Service["id"]; title: string; note: string; price: string; sort: string; active: boolean };
+type Row = { id: Service["id"]; title: string; note: string; price: string; sort: string; active: boolean; season: SeasonRange | null };
 
 const toRows = (s: Service[]): Row[] =>
   s.map((x) => ({
@@ -14,7 +15,12 @@ const toRows = (s: Service[]): Row[] =>
     price: x.priceMnt == null ? "" : String(x.priceMnt),
     sort: String(x.sort),
     active: x.active,
+    season: x.season ?? null,
   }));
+const DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const validDay = (m: { month: number; day: number }) => m.day >= 1 && m.day <= DAYS_IN_MONTH[m.month - 1];
+const num = (m: { month: number; day: number }) => m.month * 100 + m.day;
+const DEFAULT_RANGE: SeasonRange = { start: { month: 5, day: 1 }, end: { month: 9, day: 30 } };
 
 export function ServicesForm({ services }: { services: Service[] }) {
   const [rows, setRows] = useState(() => toRows(services));
@@ -30,12 +36,16 @@ export function ServicesForm({ services }: { services: Service[] }) {
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
-    const payload: { id: Service["id"]; title: string; note: string; priceMnt: number | null; sort: number; active: boolean }[] = [];
+    const payload: { id: Service["id"]; title: string; note: string; priceMnt: number | null; sort: number; active: boolean; season: SeasonRange | null }[] = [];
     for (const r of rows) {
       const price = r.price.replace(/[\s,₮]/g, "");
       if (price && !/^\d+$/.test(price)) return setStatus({ ok: false, message: `"${r.title}": үнэ зөвхөн тоо байна` });
       if (!/^\d+$/.test(r.sort)) return setStatus({ ok: false, message: `"${r.title}": эрэмбэ зөвхөн тоо байна` });
-      payload.push({ id: r.id, title: r.title, note: r.note, priceMnt: price ? Number(price) : null, sort: Number(r.sort), active: r.active });
+      if (r.season) {
+        if (!validDay(r.season.start) || !validDay(r.season.end)) return setStatus({ ok: false, message: `"${r.title}": хугацааны огноо буруу байна` });
+        if (num(r.season.start) > num(r.season.end)) return setStatus({ ok: false, message: `"${r.title}": дуусах өдөр эхлэх өдрөөс өмнө байж болохгүй` });
+      }
+      payload.push({ id: r.id, title: r.title, note: r.note, priceMnt: price ? Number(price) : null, sort: Number(r.sort), active: r.active, season: r.season });
     }
     startTransition(async () => {
       const res = await saveServices(payload);
@@ -83,6 +93,23 @@ export function ServicesForm({ services }: { services: Service[] }) {
                 />
                 Идэвхтэй (захиалгад харагдана)
               </label>
+              <div className="mt-3 border-t border-line pt-3">
+                <label className="inline-flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold text-ink">
+                  <input
+                    type="checkbox"
+                    className="size-5 accent-brand-text"
+                    checked={r.season === null}
+                    onChange={(e) => set(i, { season: e.target.checked ? null : { ...DEFAULT_RANGE } })}
+                  />
+                  Ерөнхий улиралыг ашиглах
+                </label>
+                {r.season && (
+                  <div className="mt-2 grid gap-4 sm:grid-cols-2">
+                    <MonthDayPicker legend={`${r.title}: захиалга эхлэх`} value={r.season.start} onChange={(start) => set(i, { season: { ...r.season!, start } })} />
+                    <MonthDayPicker legend={`${r.title}: захиалга дуусах`} value={r.season.end} onChange={(end) => set(i, { season: { ...r.season!, end } })} />
+                  </div>
+                )}
+              </div>
             </li>
           ))}
         </ul>

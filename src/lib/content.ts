@@ -89,10 +89,17 @@ export const regionalNote = "14 аймагт төлөөлөгчтэй. Буса�
  * spray = бодис 132,000 + 2 × цацалт 44,000.
  */
 export const bookingServices: Service[] = [
-  { id: "spray", title: "Бодис цацуулах", note: "Манай баг цацна · 2 удаа", priceMnt: 220_000, sort: 1, active: true },
-  { id: "self", title: "Бодис авах (өөрөө цацах)", note: "2 удаагийн бодис", priceMnt: 132_000, sort: 2, active: true },
-  { id: "mow", title: "Хадах, зүлэг тарих", note: "Талбайгаар үнэлнэ", priceMnt: null, sort: 3, active: true },
-  { id: "tree", title: "Мод засах", note: "Модны тоогоор үнэлнэ", priceMnt: null, sort: 4, active: true },
+  // Үйлчилгээ бүрийн захиалгын хугацаа (0006_service_seasons)
+  { id: "spray", title: "Бодис цацуулах", note: "Манай баг цацна · 2 удаа", priceMnt: 220_000, sort: 1, active: true,
+    season: { start: { month: 5, day: 25 }, end: { month: 9, day: 10 } } },
+  { id: "self", title: "Бодис авах (өөрөө цацах)", note: "2 удаагийн бодис", priceMnt: 132_000, sort: 2, active: true,
+    season: { start: { month: 5, day: 1 }, end: { month: 9, day: 30 } } },
+  { id: "mow", title: "Хадах", note: "Талбайгаар үнэлнэ", priceMnt: null, sort: 3, active: true,
+    season: { start: { month: 5, day: 1 }, end: { month: 9, day: 30 } } },
+  { id: "lawn", title: "Зүлэг тарих", note: "Талбайгаар үнэлнэ", priceMnt: null, sort: 4, active: true,
+    season: { start: { month: 5, day: 15 }, end: { month: 7, day: 20 } } },
+  { id: "tree", title: "Мод засах", note: "Модны тоогоор үнэлнэ", priceMnt: null, sort: 5, active: true,
+    season: { start: { month: 5, day: 1 }, end: { month: 9, day: 30 } } },
 ];
 
 /** Цагийн хуваарь — DB-ийн `time_slots` seed-тэй ижил. */

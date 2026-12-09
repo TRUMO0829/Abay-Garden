@@ -14,7 +14,7 @@ export function BookingCalculator({
   breakdown,
   note,
 }: {
-  /** null = mow/tree (үнэ тохиролцоно) */
+  /** null = mow/lawn/tree (үнэ тохиролцоно) */
   mode: "crew" | "self" | null;
   areaValue: string;
   defaultAreaM2: number;

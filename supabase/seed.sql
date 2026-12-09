@@ -1,10 +1,12 @@
 -- src/lib/content.ts-ийн bookingServices, timeSlots, season-тэй ижил байх ёстой.
-insert into public.services (id, title, note, price_mnt, sort) values
-  ('spray', 'Бодис цацуулах',            'Манай баг цацна · 2 удаа', 220000, 1),
-  ('self',  'Бодис авах (өөрөө цацах)',  '2 удаагийн бодис',         132000, 2),
-  ('mow',   'Хадах, зүлэг тарих',        'Талбайгаар үнэлнэ',        null,   3),
-  ('tree',  'Мод засах',                 'Модны тоогоор үнэлнэ',     null,   4)
-on conflict (id) do update set title = excluded.title, note = excluded.note, price_mnt = excluded.price_mnt, sort = excluded.sort;
+insert into public.services (id, title, note, price_mnt, sort, season_start_md, season_end_md) values
+  ('spray', 'Бодис цацуулах',            'Манай баг цацна · 2 удаа', 220000, 1, 525, 910),
+  ('self',  'Бодис авах (өөрөө цацах)',  '2 удаагийн бодис',         132000, 2, 501, 930),
+  ('mow',   'Хадах',                     'Талбайгаар үнэлнэ',        null,   3, 501, 930),
+  ('lawn',  'Зүлэг тарих',               'Талбайгаар үнэлнэ',        null,   4, 515, 720),
+  ('tree',  'Мод засах',                 'Модны тоогоор үнэлнэ',     null,   5, 501, 930)
+on conflict (id) do update set title = excluded.title, note = excluded.note, price_mnt = excluded.price_mnt, sort = excluded.sort,
+  season_start_md = excluded.season_start_md, season_end_md = excluded.season_end_md;
 
 insert into public.time_slots (id, label, start_time, end_time, capacity, sort) values
   ('s0911', '09:00 – 10:00', '09:00', '10:00', 3, 1),

@@ -20,6 +20,11 @@ const firstIssue = (e: z.ZodError) => {
   return i ? i.message : "Утга буруу байна";
 };
 
+const DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const md = z
+  .object({ month: z.number().int().min(1).max(12), day: z.number().int().min(1).max(31) })
+  .refine((d) => d.day <= DAYS_IN_MONTH[d.month - 1], { message: "Тухайн сард ийм өдөр алга" });
+
 // Үйлчилгээ --------------------------------------------------------------------
 const serviceSchema = z.object({
   id: z.enum(SERVICE_IDS),
@@ -28,6 +33,8 @@ const serviceSchema = z.object({
   priceMnt: z.number().int().min(0, "Үнэ сөрөг байж болохгүй").max(1_000_000_000).nullable(),
   sort: z.number().int().min(0).max(1000),
   active: z.boolean(),
+  /** null = ерөнхий улирлыг ашиглана */
+  season: z.object({ start: md, end: md }).nullable(),
 });
 
 export async function saveServices(rows: unknown): Promise<SettingsResult> {
@@ -37,9 +44,20 @@ export async function saveServices(rows: unknown): Promise<SettingsResult> {
   if (!parsed.data.some((s) => s.active)) return { ok: false, message: "Дор хаяж нэг үйлчилгээ идэвхтэй байх ёстой" };
 
   for (const s of parsed.data) {
+    if (s.season && s.season.end.month * 100 + s.season.end.day < s.season.start.month * 100 + s.season.start.day) {
+      return { ok: false, message: `"${s.title}": дуусах өдөр эхлэх өдрөөс өмнө байж болохгүй` };
+    }
+  }
+
+  for (const s of parsed.data) {
     const { error } = await supabase
       .from("services")
-      .update({ title: s.title, note: s.note, price_mnt: s.priceMnt, sort: s.sort, active: s.active })
+      .update({ title: s.title, note: s.note, price_mnt: s.priceMnt,
+        sort: s.sort,
+        active: s.active,
+        season_start_md: s.season ? s.season.start.month * 100 + s.season.start.day : null,
+        season_end_md: s.season ? s.season.end.month * 100 + s.season.end.day : null,
+      })
       .eq("id", s.id);
     if (error) return { ok: false, message: "Хадгалж чадсангүй" };
   }
@@ -108,11 +126,6 @@ export async function saveTimeSlots(input: unknown): Promise<SettingsResult> {
 }
 
 // Улирал -----------------------------------------------------------------------
-const DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-const md = z
-  .object({ month: z.number().int().min(1).max(12), day: z.number().int().min(1).max(31) })
-  .refine((d) => d.day <= DAYS_IN_MONTH[d.month - 1], { message: "Тухайн сард ийм өдөр алга" });
-
 export async function saveSeason(input: unknown): Promise<SettingsResult> {
   const { supabase } = await requireAdmin();
   const parsed = z.object({ start: md, end: md }).safeParse(input);

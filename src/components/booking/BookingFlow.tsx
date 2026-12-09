@@ -7,7 +7,8 @@ import { bookingInputSchema, type BookingInput } from "@/lib/validation";
 import { fillTemplate, type SiteContent } from "@/lib/cms/schema";
 import { addDaysIso, estimateCost, type CalculatorParams } from "@/lib/calculator";
 import { formatDate } from "@/lib/format";
-import { addMonths, compareMonths, monthRange, parseIso, toIso, type Season, type YearMonth } from "./calendar-utils";
+import { effectiveSeason, isInSeason } from "@/lib/season";
+import { addMonths, compareMonths, initialMonth, monthRange, parseIso, toIso, type Season, type YearMonth } from "./calendar-utils";
 import { ServicePicker } from "./ServicePicker";
 import { Calendar } from "./Calendar";
 import { SlotPicker } from "./SlotPicker";
@@ -120,13 +121,16 @@ export function BookingFlow({
   const [sprays, setSprays] = useState<1 | 2>(2);
   const [includeTool, setIncludeTool] = useState(false);
   const submittingRef = useRef(false);
+  // Үйлчилгээ солигдсоны дараа эхний ачаалалд сул өдөргүй бол хугацааны эхний сар руу үсэрнэ.
+  const jumpRef = useRef(false);
 
   // Сарын сул өдрүүдийг ачаална.
   useEffect(() => {
     const ctrl = new AbortController();
     const { from, to } = monthRange(month);
     setLoad("loading");
-    fetch(`/api/availability?from=${from}&to=${to}`, { signal: ctrl.signal, cache: "no-store" })
+    const svc = serviceId ? `&service=${encodeURIComponent(serviceId)}` : "";
+    fetch(`/api/availability?from=${from}&to=${to}${svc}`, { signal: ctrl.signal, cache: "no-store" })
       .then((res) => {
         if (!res.ok) throw new Error(String(res.status));
         return res.json() as Promise<AvailabilityResponse>;
@@ -136,6 +140,14 @@ export function BookingFlow({
         setDays(map);
         setLoad("ready");
         const pending = pendingDateRef.current;
+        if (jumpRef.current) {
+          jumpRef.current = false;
+          const hasOpen = data.days.some((d) => d.date >= todayIso && (d.status === "open" || d.status === "few"));
+          if (!hasOpen && !pending) {
+            const target = initialMonth(todayIso, effectiveSeason(services.find((s) => s.id === serviceId), season));
+            if (compareMonths(target, month) !== 0) setMonth(target);
+          }
+        }
         if (pending) {
           pendingDateRef.current = null;
           const d = map.get(pending);
@@ -147,7 +159,7 @@ export function BookingFlow({
         setLoad("error");
       });
     return () => ctrl.abort();
-  }, [month, reloadKey, todayIso]);
+  }, [month, reloadKey, todayIso, serviceId, services, season]);
 
   // Шинэ өгөгдөл ирвэл сонгосон өдрийг түүгээр шинэчилнэ; дүүрсэн бол сонголт хүчингүй болно.
   const selectedDay = picked ? (days.get(picked.date) ?? picked) : null;
@@ -291,7 +303,8 @@ export function BookingFlow({
     let secondSpray: { title: string; text: string; cta: string; href: string } | null = null;
     if (success.serviceId === "spray" || success.serviceId === "self") {
       const next = addDaysIso(success.date, copy.secondSprayGapDays);
-      const seasonEnd = toIso(parseIso(success.date).year, season.end.month, season.end.day);
+      const end = effectiveSeason(services.find((s) => s.id === success.serviceId), season).end;
+      const seasonEnd = toIso(parseIso(success.date).year, end.month, end.day);
       if (next <= seasonEnd) {
         secondSpray = {
           title: copy.secondSprayTitle,
@@ -330,12 +343,20 @@ export function BookingFlow({
       <div className="flex min-w-0 flex-col gap-6">
         <ServicePicker
           title={copy.stepService}
+          defaultSeason={season}
           services={services}
           value={serviceId}
           error={errors.serviceId}
           onChange={(id) => {
             setServiceId(id);
             clearError("serviceId");
+            // Шинэ үйлчилгээний хугацаанаас гадуурх өдрийг чимээгүй цэвэрлэнэ.
+            const range = effectiveSeason(services.find((s) => s.id === id), season);
+            if (picked && !isInSeason(picked.date, range)) {
+              setPicked(null);
+              setSlotId(null);
+            }
+            jumpRef.current = true;
           }}
         />
         <Calendar
@@ -400,6 +421,7 @@ export function BookingFlow({
         title={copy.summaryTitle}
         priceLabel={copy.priceLabel}
         priceNote={copy.priceNote}
+        sprayNote={copy.sprayNote}
         estimate={estimate}
         submitLabel={copy.submitLabel}
         service={service}
