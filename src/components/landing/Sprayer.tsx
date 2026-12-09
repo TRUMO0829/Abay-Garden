@@ -52,14 +52,6 @@ export async function Sprayer() {
               <LinkButton href="/zahialga?service=self" size="lg">
                 {sprayer.buyLabel}
               </LinkButton>
-              <LinkButton
-                href="/turees"
-                size="lg"
-                variant="light"
-                className="border-2 border-forest"
-              >
-                {sprayer.rentLabel}
-              </LinkButton>
             </div>
           </div>
         </div>

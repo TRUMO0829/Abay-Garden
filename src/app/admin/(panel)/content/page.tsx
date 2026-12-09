@@ -13,7 +13,7 @@ const updatedFmt = new Intl.DateTimeFormat("mn-MN", {
   hour12: false,
 });
 
-const GROUPS = ["Нүүр", "Үйлчилгээ", "Туршлага", "Үнэ", "Захиалга", "Түрээс", "Ерөнхий"] as const;
+const GROUPS = ["Нүүр", "Үйлчилгээ", "Туршлага", "Үнэ", "Захиалга", "Ерөнхий"] as const;
 /** Сайт даяар хэрэглэгдэх хэсгүүд */
 const GENERAL_KEYS = new Set(["company", "header", "footer", "seo", "pages"]);
 const PATH_GROUP: Record<string, (typeof GROUPS)[number]> = {
@@ -21,7 +21,6 @@ const PATH_GROUP: Record<string, (typeof GROUPS)[number]> = {
   "/turshlaga": "Туршлага",
   "/une": "Үнэ",
   "/zahialga": "Захиалга",
-  "/turees": "Түрээс",
 };
 
 function groupOf(s: SectionDef): (typeof GROUPS)[number] {

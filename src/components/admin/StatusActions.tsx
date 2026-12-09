@@ -1,6 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
-import { updateBookingStatus, updateRentalStatus } from "@/app/admin/actions";
+import { updateBookingStatus } from "@/app/admin/actions";
 import type { BookingStatus } from "@/types";
 
 const actionLabels: Record<BookingStatus, string> = {
@@ -20,21 +20,19 @@ const actionStyles: Record<BookingStatus, string> = {
 export function StatusActions({
   id,
   next,
-  kind = "booking",
 }: {
   id: string;
   next: BookingStatus[];
-  kind?: "booking" | "rental";
 }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   if (next.length === 0) return null;
 
   function run(status: BookingStatus) {
-    if (status === "cancelled" && !window.confirm(kind === "rental" ? "Энэ хүсэлтийг цуцлах уу?" : "Энэ захиалгыг цуцлах уу?")) return;
+    if (status === "cancelled" && !window.confirm("Энэ захиалгыг цуцлах уу?")) return;
     setError(null);
     startTransition(async () => {
-      const res = await (kind === "rental" ? updateRentalStatus : updateBookingStatus)(id, status);
+      const res = await updateBookingStatus(id, status);
       if (!res.ok) setError(res.message ?? "Алдаа гарлаа");
     });
   }

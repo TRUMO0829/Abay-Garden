@@ -2,7 +2,7 @@ import "server-only";
 import { getSiteUrl } from "@/lib/site-url";
 
 /**
- * Шинэ захиалга / түрээсийн хүсэлтийн мэдэгдэл операторт.
+ * Шинэ захиалгын мэдэгдэл операторт.
  * Env тохируулсан сувгаар явна (аль нь ч байхгүй бол юу ч хийхгүй):
  *  - Telegram: TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID
  *  - Имэйл (Resend): RESEND_API_KEY + NOTIFY_EMAIL_TO (+ NOTIFY_EMAIL_FROM, анхдагч onboarding@resend.dev)
@@ -20,16 +20,6 @@ export interface BookingNotice {
   /** Дэлгэрэнгүй хаяг */
   district: string;
   areaM2?: number | null;
-  note?: string | null;
-}
-
-export interface RentalNotice {
-  id: string;
-  item: string;
-  date: string;
-  days: number;
-  name: string;
-  phone: string;
   note?: string | null;
 }
 
@@ -92,20 +82,6 @@ export async function notifyNewBooking(b: BookingNotice): Promise<void> {
       ...(b.areaM2 ? [`Талбай: ${b.areaM2} м²`] : []),
       ...(b.note ? [`Тэмдэглэл: ${b.note}`] : []),
       ...(siteUrl() ? ["", `${siteUrl()}/admin`] : []),
-    ]);
-  } catch (e) {
-    console.error("[notify]", e);
-  }
-}
-
-export async function notifyRentalRequest(r: RentalNotice): Promise<void> {
-  try {
-    await send(`🛠 Түрээсийн хүсэлт: ${r.item}`, [
-      `Өдөр: ${r.date}, ${r.days} хоног`,
-      `Нэр: ${r.name}`,
-      `Утас: ${r.phone}`,
-      ...(r.note ? [`Тэмдэглэл: ${r.note}`] : []),
-      ...(siteUrl() ? ["", `${siteUrl()}/admin/rentals`] : []),
     ]);
   } catch (e) {
     console.error("[notify]", e);

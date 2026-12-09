@@ -4,7 +4,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { GrassIcon, SprayIcon, ToolIcon, TreeIcon } from "@/components/site/icons";
 import { getSiteContent } from "@/lib/cms/get-content";
 
-/** Карт бүрийн icon — дарааллаар давтагдана (бодис, хадах/зүлэг, мод, түрээс) */
+/** Карт бүрийн icon — дарааллаар давтагдана (бодис, хадах/зүлэг, мод) */
 const icons: ComponentType<{ size?: number }>[] = [SprayIcon, GrassIcon, TreeIcon, ToolIcon];
 
 /** `hideHeading` — дэд хуудсанд PageHeader гарчгийг харуулдаг үед */

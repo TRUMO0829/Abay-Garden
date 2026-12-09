@@ -76,9 +76,6 @@ export const contentSchema = z.object({
     title: text(160),
     subtitle: optionalText(200),
     items: z.array(z.object({ label: text(120), priceMnt })).max(12),
-    rentalsTitle: text(100),
-    rentalsNote: optionalText(160),
-    rentals: z.array(z.object({ label: text(100), priceMnt })).max(12),
     regionalTitle: text(100),
     regionalNote: longText(400),
     /** Байгууллага, том талбайн үнийн санал (НӨАТ-тай). Хоосон бол хүснэгт нуугдана. */
@@ -135,6 +132,10 @@ export const contentSchema = z.object({
     secondSprayCta: text(60),
     /** 1-р цацалтаас хойш хэдэн хоногийн дараа (40–45 гэж зөвлөдөг) */
     secondSprayGapDays: intIn(1, 120),
+    /** Үйлчилгээ бүрийн үнийн мэдээлэл (`service` = үйлчилгээний id: mow, lawn, tree …). Сонгох жагсаалт ба хураангуйд. */
+    servicePrices: z.array(z.object({ service: text(20), text: text(240) })).max(12),
+    /** Хураангуйн доорх «Мэдвэл зохих» — тэмдэглэлүүд нь pricing.orgNotes-оос */
+    orgLinkLabel: text(80),
   }),
   /** Үнийн тооцоолуур. Тооцоо: lib/calculator.ts → estimateCost() */
   calculator: z.object({
@@ -169,18 +170,6 @@ export const contentSchema = z.object({
     subtitle: optionalText(300),
     downloadLabel: text(40),
   }),
-  /** /turees — тоног төхөөрөмж түрээсийн хүсэлт (төхөөрөмж, үнэ нь pricing.rentals-аас) */
-  rental: z.object({
-    metaTitle: text(80),
-    metaDescription: longText(300),
-    title: text(120),
-    intro: longText(500),
-    submitLabel: text(40),
-    successTitle: text(120),
-    /** `{name}` = захиалагчийн нэр */
-    successText: longText(500),
-    linkLabel: text(60),
-  }),
   /** Тусдаа хуудсуудын хөтчийн табын нэр, хайлтын тайлбар (хуудасны гарчиг нь тухайн хэсгийн eyebrow/title) */
   pages: z.object({
     servicesTitle: text(80),
@@ -208,7 +197,6 @@ export const contentSchema = z.object({
     /** Багажны зураг — «Постер, файл» табаас оруулсан зургийн URL. Хоосон бол дүрс тэмдэг. */
     imageUrl: z.union([z.literal(""), z.string().trim().url("Холбоос буруу")]),
     buyLabel: text(60),
-    rentLabel: text(60),
   }),
   /** /turshlaga — байгууллагын түүх, хамрах хүрээ, «Шарилжгүй гудамж» төсөл */
   about: z.object({
@@ -257,7 +245,6 @@ export const contentDefaults: SiteContent = {
       { href: "/uilchilgee", label: "Үйлчилгээ" },
       { href: "/turshlaga", label: "Туршлага" },
       { href: "/une", label: "Үнэ" },
-      { href: "/turees", label: "Түрээс" },
       { href: "/#branches", label: "Салбарууд" },
       { href: "#contact", label: "Холбоо барих" },
     ],
@@ -320,7 +307,6 @@ export const contentDefaults: SiteContent = {
       },
       { title: "Хадах, зүлэг тарих", text: "Өвс, шарилж хадаж, хашаа, гудамжинд ногоон зүлэг тарьж, засаж арчилна." },
       { title: "Мод засах үйлчилгээ", text: "Модны мөчир тайрч, хэлбэржүүлж, цэвэрлэгээ хийнэ. Өвлийн улиралд ч ажиллана." },
-      { title: "Тоног төхөөрөмж түрээс", text: "Хадуур, зүлэг тэгшлэгч, бодис цацагчийг өдрөөр түрээслүүлнэ." },
     ],
   },
   pricing: {
@@ -332,13 +318,6 @@ export const contentDefaults: SiteContent = {
       { label: "1 удаагийн бодис", priceMnt: 66_000 },
       { label: "Цацах багаж", priceMnt: 55_000 },
       { label: "Манай багаар цацуулах (1 цацалт)", priceMnt: 44_000 },
-    ],
-    rentalsTitle: "Тоног төхөөрөмж түрээс",
-    rentalsNote: "1 өдрийн үнэ · урьдчилсан бүртгэлтэй",
-    rentals: [
-      { label: "Хадуур", priceMnt: 50_000 },
-      { label: "Зүлэг тэгшлэгч", priceMnt: 100_000 },
-      { label: "Бодис цацагч", priceMnt: 15_000 },
     ],
     regionalTitle: "Орон нутагт",
     regionalNote: "14 аймагт төлөөлөгчтэй. Бусад газарт бодисыг унаанд тавьж илгээнэ.",
@@ -428,6 +407,12 @@ export const contentDefaults: SiteContent = {
       "Шарилжийг бүрэн устгахад 40–45 хоногийн зайтай 2 удаа цацна. Санал болгох огноо: {date}.",
     secondSprayCta: "2-р цацалт захиалах",
     secondSprayGapDays: 42,
+    servicePrices: [
+      { service: "mow", text: "700 м² — 253,000₮ · 10,000 м²-ээс дээш 1 м² — 316₮ (НӨАТ-тай)" },
+      { service: "lawn", text: "Бүх материал манайхаас · 1 м² — 27,830₮ (НӨАТ-тай)" },
+      { service: "tree", text: "1 м³ — 3,795₮ · модны тогоон дахь шарилж 1 ш — 11,638₮ (НӨАТ-тай)" },
+    ],
+    orgLinkLabel: "Байгууллага, том талбайн бүх үнэ →",
   },
   calculator: {
     eyebrow: "Тооцоолуур",
@@ -456,19 +441,9 @@ export const contentDefaults: SiteContent = {
     subtitle: "2 итгэмжлэгдсэн улсын лабораторийн шинжилгээ, байгаль орчны төлөв байдлын үнэлгээний дүгнэлт.",
     downloadLabel: "Татах (PDF)",
   },
-  rental: {
-    metaTitle: "Тоног төхөөрөмж түрээс",
-    metaDescription: "Хадуур, зүлэг тэгшлэгч, бодис цацагчийг өдрөөр түрээслэх хүсэлтээ онлайнаар үлдээгээрэй.",
-    title: "Тоног төхөөрөмж түрээслэх",
-    intro: "Төхөөрөмж, өдрөө сонгоод мэдээллээ үлдээгээрэй. Оператор утсаар холбогдож баталгаажуулна.",
-    submitLabel: "Хүсэлт илгээх",
-    successTitle: "Хүсэлт илгээгдлээ",
-    successText: "Баярлалаа, {name}. Оператор тантай утсаар холбогдож түрээсийг баталгаажуулна.",
-    linkLabel: "Онлайнаар түрээслэх →",
-  },
   pages: {
     servicesTitle: "Үйлчилгээ",
-    servicesDescription: "Шарилжны бодис цацах, хадах, зүлэг тарих, мод засах, тоног төхөөрөмж түрээсийн үйлчилгээ.",
+    servicesDescription: "Шарилжны бодис цацах, хадах, зүлэг тарих, мод засах үйлчилгээ.",
     experienceTitle: "Туршлага",
     experienceDescription: "2025 оноос хойш 2,489,000 м² талбайд шарилж устгасан. Бидний хийсэн ажлууд.",
     pricingTitle: "Үнэ ба бодис",
@@ -505,12 +480,11 @@ export const contentDefaults: SiteContent = {
   sprayer: {
     eyebrow: "Өөрөө цацах",
     title: "Бодис цацах багаж",
-    text: "Бодисоо өөрөө цацах бол цацах багажийг бодистой хамт авах боломжтой. Нэг удаа хэрэглэх бол бодис цацагчийг өдрөөр түрээслээрэй.",
+    text: "Бодисоо өөрөө цацах бол цацах багажийг бодистой хамт авах боломжтой.",
     priceMnt: 55_000,
     features: [],
     imageUrl: "",
     buyLabel: "Бодис + багаж захиалах",
-    rentLabel: "Өдрөөр түрээслэх",
   },
   about: {
     eyebrow: "Бидний тухай",

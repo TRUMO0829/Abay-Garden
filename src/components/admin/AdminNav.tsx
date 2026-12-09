@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 const tabs = [
   { href: "/admin", label: "Захиалгууд", match: (p: string) => p === "/admin" },
   { href: "/admin/content", label: "Сайтын текст", match: (p: string) => p.startsWith("/admin/content") },
-  { href: "/admin/rentals", label: "Түрээс", match: (p: string) => p.startsWith("/admin/rentals") },
   { href: "/admin/media", label: "Постер, файл", match: (p: string) => p.startsWith("/admin/media") },
   { href: "/admin/settings", label: "Тохиргоо", match: (p: string) => p.startsWith("/admin/settings") },
 ];

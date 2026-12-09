@@ -81,6 +81,9 @@ export function BookingFlow({
   season,
   initialServiceId,
   initialDate,
+  servicePrices,
+  orgNotesTitle,
+  orgNotes,
 }: {
   /** CMS `booking` хэсэг (админаас засагдана) */
   copy: SiteContent["booking"];
@@ -95,6 +98,9 @@ export function BookingFlow({
   /** URL-ээс урьдчилан бөглөх (?service=&date=) — буруу бол page.tsx null дамжуулна */
   initialServiceId?: ServiceId | null;
   initialDate?: string | null;
+  servicePrices: SiteContent["booking"]["servicePrices"];
+  orgNotesTitle: string;
+  orgNotes: { text: string }[];
 }) {
   const todayMonth = useMemo(() => {
     const t = parseIso(todayIso);
@@ -344,6 +350,7 @@ export function BookingFlow({
         <ServicePicker
           title={copy.stepService}
           defaultSeason={season}
+          servicePrices={servicePrices}
           services={services}
           value={serviceId}
           error={errors.serviceId}
@@ -422,6 +429,10 @@ export function BookingFlow({
         priceLabel={copy.priceLabel}
         priceNote={copy.priceNote}
         sprayNote={copy.sprayNote}
+        servicePriceText={servicePrices.find((p) => p.service === serviceId)?.text ?? null}
+        orgNotesTitle={orgNotesTitle}
+        orgNotes={orgNotes}
+        orgLinkLabel={copy.orgLinkLabel}
         estimate={estimate}
         submitLabel={copy.submitLabel}
         service={service}

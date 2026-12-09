@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getSiteContent } from "@/lib/cms/get-content";
@@ -6,9 +5,8 @@ import { formatMnt } from "@/lib/format";
 
 /** `hideHeading` — /une дээр PageHeader гарчгийг харуулдаг тул; subtitle жижиг мөрөөр үлдэнэ */
 export async function Pricing({ hideHeading = false }: { hideHeading?: boolean }) {
-  const { pricing, rental } = await getSiteContent();
+  const { pricing } = await getSiteContent();
   const hasTable = pricing.items.length > 0;
-  const hasRentals = pricing.rentals.length > 0;
 
   return (
     <section id="pricing" className="scroll-mt-4 bg-mint-2">
@@ -40,26 +38,6 @@ export async function Pricing({ hideHeading = false }: { hideHeading?: boolean }
         </div>
 
         <div className={`grid min-w-0 content-start gap-5 ${hasTable ? "" : "md:grid-cols-2"}`}>
-          {hasRentals ? (
-            <div className="flex flex-col gap-3.5 rounded-card bg-forest p-7 text-cream">
-              <h3 className="font-display text-xl font-bold">{pricing.rentalsTitle}</h3>
-              {pricing.rentalsNote ? <p className="text-[15px] text-on-forest-muted">{pricing.rentalsNote}</p> : null}
-              <dl className="flex flex-col gap-3.5 pt-1.5">
-                {pricing.rentals.map((r, i) => (
-                  <div key={i} className="flex justify-between gap-4 text-[17px]">
-                    <dt>{r.label}</dt>
-                    <dd className="font-bold whitespace-nowrap">{formatMnt(r.priceMnt)}</dd>
-                  </div>
-                ))}
-              </dl>
-              <Link
-                href="/turees"
-                className="mt-1 inline-flex min-h-11 items-center self-start font-bold text-sun underline underline-offset-4 hover:text-cream"
-              >
-                {rental.linkLabel}
-              </Link>
-            </div>
-          ) : null}
           <div className="flex flex-col gap-2.5 rounded-card bg-sun p-7 text-ink">
             <h3 className="font-display text-lg font-bold">{pricing.regionalTitle}</h3>
             <p className="text-base leading-normal">{pricing.regionalNote}</p>
@@ -67,7 +45,7 @@ export async function Pricing({ hideHeading = false }: { hideHeading?: boolean }
         </div>
       </Container>
       {pricing.orgItems.length > 0 ? (
-        <Container className="pb-12 sm:pb-16">
+        <Container id="org-prices" className="scroll-mt-4 pb-12 sm:pb-16">
           <h2 className="font-display text-2xl font-bold text-forest">{pricing.orgTitle}</h2>
           {pricing.orgSubtitle ? <p className="mt-2 text-[17px] text-muted">{pricing.orgSubtitle}</p> : null}
 

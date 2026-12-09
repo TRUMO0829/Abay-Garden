@@ -13,8 +13,7 @@
 | `/turshlaga` | Туршлага: тоон үзүүлэлт, хийсэн ажлын постерууд (админаас), сэтгэгдэл | abay-garden-41 |
 | `/zahialga` | Захиалга: үйлчилгээ → өдөр → цаг → мэдээлэл → илгээх | abay-garden-41 |
 | `/admin`, `/admin/login` | Захиалгын жагсаалт, төлөв солих, өдөр хаах; нэвтрэлт | abay-garden-67 |
-| `/turees` | Тоног төхөөрөмж түрээсийн хүсэлт | abay-garden-41 |
-| `/admin/media`, `/admin/rentals` | Зураг/PDF оруулах; түрээсийн хүсэлтүүд; `/admin` дээр статистик | abay-garden-67 |
+| `/admin/media` | Зураг/PDF оруулах; `/admin` дээр статистик | abay-garden-67 |
 | `/api/*` | REST API | abay-garden-67 |
 
 ## Файл эзэмшил (БУСДЫН ФАЙЛЫГ ЗАСАХГҮЙ)
@@ -22,7 +21,7 @@
 |---|---|
 | **abay-garden-website-architecture** (зохицуулагч, хуучнаар abay-garden-45) | `src/types/*`, `src/lib/*`, `src/components/ui/*`, `src/app/globals.css`, `src/app/layout.tsx`, `src/app/sitemap.ts`, `src/app/robots.ts`, `next.config.ts`, `docs/*`, `CLAUDE.md`, `package.json` |
 | **abay-garden-b5** (нүүр + мэдээллийн хуудсууд) | `src/app/page.tsx`, `src/app/{uilchilgee,une}/*`, `src/components/site/*` (Header, Footer), `src/components/landing/*` |
-| **abay-garden-41** (захиалгын UI, туршлага) | `src/app/zahialga/*`, `src/components/booking/*`, `src/app/turees/*`, `src/components/rental/*`, `src/app/turshlaga/*`, `src/components/experience/*` |
+| **abay-garden-41** (захиалгын UI, туршлага) | `src/app/zahialga/*`, `src/components/booking/*`, `src/app/turshlaga/*`, `src/components/experience/*` |
 | **abay-garden-67** (backend, админ) | `src/app/api/*`, `src/server/*`, `src/app/admin/*`, `src/components/admin/*`, `src/middleware.ts`, `supabase/*` |
 
 - Гэрээний файл (`src/types`, `src/lib`, `components/ui`) өөрчлөх, эсвэл **npm пакет нэмэх** хэрэгтэй бол abay-garden-website-architecture руу мессеж илгээнэ.
@@ -47,20 +46,18 @@
 `src/lib/content.ts` — зөвхөн fallback (`bookingServices`, `timeSlots`, `season` — DB холбогдоогүй үед) болон хуучин экспорт; шинэ кодонд ашиглахгүй.
 
 ### Шинэ боломжууд (2026-12-06) — гэрээ
-- **CMS хэсэг нэмэгдсэн:** `calculator`, `testimonials` (анхдагч хоосон → нуух), `gallery`, `documents`, `rental`; `company.messengerUrl/messengerLabel/mapQuery`; `booking.secondSpray*`; `seo.googleVerification`.
+- **CMS хэсэг нэмэгдсэн:** `calculator`, `testimonials` (анхдагч хоосон → нуух), `gallery`, `documents`; `company.messengerUrl/messengerLabel/mapQuery`; `booking.secondSpray*`; `seo.googleVerification`.
 - `src/lib/calculator.ts` — `estimateCost(params, {areaM2, sprays, mode:'crew'|'self', includeTool})`, `addDaysIso(iso, n)`. 700 м², 2 цацалт, crew = 220,000₮.
 - `src/lib/media.ts` (**server-only**) — `getMedia('photo'|'document')` → `MediaItem[]` (кэш tag `media`), `MEDIA_BUCKET='abay-media'`, `MEDIA_MIME`, `MEDIA_MAX_BYTES` (10MB), `mediaPublicUrl(path)`.
-- `src/lib/notify.ts` (**server-only**) — `notifyNewBooking(BookingNotice)`, `notifyRentalRequest(RentalNotice)`; Telegram (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) ба/эсвэл Resend имэйл (`RESEND_API_KEY`, `NOTIFY_EMAIL_TO`, `NOTIFY_EMAIL_FROM`). Env байхгүй бол юу ч хийхгүй, throw хийхгүй. API-д `after(() => notify...)` (next/server).
-- `src/lib/validation.ts` — `rentalInputSchema` (`item`, `date`, `days` 1–30, `name`, `phone`, `note`).
-- Төрөл: `MediaItem`, `MediaKind`, `RentalRequest`, `RentalStatus`, `CreateRentalResponse`.
-- DB `0005_media_rentals`: `cms_media(id, kind photo|document, title, caption, path, sort)` нийтэд уншина; storage bucket `abay-media` (public, зөвхөн админ бичнэ); `rental_requests` (зөвхөн админ, бичилт API service role-оор).
-- API: `POST /api/rentals` → `201 {id}` · `400 validation` · `400 {error:'unknown_item'}` · `429` · `500`; honeypot `website`; rate limit 5/10мин.
+- `src/lib/notify.ts` (**server-only**) — `notifyNewBooking(BookingNotice)`; Telegram (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) ба/эсвэл Resend имэйл (`RESEND_API_KEY`, `NOTIFY_EMAIL_TO`, `NOTIFY_EMAIL_FROM`). Env байхгүй бол юу ч хийхгүй, throw хийхгүй. API-д `after(() => notify...)` (next/server).
+- Төрөл: `MediaItem`, `MediaKind`.
+- DB `0005_media_rentals`: `cms_media(id, kind photo|document, title, caption, path, sort)` нийтэд уншина; storage bucket `abay-media` (public, зөвхөн админ бичнэ); `rental_requests` (түрээс хасагдсан — кодоос ашиглахгүй, хүснэгт үлдсэн).
 - 2-р цацалт: `/zahialga?service=spray&date=YYYY-MM-DD` — урьдчилан бөглөнө.
 
 ### Хуудас салгалт (2026-12-08)
-- Нүүрэнд зөвхөн Hero, Branches, CtaBanner. Бусад нь тусдаа хуудас (дээрх хүснэгт). Header nav анхдагч: /uilchilgee, /turshlaga, /une, /turees, /#branches, #contact.
+- Нүүрэнд зөвхөн Hero, Branches, CtaBanner. Бусад нь тусдаа хуудас (дээрх хүснэгт). Header nav анхдагч: /uilchilgee, /turshlaga, /une, /#branches, #contact.
 - "Үр дүн" → **Туршлага**. Хийсэн ажлыг **постер** (босоо 3:4 зураг) хэлбэрээр: `getMedia("photo")` = постерууд (тусдаа kind нэмээгүй), гарчиг нь CMS `gallery`. Админы таб «Постер, файл».
-- CMS шинэ: `pages` (4 хуудасны meta), `chemical` (бодисын дэлгэрэнгүй картууд), `sprayer` (өөрөө цацах багаж: үнэ, онцлог, зураг URL, `/zahialga?service=self` ба `/turees` товч). Кэш `cms-content-v3`.
+- CMS шинэ: `pages` (4 хуудасны meta), `chemical` (бодисын дэлгэрэнгүй картууд), `sprayer` (өөрөө цацах багаж: үнэ, онцлог, зураг URL, `/zahialga?service=self` товч). Кэш `cms-content-v3`.
 
 - 2026-12-08: Түгээмэл асуулт (`/asuult`, CMS `faq`) ба Google Maps (`company.mapQuery`) хэрэглэгчийн хүсэлтээр бүрмөсөн хасагдсан.
 
@@ -83,6 +80,11 @@
 - `pricing.orgTitle`, `orgSubtitle`, `orgItems: {label, unit, priceMnt, totalMnt}[]` (НӨАТ-гүй / НӨАТ-тай), `orgNotesTitle`, `orgNotes: {text}[]` — /une дээр иргэдийн үнээс тусдаа хүснэгт (b5). Тооцоолуур, захиалгын үнэ өөрчлөгдөөгүй.
 - Шинэ CMS хэсэг **`about`**: `eyebrow`, `title`, `intro`, `timeline: {year, text}[]`, `projectTitle`, `projectText` — /turshlaga (41).
 - `layout.tsx` JSON-LD `foundingDate: "2018-05-15"`. Кэш `cms-content-v8`.
+
+### Түрээс хасагдсан, захиалгад үнэ (2026-12-09)
+- Тоног төхөөрөмж түрээсийг хэрэглэгчийн хүсэлтээр **бүрмөсөн хассан**: `/turees`, `/api/rentals`, `/admin/rentals`, `RentalForm`, CMS `rental` ба `pricing.rentals*`, `sprayer.rentLabel`, `rentalInputSchema`, `Rental*` төрөл, `notifyRentalRequest`. Дээрх «Шинэ боломжууд (2026-12-06)»-ийн түрээсийн хэсэг хүчингүй.
+- DB `rental_requests` хүснэгтийг **үлдээсэн** (1 мөр байгаа, кодоос ашиглахгүй).
+- CMS `booking.servicePrices: {service, text}[]` — үйлчилгээ бүрийн үнийн мөр (mow, lawn, tree — байгууллагын үнийн саналаас, НӨАТ-тай), `booking.orgLinkLabel` → `/une#org-prices`. Захиалгын хураангуйд `pricing.orgNotes` харагдана. Кэш `cms-content-v9`.
 
 ### Туслах — `src/lib/format.ts`
 `formatMnt(132000) → "132,000₮"`, `formatDate`, `formatPhone`.

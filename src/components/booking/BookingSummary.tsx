@@ -1,4 +1,5 @@
 // Эзэмшигч: abay-garden-41. Баруун талын (утсан дээр доод) хураангуй самбар.
+import Link from "next/link";
 import type { Service } from "@/types";
 import { formatDate, formatMnt } from "@/lib/format";
 
@@ -7,6 +8,10 @@ export function BookingSummary({
   priceLabel,
   priceNote,
   sprayNote,
+  servicePriceText,
+  orgNotesTitle,
+  orgNotes,
+  orgLinkLabel,
   estimate,
   submitLabel,
   service,
@@ -21,6 +26,11 @@ export function BookingSummary({
   priceNote: string;
   /** Зөвхөн spray үйлчилгээнд харагдана */
   sprayNote: string;
+  /** priceMnt null үед «—»-ийн оронд харуулах үнийн текст */
+  servicePriceText?: string | null;
+  orgNotesTitle: string;
+  orgNotes: { text: string }[];
+  orgLinkLabel: string;
   /** Талбайгаар тооцсон урьдчилсан үнэ (байхгүй бол жишиг үнэ харуулна) */
   estimate?: { areaM2: number; totalMnt: number } | null;
   submitLabel: string;
@@ -31,6 +41,7 @@ export function BookingSummary({
   submitting: boolean;
   formError: string | null;
 }) {
+  const showText = !estimate && service?.priceMnt == null && !!service && !!servicePriceText;
   return (
     <aside
       aria-labelledby="summary-title"
@@ -46,14 +57,34 @@ export function BookingSummary({
         <span className="text-[15px] text-on-forest">
           {estimate ? `Урьдчилсан үнэ (${estimate.areaM2.toLocaleString("en-US")} м²)` : priceLabel}
         </span>
-        <span className="font-display text-2xl font-extrabold text-sun" aria-live="polite">
-          {estimate ? formatMnt(estimate.totalMnt) : service ? formatMnt(service.priceMnt) : "—"}
+        <span
+          className={`text-right font-display font-extrabold text-sun ${showText ? "text-[15px] leading-snug" : "text-2xl"}`}
+          aria-live="polite"
+        >
+          {estimate ? formatMnt(estimate.totalMnt) : showText ? servicePriceText : service ? formatMnt(service.priceMnt) : "—"}
         </span>
       </div>
       <p className="text-sm leading-normal text-on-forest-muted">
         {priceNote}
       </p>
       {service?.id === "spray" ? <p className="-mt-2 text-sm leading-normal text-on-forest-muted">{sprayNote}</p> : null}
+
+      {orgNotes.length > 0 ? (
+        <div className="flex flex-col gap-2 border-t border-forest-2 pt-4">
+          <h3 className="text-[15px] font-bold">{orgNotesTitle}</h3>
+          <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm leading-normal text-on-forest-muted">
+            {orgNotes.map((n, i) => (
+              <li key={i}>{n.text}</li>
+            ))}
+          </ul>
+          <Link
+            href="/une#org-prices"
+            className="mt-1 inline-flex min-h-11 items-center text-[15px] font-bold text-sun underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sun"
+          >
+            {orgLinkLabel}
+          </Link>
+        </div>
+      ) : null}
 
       {formError ? (
         <div role="alert" className="rounded-tile bg-sun-soft p-4 text-[15px] leading-normal font-semibold text-ink">

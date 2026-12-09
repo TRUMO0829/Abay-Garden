@@ -77,6 +77,9 @@ export default async function BookingPage({
             season={cfg.season}
             initialServiceId={initialServiceId as ServiceId | null}
             initialDate={validDate}
+            servicePrices={c.booking.servicePrices}
+            orgNotesTitle={c.pricing.orgNotesTitle}
+            orgNotes={c.pricing.orgNotes}
           />
         </Container>
       </main>
