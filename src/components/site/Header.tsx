@@ -40,6 +40,15 @@ export async function Header() {
             <PhoneIcon size={18} className="text-brand-text" />
             {company.phoneDisplay}
           </a>
+          {company.phone2 ? (
+            <a
+              href={`tel:${company.phone2}`}
+              className="hidden min-h-11 items-center gap-2 font-bold text-forest hover:text-brand-text lg:inline-flex"
+            >
+              <PhoneIcon size={18} className="text-brand-text" />
+              {company.phone2Display || company.phone2}
+            </a>
+          ) : null}
           <LinkButton href="/zahialga" className="hidden sm:inline-flex">
             {header.ctaLabel}
           </LinkButton>

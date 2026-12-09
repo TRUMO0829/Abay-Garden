@@ -66,6 +66,65 @@ export async function Pricing({ hideHeading = false }: { hideHeading?: boolean }
           </div>
         </div>
       </Container>
+      {pricing.orgItems.length > 0 ? (
+        <Container className="pb-12 sm:pb-16">
+          <h2 className="font-display text-2xl font-bold text-forest">{pricing.orgTitle}</h2>
+          {pricing.orgSubtitle ? <p className="mt-2 text-[17px] text-muted">{pricing.orgSubtitle}</p> : null}
+
+          <div className="mt-6 hidden overflow-hidden rounded-card border border-line bg-white sm:block">
+            <table className="w-full text-left text-[17px]">
+              <thead className="bg-forest text-cream">
+                <tr>
+                  <th scope="col" className="px-5 py-4 font-bold">Үйлчилгээ</th>
+                  <th scope="col" className="px-5 py-4 font-bold">Хэмжих нэгж</th>
+                  <th scope="col" className="px-5 py-4 text-right font-bold whitespace-nowrap">Нэгж үнэ</th>
+                  <th scope="col" className="px-5 py-4 text-right font-bold whitespace-nowrap">НӨАТ-тай</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pricing.orgItems.map((o, i) => (
+                  <tr key={i} className="border-t border-line">
+                    <td className="px-5 py-4 font-semibold">{o.label}</td>
+                    <td className="px-5 py-4 text-muted">{o.unit}</td>
+                    <td className="px-5 py-4 text-right whitespace-nowrap">{formatMnt(o.priceMnt)}</td>
+                    <td className="px-5 py-4 text-right font-extrabold whitespace-nowrap text-forest">{formatMnt(o.totalMnt)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <ul className="mt-6 grid gap-3 sm:hidden">
+            {pricing.orgItems.map((o, i) => (
+              <li key={i} className="rounded-card border border-line bg-white px-5 py-4">
+                <p className="text-[17px] font-bold text-forest">{o.label}</p>
+                <p className="text-[15px] text-muted">{o.unit}</p>
+                <dl className="mt-3 grid gap-1.5 text-[16px]">
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-muted">Нэгж үнэ</dt>
+                    <dd>{formatMnt(o.priceMnt)}</dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-muted">НӨАТ-тай</dt>
+                    <dd className="font-extrabold text-forest">{formatMnt(o.totalMnt)}</dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ul>
+
+          {pricing.orgNotes.length > 0 ? (
+            <div className="mt-6">
+              <h3 className="font-display text-lg font-bold text-forest">{pricing.orgNotesTitle}</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-6 text-base leading-normal marker:text-brand-text">
+                {pricing.orgNotes.map((n, i) => (
+                  <li key={i}>{n.text}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </Container>
+      ) : null}
     </section>
   );
 }

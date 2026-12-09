@@ -8,6 +8,7 @@ import { CtaBanner } from "@/components/landing/CtaBanner";
 import { PageHeader } from "@/components/landing/PageHeader";
 import { ExperienceStats } from "@/components/experience/ExperienceStats";
 import { ExperienceTestimonials } from "@/components/experience/ExperienceTestimonials";
+import { AboutSection } from "@/components/experience/AboutSection";
 import { PosterGallery } from "@/components/experience/PosterGallery";
 import { getSiteContent } from "@/lib/cms/get-content";
 import { getMedia } from "@/lib/media";
@@ -31,6 +32,8 @@ export default async function ExperiencePage() {
             <ExperienceStats stats={c.stats} />
           </Container>
         </section>
+
+        <AboutSection about={c.about} />
 
         <section id="posters" className="scroll-mt-4 py-12 sm:py-16">
           <Container>

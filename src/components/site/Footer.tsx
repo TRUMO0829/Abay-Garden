@@ -34,6 +34,15 @@ export async function Footer() {
             <PhoneIcon size={18} className="shrink-0 text-on-forest-muted" />
             {company.phoneDisplay}
           </a>
+          {company.phone2 ? (
+            <a
+              href={`tel:${company.phone2}`}
+              className="inline-flex min-h-11 items-center gap-2 text-cream hover:text-sun"
+            >
+              <PhoneIcon size={18} className="shrink-0 text-on-forest-muted" />
+              {company.phone2Display || company.phone2}
+            </a>
+          ) : null}
           <a
             href={`mailto:${company.email}`}
             className="inline-flex min-h-11 items-center gap-2 break-all text-on-forest-muted underline underline-offset-2 hover:text-cream"

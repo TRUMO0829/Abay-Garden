@@ -46,6 +46,7 @@ async function BusinessJsonLd() {
     logo: `${siteUrl}/logo.jpg`,
     image: `${siteUrl}/logo.jpg`,
     telephone: `+976${company.phone}`,
+    foundingDate: "2018-05-15",
     email: company.email,
     address: { "@type": "PostalAddress", streetAddress: company.address, addressLocality: "Улаанбаатар", addressCountry: "MN" },
     areaServed: "MN",

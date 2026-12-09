@@ -36,7 +36,7 @@
 `bookingInputSchema` (zod) — маягт (client) ба `POST /api/bookings` (server) хоёулаа ашиглана.
 
 ### Контент (CMS) — `src/lib/cms/*` — админаас засагдана
-- `schema.ts` — `contentSchema` (zod), `contentDefaults`, `SiteContent`, `ContentKey`, `fillTemplate()`, `parseSection()`. Хэсгүүд: `seo`, `company`, `header`, `hero`, `stats`, `services`, `pricing`, `branches`, `cta`, `footer`, `booking`.
+- `schema.ts` — `contentSchema` (zod), `contentDefaults`, `SiteContent`, `ContentKey`, `fillTemplate()`, `parseSection()`. Хэсгүүд: `seo`, `company`, `header`, `hero`, `stats`, `services`, `pricing`, `branches`, `cta`, `footer`, `booking`, `about` (+ доорх шинэ хэсгүүд).
 - `get-content.ts` — `await getSiteContent()` → `SiteContent` (**server-only**, кэш tag `cms`). DB-д мөр байхгүй/буруу бол анхдагч утга.
 - `save.ts` — `saveContentSection(key, data, userId)`, `resetContentSection(key)` (**дуудагч `requireAdmin()` хийнэ**), хадгалахад `revalidateTag("cms")`.
 - `fields.ts` — `sectionDefs`: админы маягтын тодорхойлолт (монгол шошго, төрөл, жагсаалтын талбар) — засварлагчийг үүнээс автоматаар үүсгэнэ.
@@ -72,6 +72,17 @@
 - `get_availability(p_from, p_to, p_service_id default null)` — үйлчилгээ өгвөл түүний хугацаагаар `day_closed`. `create_booking` нь тухайн үйлчилгээний хугацаа + `active`-ийг шалгана (`day_closed`).
 - Төрөл: `Service.season?: SeasonRange | null`, `SeasonRange`, `MonthDay`; `ServiceId` + `lawn`. Туслах: `src/lib/season.ts` (`effectiveSeason`, `isInSeason`, `seasonLabel`, `seasonBounds`, `mdNumber`, `mdFromNumber`). `mockAvailability(from, to, range?)`.
 - API: `GET /api/availability?from&to&service=<id>` — service өгвөл тухайн үйлчилгээний хугацаагаар.
+
+### Шарилж устгалын салбарууд (2026-12-09)
+- CMS `branches` + `outletsTitle` (текст), `outlets: {name}[]` (≤40, **утасгүй** — хэрэглэгчийн шийдвэр). Анхдагч: 14 салбар (постероос). Кэш `cms-content-v7`.
+- `Branches.tsx` (b5): `outlets` хоосон биш бол `outletsTitle` дэд гарчигтай нэрсийн жагсаалт харуулна.
+
+### Байгууллагын танилцуулга 2026-аас нэмсэн (2026-12-09)
+- `company.phone2` (`""` эсвэл 6–8 цифр), `company.phone2Display` — хоосон бол харуулахгүй. Header/Footer (b5).
+- `stats.reportTitle`, `stats.reportItems: {value, text}[]` — «2025 оны ажлын тайлан» тусдаа блок, хуучин тоотой зэрэгцэнэ. `ExperienceStats` (41). Хоосон бол нуух.
+- `pricing.orgTitle`, `orgSubtitle`, `orgItems: {label, unit, priceMnt, totalMnt}[]` (НӨАТ-гүй / НӨАТ-тай), `orgNotesTitle`, `orgNotes: {text}[]` — /une дээр иргэдийн үнээс тусдаа хүснэгт (b5). Тооцоолуур, захиалгын үнэ өөрчлөгдөөгүй.
+- Шинэ CMS хэсэг **`about`**: `eyebrow`, `title`, `intro`, `timeline: {year, text}[]`, `projectTitle`, `projectText` — /turshlaga (41).
+- `layout.tsx` JSON-LD `foundingDate: "2018-05-15"`. Кэш `cms-content-v8`.
 
 ### Туслах — `src/lib/format.ts`
 `formatMnt(132000) → "132,000₮"`, `formatDate`, `formatPhone`.

@@ -31,6 +31,9 @@ export const contentSchema = z.object({
     project: text(),
     phone: phoneDigits,
     phoneDisplay: text(30),
+    /** Хоёр дахь утас. Хоосон бол харагдахгүй. */
+    phone2: z.union([z.literal(""), phoneDigits]),
+    phone2Display: optionalText(30),
     email: z.string().trim().email("Имэйл буруу"),
     facebook: z.string().trim().url("Холбоос буруу"),
     facebookLabel: text(),
@@ -59,6 +62,9 @@ export const contentSchema = z.object({
     totalLabel: text(80),
     totalValue: text(40),
     items: z.array(z.object({ label: text(80), value: text(40) })).max(8),
+    /** Тухайн оны ажлын тайлан (тусдаа блок). Хоосон бол нуугдана. */
+    reportTitle: text(120),
+    reportItems: z.array(z.object({ value: text(40), text: text(200) })).max(8),
   }),
   services: z.object({
     eyebrow: text(80),
@@ -75,11 +81,23 @@ export const contentSchema = z.object({
     rentals: z.array(z.object({ label: text(100), priceMnt })).max(12),
     regionalTitle: text(100),
     regionalNote: longText(400),
+    /** Байгууллага, том талбайн үнийн санал (НӨАТ-тай). Хоосон бол хүснэгт нуугдана. */
+    orgTitle: text(160),
+    orgSubtitle: optionalText(300),
+    orgItems: z
+      .array(z.object({ label: text(160), unit: text(120), priceMnt, totalMnt: priceMnt }))
+      .max(20),
+    /** Хүснэгтийн доорх «Мэдвэл зохих» тэмдэглэлүүд */
+    orgNotesTitle: text(80),
+    orgNotes: z.array(z.object({ text: text(300) })).max(10),
   }),
   branches: z.object({
     eyebrow: text(80),
     title: text(160),
     items: z.array(z.object({ name: text(100), phone: phoneDigits })).max(20),
+    /** Шарилж устгалын салбарууд (зөвхөн нэр/байршил, утасгүй). Хоосон бол дэд хэсэг нуугдана. */
+    outletsTitle: text(120),
+    outlets: z.array(z.object({ name: text(100) })).max(40),
   }),
   cta: z.object({
     title: text(160),
@@ -192,6 +210,15 @@ export const contentSchema = z.object({
     buyLabel: text(60),
     rentLabel: text(60),
   }),
+  /** /turshlaga — байгууллагын түүх, хамрах хүрээ, «Шарилжгүй гудамж» төсөл */
+  about: z.object({
+    eyebrow: text(80),
+    title: text(160),
+    intro: longText(800),
+    timeline: z.array(z.object({ year: text(20), text: longText(400) })).max(10),
+    projectTitle: text(120),
+    projectText: longText(600),
+  }),
 });
 
 export type SiteContent = z.infer<typeof contentSchema>;
@@ -214,6 +241,8 @@ export const contentDefaults: SiteContent = {
     project: "«Шарилжгүй гудамж» төсөл 2025 оноос",
     phone: "72024040",
     phoneDisplay: "7202-4040",
+    phone2: "80745745",
+    phone2Display: "8074-5745",
     email: "operator.shariljustgal@gmail.com",
     facebook: "https://www.facebook.com/sharilj.ustgal",
     facebookLabel: "Facebook: Шарилж устгал",
@@ -273,6 +302,13 @@ export const contentDefaults: SiteContent = {
       { label: "Өвс, шарилж хадалт", value: "172,000 м²" },
       { label: "Булган хот", value: "140,000 м²" },
     ],
+    reportTitle: "2025 оны ажлын тайлан",
+    reportItems: [
+      { value: "3500 га", text: "талбайд шарилж устгалын ажил гүйцэтгэв." },
+      { value: "2168 га", text: "Эрдэнэт хотод гудамж хоорондын шарилжийг хадах үйлчилгээ үзүүлэв." },
+      { value: "900+ айл", text: "Улаанбаатар хотод хадах болон шарилж устгалын бодис цацах үйлчилгээ үзүүлэв." },
+      { value: "200+ айл", text: "14 аймагт шарилж устгалын бодис худалдаалав." },
+    ],
   },
   services: {
     eyebrow: "Үйлчилгээ",
@@ -306,6 +342,29 @@ export const contentDefaults: SiteContent = {
     ],
     regionalTitle: "Орон нутагт",
     regionalNote: "14 аймагт төлөөлөгчтэй. Бусад газарт бодисыг унаанд тавьж илгээнэ.",
+    orgTitle: "Байгууллага, том талбайн үнийн санал",
+    orgSubtitle:
+      "Хэрэгцээт үйлчилгээгээ сонгон м²-аар үнэлүүлж, урт хугацааны хамтын ажиллагаанд урьж байна. Үнэ 1 удаагийн үнэлгээ.",
+    orgItems: [
+      { label: "Өвс, шарилж хадалт", unit: "700 м²", priceMnt: 230_000, totalMnt: 253_000 },
+      { label: "Өвс, шарилж хадалт", unit: "1 м² (10,000 м²-ээс дээш)", priceMnt: 288, totalMnt: 316 },
+      { label: "Шарилж устгалын бодис (захиалагч өөрөө цацна)", unit: "700 м² талбайд 1 тун, 1 удаа", priceMnt: 70_000, totalMnt: 77_000 },
+      { label: "Шарилж устгалын бодис цацах (бодис манайхаас)", unit: "700 м² талбайд 1 удаа", priceMnt: 130_000, totalMnt: 143_000 },
+      { label: "Шарилж устгалын бодис цацах", unit: "1 м² (10,000 м²-ээс дээш)", priceMnt: 75, totalMnt: 82 },
+      { label: "Зүлэг тарих (бүх материал манайхаас)", unit: "1 м²", priceMnt: 25_300, totalMnt: 27_830 },
+      { label: "Мод засах", unit: "1 м³", priceMnt: 3_450, totalMnt: 3_795 },
+      { label: "Модны тогоон дахь шарилжны ургалтыг зогсоох", unit: "1 ш мод", priceMnt: 10_580, totalMnt: 11_638 },
+      { label: "Модны тогоон дахь шарилжны ургалтыг зогсоох", unit: "1 м", priceMnt: 12_650, totalMnt: 13_915 },
+      { label: "«Шарилжгүй гудамж» төсөл (бодис цацах), нийт хураамж", unit: "1 хашааны урд болон ар хэсэг", priceMnt: 23_000, totalMnt: 25_300 },
+    ],
+    orgNotesTitle: "Мэдвэл зохих",
+    orgNotes: [
+      { text: "Зөвхөн өөрт хэрэгтэй үйлчилгээ, давтамжаа сонгох бүрэн боломжтой. Бүгдийг бус, чухлыг." },
+      { text: "Үнэ 1 удаагаар тооцоологдсон бөгөөд сонгосон давтамжаас хамаарч үржигдэнэ." },
+      { text: "Нэгж үнэд 10%-ийн НӨАТ нэмэгдэнэ. НӨАТ-гүй үнээр үйлчилгээ үзүүлэх, худалдаалах боломжгүйг уучлаарай." },
+      { text: "Үйлчилгээ үзүүлэх гол хугацаа: 5 сарын 1 – 9 сарын 30." },
+      { text: "Шарилж устгалын бодисыг 5 сарын 25 – 9 сарын 10 хооронд 40–45 хоногийн зайтай 2 удаа цацах нь зохимжтой." },
+    ],
   },
   branches: {
     eyebrow: "Салбарууд",
@@ -317,6 +376,23 @@ export const contentDefaults: SiteContent = {
       { name: "Завхан, Улиастай", phone: "89566619" },
       { name: "Төв аймаг, Заамар сум", phone: "99898681" },
       { name: "Хэнтий, Чингис хот", phone: "99063883" },
+    ],
+    outletsTitle: "Шарилж устгалын салбарууд",
+    outlets: [
+      { name: "Налайх" },
+      { name: "Зурагт эх нялхас" },
+      { name: "Орбит тойрог" },
+      { name: "Яармаг эцэс" },
+      { name: "Монел" },
+      { name: "Баянзүрх товчоо" },
+      { name: "Хужирбулан" },
+      { name: "7 буудал" },
+      { name: "Шар хад эцэс" },
+      { name: "Баянхошуу 7-р хороо" },
+      { name: "Дамбын эцэс" },
+      { name: "Толгойт хуучин эцэс" },
+      { name: "Жанжин клуб" },
+      { name: "Шадивлан" },
     ],
   },
   cta: {
@@ -435,6 +511,23 @@ export const contentDefaults: SiteContent = {
     imageUrl: "",
     buyLabel: "Бодис + багаж захиалах",
     rentLabel: "Өдрөөр түрээслэх",
+  },
+  about: {
+    eyebrow: "Бидний тухай",
+    title: "2018 оноос шарилж устгалын мэргэжлийн үйлчилгээ",
+    intro:
+      "Улаанбаатар хотын хэмжээнд 1700 орчим айл өрх, албан байгууллагад үйлчилгээгээ хүргэж хамтран ажилласан. 2024 оноос Улаанбаатар, Дархан, Орхон, Булган, Хөвсгөл, Завхан, Сүхбаатар аймагт салбар, төлөөлөгчтэйгээр үйл ажиллагаа явуулж байна.",
+    timeline: [
+      {
+        year: "2018",
+        text: "5 сарын 15-нд шарилж устгалын бодис цацах, зүлэг тарих, өвс шарилж хадах үйлчилгээг үүсгэн байгуулж, «Шарилж устгалын мэргэжлийн үйлчилгээ»-г нэвтрүүлэв. 2021 он хүртэл хувь хүнээр ажилласан.",
+      },
+      { year: "2022–2023", text: "«Абая Сервис» ХХК-иар үйл ажиллагаа явуулав." },
+      { year: "2024", text: "1 сарын 12-ноос «Абая Гарден» ХХК болж, орон нутагт салбар, төлөөлөгчтэй болов." },
+    ],
+    projectTitle: "«Шарилжгүй гудамж» төсөл",
+    projectText:
+      "Улаанбаатар хотын Баянзүрх дүүргийн 28-р хороо, Эрдэнэт хот, Булган аймгийн Булган сум, Дархан хотын 15-р багт хэрэгжүүлж байна.",
   },
 };
 
