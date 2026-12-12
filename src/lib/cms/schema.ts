@@ -8,6 +8,7 @@
  * - Текстэд `{name}` гэх мэт placeholder байж болно — компонент нь `fillTemplate()`-аар орлуулна.
  */
 import { z } from "zod";
+import { SERVICE_IDS } from "@/lib/validation";
 
 const text = (max = 300) => z.string().trim().min(1, "Хоосон байж болохгүй").max(max);
 const optionalText = (max = 300) => z.string().trim().max(max);
@@ -69,7 +70,20 @@ export const contentSchema = z.object({
   services: z.object({
     eyebrow: text(80),
     title: text(160),
-    items: z.array(z.object({ title: text(100), text: longText(500) })).min(1).max(8),
+    items: z
+      .array(
+        z.object({
+          title: text(100),
+          text: longText(500),
+          /** Захиалгын үйлчилгээний id — карт сонгоод «Захиалга өгөх» дарахад /zahialga?service=<id>. Хоосон бол сонгогдохгүй. */
+          bookingService: z.union([z.literal(""), z.enum(SERVICE_IDS)]),
+        }),
+      )
+      .min(1)
+      .max(8),
+    selectHint: optionalText(200),
+    bookLabel: text(60),
+    selectedLabel: text(40),
   }),
   pricing: z.object({
     eyebrow: text(80),
@@ -78,20 +92,25 @@ export const contentSchema = z.object({
     items: z.array(z.object({ label: text(120), priceMnt })).max(12),
     regionalTitle: text(100),
     regionalNote: longText(400),
-    /** Байгууллага, том талбайн үнийн санал (НӨАТ-тай). Хоосон бол хүснэгт нуугдана. */
+    /** Байгууллага, том талбайн үнийн санал (эцсийн үнэ). Хоосон бол хүснэгт нуугдана. */
     orgTitle: text(160),
     orgSubtitle: optionalText(300),
     orgItems: z
-      .array(z.object({ label: text(160), unit: text(120), priceMnt, totalMnt: priceMnt }))
+      .array(z.object({ label: text(160), unit: text(120), priceMnt }))
       .max(20),
     /** Хүснэгтийн доорх «Мэдвэл зохих» тэмдэглэлүүд */
+    orgColService: text(40),
+    orgColUnit: text(40),
+    orgColPrice: text(40),
     orgNotesTitle: text(80),
     orgNotes: z.array(z.object({ text: text(300) })).max(10),
   }),
   branches: z.object({
     eyebrow: text(80),
     title: text(160),
-    items: z.array(z.object({ name: text(100), phone: phoneDigits })).max(20),
+    /** `regions` — газрын зураг дээр тодруулах аймгууд, таслалаар: "Орхон, Булган, Хөвсгөл" (нэрс: lib/mongolia-map AIMAG_NAMES) */
+    items: z.array(z.object({ name: text(100), phone: phoneDigits, regions: optionalText(200) })).max(20),
+    mapHint: optionalText(200),
     /** Шарилж устгалын салбарууд (зөвхөн нэр/байршил, утасгүй). Хоосон бол дэд хэсэг нуугдана. */
     outletsTitle: text(120),
     outlets: z.array(z.object({ name: text(100) })).max(40),
@@ -136,6 +155,10 @@ export const contentSchema = z.object({
     servicePrices: z.array(z.object({ service: text(20), text: text(240) })).max(12),
     /** Хураангуйн доорх «Мэдвэл зохих» — тэмдэглэлүүд нь pricing.orgNotes-оос */
     orgLinkLabel: text(80),
+    /** Хаягийн дүүрэг/аймгийн сонголт (dropdown). `group` = optgroup ("Улаанбаатар", "Орон нутаг") */
+    regionLabel: text(60),
+    regionPlaceholder: text(60),
+    regions: z.array(z.object({ group: text(60), name: text(80) })).min(1).max(40),
   }),
   /** Үнийн тооцоолуур. Тооцоо: lib/calculator.ts → estimateCost() */
   calculator: z.object({
@@ -148,6 +171,28 @@ export const contentSchema = z.object({
     toolPriceMnt: priceMnt,
     defaultAreaM2: intIn(1, 10_000_000),
     note: longText(400),
+    /** Талбай ≥ discountMinAreaM2 бол бодис + ажлын хөлснөөс discountPercent% хямдрал (0 = хямдралгүй) */
+    discountMinAreaM2: intIn(0, 10_000_000),
+    discountPercent: intIn(0, 90),
+    discountLabel: optionalText(160),
+    /** Тооцоолуурын шошгууд (/une ба /zahialga хоёулаа) */
+    areaLabel: text(60),
+    spraysLabel: text(60),
+    /** "2 удаа" — тооны дараах үг */
+    sprayUnit: text(20),
+    whoLabel: text(60),
+    crewLabel: text(60),
+    selfLabel: text(60),
+    toolLabel: text(60),
+    chemicalLabel: text(40),
+    laborLabel: text(40),
+    toolLineLabel: text(40),
+    discountLineLabel: text(40),
+    totalLabel: text(40),
+    /** /zahialga — тооцоолуурын картын гарчиг, үнэ тооцохгүй үйлчилгээний бичвэр, хураангуйн үнийн шошго */
+    bookingTitle: text(60),
+    noEstimateText: longText(300),
+    estimateLabel: text(60),
   }),
   testimonials: z.object({
     eyebrow: text(80),
@@ -162,6 +207,8 @@ export const contentSchema = z.object({
     eyebrow: text(80),
     title: text(160),
     subtitle: optionalText(300),
+    /** Постер байхгүй үед */
+    emptyText: optionalText(200),
   }),
   /** Лабораторийн тайлан, гэрчилгээ — файлууд cms_media (kind=document)-оос */
   documents: z.object({
@@ -198,6 +245,39 @@ export const contentSchema = z.object({
     imageUrl: z.union([z.literal(""), z.string().trim().url("Холбоос буруу")]),
     buyLabel: text(60),
   }),
+  /** /zahialga — маягт, хуанли, хураангуй, алдааны бичвэрүүд. `{phone}` = компанийн утас */
+  bookingForm: z.object({
+    nameLabel: text(40),
+    namePlaceholder: optionalText(60),
+    phoneLabel: text(40),
+    phonePlaceholder: optionalText(30),
+    areaLabel: text(60),
+    optionalLabel: text(40),
+    addressLabel: text(60),
+    addressPlaceholder: optionalText(120),
+    noteLabel: text(60),
+    notePlaceholder: optionalText(160),
+    summaryService: text(40),
+    summaryDate: text(40),
+    summarySlot: text(40),
+    notSelected: text(40),
+    selectPrompt: text(160),
+    sendingLabel: text(40),
+    bookingNumberLabel: text(60),
+    legendOpen: text(40),
+    legendFew: text(40),
+    legendFull: text(60),
+    calendarLoading: text(120),
+    calendarError: text(160),
+    retryLabel: text(40),
+    pickDateFirst: text(120),
+    errorValidation: text(200),
+    errorSlotFull: text(200),
+    errorDayClosed: text(200),
+    errorRateLimited: text(200),
+    errorServer: longText(300),
+    errorNetwork: longText(300),
+  }),
   /** /turshlaga — байгууллагын түүх, хамрах хүрээ, «Шарилжгүй гудамж» төсөл */
   about: z.object({
     eyebrow: text(80),
@@ -233,11 +313,11 @@ export const contentDefaults: SiteContent = {
     phone2Display: "8074-5745",
     email: "operator.shariljustgal@gmail.com",
     facebook: "https://www.facebook.com/sharilj.ustgal",
-    facebookLabel: "Facebook: Шарилж устгал",
+    facebookLabel: "Фэйсбүүк: Шарилж устгал",
     address:
       "УБ хот, СБД 8-р хороо, Монголын залуучуудын холбоо, 314 тоот (Спортын төв ордны хажууд)",
     messengerUrl: "https://m.me/sharilj.ustgal",
-    messengerLabel: "Messenger-ээр бичих",
+    messengerLabel: "Мессенжерээр бичих",
   },
   header: {
     ctaLabel: "Захиалах",
@@ -302,12 +382,26 @@ export const contentDefaults: SiteContent = {
     title: "Бидний хийдэг ажил",
     items: [
       {
-        title: "Шарилжны бодисны үйлчилгээ",
-        text: "Улирлын 2 удаагийн цацалтаар шарилжийг үндсээр нь устгана. Өөрөө цацах эсвэл манай багаар цацуулах боломжтой.",
+        title: "Шарилжны бодис цацуулах",
+        text: "Манай баг улирлын 2 удаагийн цацалтаар шарилжийг үндсээр нь устгана.",
+        bookingService: "spray",
       },
-      { title: "Хадах, зүлэг тарих", text: "Өвс, шарилж хадаж, хашаа, гудамжинд ногоон зүлэг тарьж, засаж арчилна." },
-      { title: "Мод засах үйлчилгээ", text: "Модны мөчир тайрч, хэлбэржүүлж, цэвэрлэгээ хийнэ. Өвлийн улиралд ч ажиллана." },
+      {
+        title: "Бодис авах (өөрөө цацах)",
+        text: "2 удаагийн цацалтын бодисыг аваад өөрөө цацна. Цацах багажийг бодистой хамт авах боломжтой.",
+        bookingService: "self",
+      },
+      { title: "Хадах", text: "Хашаа, гудамжны өвс, шарилжийг хадна.", bookingService: "mow" },
+      { title: "Зүлэг тарих", text: "Хашаа, гудамжинд ногоон зүлэг тарьж, засаж арчилна. Бүх материал манайхаас.", bookingService: "lawn" },
+      {
+        title: "Мод засах",
+        text: "Модны мөчир тайрч, хэлбэржүүлж, цэвэрлэгээ хийнэ. Өвлийн улиралд ч ажиллана.",
+        bookingService: "tree",
+      },
     ],
+    selectHint: "Үйлчилгээгээ сонгоод «Захиалга өгөх» дарна уу.",
+    bookLabel: "Захиалга өгөх",
+    selectedLabel: "Сонгосон",
   },
   pricing: {
     eyebrow: "Үнэ",
@@ -325,22 +419,24 @@ export const contentDefaults: SiteContent = {
     orgSubtitle:
       "Хэрэгцээт үйлчилгээгээ сонгон м²-аар үнэлүүлж, урт хугацааны хамтын ажиллагаанд урьж байна. Үнэ 1 удаагийн үнэлгээ.",
     orgItems: [
-      { label: "Өвс, шарилж хадалт", unit: "700 м²", priceMnt: 230_000, totalMnt: 253_000 },
-      { label: "Өвс, шарилж хадалт", unit: "1 м² (10,000 м²-ээс дээш)", priceMnt: 288, totalMnt: 316 },
-      { label: "Шарилж устгалын бодис (захиалагч өөрөө цацна)", unit: "700 м² талбайд 1 тун, 1 удаа", priceMnt: 70_000, totalMnt: 77_000 },
-      { label: "Шарилж устгалын бодис цацах (бодис манайхаас)", unit: "700 м² талбайд 1 удаа", priceMnt: 130_000, totalMnt: 143_000 },
-      { label: "Шарилж устгалын бодис цацах", unit: "1 м² (10,000 м²-ээс дээш)", priceMnt: 75, totalMnt: 82 },
-      { label: "Зүлэг тарих (бүх материал манайхаас)", unit: "1 м²", priceMnt: 25_300, totalMnt: 27_830 },
-      { label: "Мод засах", unit: "1 м³", priceMnt: 3_450, totalMnt: 3_795 },
-      { label: "Модны тогоон дахь шарилжны ургалтыг зогсоох", unit: "1 ш мод", priceMnt: 10_580, totalMnt: 11_638 },
-      { label: "Модны тогоон дахь шарилжны ургалтыг зогсоох", unit: "1 м", priceMnt: 12_650, totalMnt: 13_915 },
-      { label: "«Шарилжгүй гудамж» төсөл (бодис цацах), нийт хураамж", unit: "1 хашааны урд болон ар хэсэг", priceMnt: 23_000, totalMnt: 25_300 },
+      { label: "Өвс, шарилж хадалт", unit: "700 м²", priceMnt: 253_000 },
+      { label: "Өвс, шарилж хадалт", unit: "1 м² (10,000 м²-ээс дээш)", priceMnt: 316 },
+      { label: "Шарилж устгалын бодис (захиалагч өөрөө цацна)", unit: "700 м² талбайд 1 тун, 1 удаа", priceMnt: 77_000 },
+      { label: "Шарилж устгалын бодис цацах (бодис манайхаас)", unit: "700 м² талбайд 1 удаа", priceMnt: 143_000 },
+      { label: "Шарилж устгалын бодис цацах", unit: "1 м² (10,000 м²-ээс дээш)", priceMnt: 82 },
+      { label: "Зүлэг тарих (бүх материал манайхаас)", unit: "1 м²", priceMnt: 27_830 },
+      { label: "Мод засах", unit: "1 м³", priceMnt: 3_795 },
+      { label: "Модны тогоон дахь шарилжны ургалтыг зогсоох", unit: "1 ш мод", priceMnt: 11_638 },
+      { label: "Модны тогоон дахь шарилжны ургалтыг зогсоох", unit: "1 м", priceMnt: 13_915 },
+      { label: "«Шарилжгүй гудамж» төсөл (бодис цацах), нийт хураамж", unit: "1 хашааны урд болон ар хэсэг", priceMnt: 25_300 },
     ],
+    orgColService: "Үйлчилгээ",
+    orgColUnit: "Хэмжих нэгж",
+    orgColPrice: "Үнэ",
     orgNotesTitle: "Мэдвэл зохих",
     orgNotes: [
       { text: "Зөвхөн өөрт хэрэгтэй үйлчилгээ, давтамжаа сонгох бүрэн боломжтой. Бүгдийг бус, чухлыг." },
       { text: "Үнэ 1 удаагаар тооцоологдсон бөгөөд сонгосон давтамжаас хамаарч үржигдэнэ." },
-      { text: "Нэгж үнэд 10%-ийн НӨАТ нэмэгдэнэ. НӨАТ-гүй үнээр үйлчилгээ үзүүлэх, худалдаалах боломжгүйг уучлаарай." },
       { text: "Үйлчилгээ үзүүлэх гол хугацаа: 5 сарын 1 – 9 сарын 30." },
       { text: "Шарилж устгалын бодисыг 5 сарын 25 – 9 сарын 10 хооронд 40–45 хоногийн зайтай 2 удаа цацах нь зохимжтой." },
     ],
@@ -349,13 +445,14 @@ export const contentDefaults: SiteContent = {
     eyebrow: "Салбарууд",
     title: "Танд ойр салбар",
     items: [
-      { name: "Улаанбаатар (төв оффис)", phone: "72024040" },
-      { name: "Дархан, Сэлэнгэ", phone: "80972244" },
-      { name: "Эрдэнэт, Булган, Хөвсгөл", phone: "86146622" },
-      { name: "Завхан, Улиастай", phone: "89566619" },
-      { name: "Төв аймаг, Заамар сум", phone: "99898681" },
-      { name: "Хэнтий, Чингис хот", phone: "99063883" },
+      { name: "Улаанбаатар (төв оффис)", phone: "72024040", regions: "Улаанбаатар" },
+      { name: "Дархан, Сэлэнгэ", phone: "80972244", regions: "Дархан-Уул, Сэлэнгэ" },
+      { name: "Эрдэнэт, Булган, Хөвсгөл", phone: "86146622", regions: "Орхон, Булган, Хөвсгөл" },
+      { name: "Завхан, Улиастай", phone: "89566619", regions: "Завхан" },
+      { name: "Төв аймаг, Заамар сум", phone: "99898681", regions: "Төв" },
+      { name: "Хэнтий, Чингис хот", phone: "99063883", regions: "Хэнтий" },
     ],
+    mapHint: "Салбар дээр дарж хамрах нутгийг газрын зургаас харна уу.",
     outletsTitle: "Шарилж устгалын салбарууд",
     outlets: [
       { name: "Налайх" },
@@ -408,11 +505,33 @@ export const contentDefaults: SiteContent = {
     secondSprayCta: "2-р цацалт захиалах",
     secondSprayGapDays: 42,
     servicePrices: [
-      { service: "mow", text: "700 м² — 253,000₮ · 10,000 м²-ээс дээш 1 м² — 316₮ (НӨАТ-тай)" },
-      { service: "lawn", text: "Бүх материал манайхаас · 1 м² — 27,830₮ (НӨАТ-тай)" },
-      { service: "tree", text: "1 м³ — 3,795₮ · модны тогоон дахь шарилж 1 ш — 11,638₮ (НӨАТ-тай)" },
+      { service: "mow", text: "700 м² — 253,000₮ · 10,000 м²-ээс дээш 1 м² — 316₮" },
+      { service: "lawn", text: "Бүх материал манайхаас · 1 м² — 27,830₮" },
+      { service: "tree", text: "1 м³ — 3,795₮ · модны тогоон дахь шарилж 1 ш — 11,638₮" },
     ],
     orgLinkLabel: "Байгууллага, том талбайн бүх үнэ →",
+    regionLabel: "Дүүрэг / аймаг",
+    regionPlaceholder: "Сонгоно уу",
+    regions: [
+      { group: "Улаанбаатар", name: "Багануур дүүрэг" },
+      { group: "Улаанбаатар", name: "Багахангай дүүрэг" },
+      { group: "Улаанбаатар", name: "Баянгол дүүрэг" },
+      { group: "Улаанбаатар", name: "Баянзүрх дүүрэг" },
+      { group: "Улаанбаатар", name: "Налайх дүүрэг" },
+      { group: "Улаанбаатар", name: "Сонгинохайрхан дүүрэг" },
+      { group: "Улаанбаатар", name: "Сүхбаатар дүүрэг" },
+      { group: "Улаанбаатар", name: "Хан-Уул дүүрэг" },
+      { group: "Улаанбаатар", name: "Чингэлтэй дүүрэг" },
+      { group: "Орон нутаг", name: "Дархан-Уул аймаг" },
+      { group: "Орон нутаг", name: "Сэлэнгэ аймаг" },
+      { group: "Орон нутаг", name: "Орхон аймаг" },
+      { group: "Орон нутаг", name: "Булган аймаг" },
+      { group: "Орон нутаг", name: "Хөвсгөл аймаг" },
+      { group: "Орон нутаг", name: "Завхан аймаг" },
+      { group: "Орон нутаг", name: "Төв аймаг" },
+      { group: "Орон нутаг", name: "Хэнтий аймаг" },
+      { group: "Орон нутаг", name: "Сүхбаатар аймаг" },
+    ],
   },
   calculator: {
     eyebrow: "Тооцоолуур",
@@ -424,6 +543,24 @@ export const contentDefaults: SiteContent = {
     toolPriceMnt: 55_000,
     defaultAreaM2: 700,
     note: "Урьдчилсан тооцоо: 700 м² тутамд жишиг үнээр. Эцсийн үнийг оператор талбайг тодруулж баталгаажуулна.",
+    discountMinAreaM2: 5000,
+    discountPercent: 10,
+    discountLabel: "5,000 м²-ээс дээш талбайд 10% хямдрал",
+    areaLabel: "Талбайн хэмжээ (м²)",
+    spraysLabel: "Цацалтын тоо",
+    sprayUnit: "удаа",
+    whoLabel: "Хэн цацах вэ?",
+    crewLabel: "Манай баг цацна",
+    selfLabel: "Өөрөө цацна",
+    toolLabel: "Цацах багаж авах",
+    chemicalLabel: "Бодис",
+    laborLabel: "Ажлын хөлс",
+    toolLineLabel: "Багаж",
+    discountLineLabel: "Хямдрал",
+    totalLabel: "Нийт",
+    bookingTitle: "Үнийн тооцоолуур",
+    noEstimateText: "Энэ үйлчилгээний үнийг талбай, ажлын хэмжээгээр утсаар тохиролцоно.",
+    estimateLabel: "Урьдчилсан үнэ",
   },
   testimonials: {
     eyebrow: "Сэтгэгдэл",
@@ -434,12 +571,13 @@ export const contentDefaults: SiteContent = {
     eyebrow: "Хийсэн ажлууд",
     title: "Бидний хийсэн ажлууд",
     subtitle: "Гудамж, хашаа, хотуудад хийсэн шарилж устгалын ажлууд.",
+    emptyText: "Постерууд удахгүй нэмэгдэнэ.",
   },
   documents: {
     eyebrow: "Баталгаа",
     title: "Лабораторийн тайлан, дүгнэлт",
     subtitle: "2 итгэмжлэгдсэн улсын лабораторийн шинжилгээ, байгаль орчны төлөв байдлын үнэлгээний дүгнэлт.",
-    downloadLabel: "Татах (PDF)",
+    downloadLabel: "Татах",
   },
   pages: {
     servicesTitle: "Үйлчилгээ",
@@ -485,6 +623,38 @@ export const contentDefaults: SiteContent = {
     features: [],
     imageUrl: "",
     buyLabel: "Бодис + багаж захиалах",
+  },
+  bookingForm: {
+    nameLabel: "Нэр",
+    namePlaceholder: "Таны нэр",
+    phoneLabel: "Утас",
+    phonePlaceholder: "8800-0000",
+    areaLabel: "Талбайн хэмжээ (м²)",
+    optionalLabel: "(заавал биш)",
+    addressLabel: "Дэлгэрэнгүй хаяг",
+    addressPlaceholder: "Хороо/сум, гудамж, байр, тоот",
+    noteLabel: "Нэмэлт тайлбар",
+    notePlaceholder: "Орц, код, очих заавар, бусад хүсэлт…",
+    summaryService: "Үйлчилгээ",
+    summaryDate: "Өдөр",
+    summarySlot: "Цаг",
+    notSelected: "Сонгоогүй",
+    selectPrompt: "Үйлчилгээ, өдөр, цагаа сонгоно уу.",
+    sendingLabel: "Илгээж байна…",
+    bookingNumberLabel: "Захиалгын дугаар:",
+    legendOpen: "Сул",
+    legendFew: "Цөөн зай",
+    legendFull: "Дүүрсэн / боломжгүй",
+    calendarLoading: "Сул өдрүүдийг ачаалж байна…",
+    calendarError: "Хуанли ачаалж чадсангүй.",
+    retryLabel: "Дахин оролдох",
+    pickDateFirst: "Эхлээд өдрөө сонгоно уу.",
+    errorValidation: "Мэдээллээ шалгаад дахин илгээнэ үү.",
+    errorSlotFull: "Энэ цаг дөнгөж дүүрлээ. Өөр цаг сонгоно уу.",
+    errorDayClosed: "Энэ өдөр захиалга авах боломжгүй боллоо. Өөр өдөр сонгоно уу.",
+    errorRateLimited: "Хэт олон хүсэлт илгээлээ, түр хүлээгээд дахин оролдоно уу.",
+    errorServer: "Захиалга илгээхэд алдаа гарлаа. Дахин оролдох эсвэл {phone} утсаар холбогдоно уу.",
+    errorNetwork: "Сүлжээний алдаа гарлаа. Интернэтээ шалгаад дахин оролдох эсвэл {phone} утсаар холбогдоно уу.",
   },
   about: {
     eyebrow: "Бидний тухай",

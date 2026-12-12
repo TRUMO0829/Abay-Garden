@@ -9,6 +9,7 @@ export function SlotPicker({
   value,
   onChange,
   error,
+  pickDateFirst,
 }: {
   title: string;
   timeSlots: TimeSlot[];
@@ -16,13 +17,14 @@ export function SlotPicker({
   value: string | null;
   onChange: (slotId: string) => void;
   error?: string;
+  pickDateFirst: string;
 }) {
   // Өдөр сонгоогүй үед цагийн хуваарийг идэвхгүй харуулна.
   const slots = day?.slots ?? timeSlots.map((s) => ({ id: s.id, label: s.label, remaining: 0 }));
 
   return (
     <StepCard id="step-slot" title={title} error={error}>
-      {!day ? <p className="mb-3 text-[15px] text-muted">Эхлээд өдрөө сонгоно уу.</p> : null}
+      {!day ? <p className="mb-3 text-[15px] text-muted">{pickDateFirst}</p> : null}
       <div role="group" aria-labelledby="step-slot" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {slots.map((s) => {
           const full = s.remaining === 0;

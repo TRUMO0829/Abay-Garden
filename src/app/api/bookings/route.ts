@@ -1,6 +1,7 @@
 // Эзэмшигч: abay-garden-67. bookingInputSchema → Supabase `create_booking` (service role). Тохируулаагүй бол mock.
 import { after, NextResponse } from "next/server";
 import { getBookingConfig } from "@/lib/cms/booking-config";
+import { getSiteContent } from "@/lib/cms/get-content";
 import { notifyNewBooking } from "@/lib/notify";
 import { createAdminClient, isSupabaseConfigured } from "@/lib/supabase/admin";
 import { bookingInputSchema } from "@/lib/validation";
@@ -39,6 +40,12 @@ export async function POST(req: Request) {
   }
   if (input.date < todayUlaanbaatar()) return reply({ error: "day_closed" }, 409);
 
+  // Дүүрэг/аймаг нь CMS-ийн жагсаалтад байх ёстой.
+  const { booking } = await getSiteContent();
+  if (!booking.regions.some((r) => r.name === input.region)) {
+    return reply({ error: "validation", issues: { region: ["Дүүрэг / аймгаа сонгоно уу"] } }, 400);
+  }
+
   // Нэг IP-ээс 10 минутад 5 захиалга.
   const rl = rateLimit(`booking:${clientIp(req)}`, 5, 10 * 60_000);
   if (!rl.ok) return reply({ error: "rate_limited" }, 429, { "Retry-After": String(rl.retryAfter) });
@@ -56,6 +63,7 @@ export async function POST(req: Request) {
     p_district: input.district,
     p_area_m2: input.areaM2 ?? null,
     p_note: input.note ? input.note : null,
+    p_region: input.region,
   });
 
   if (error) {
@@ -78,7 +86,7 @@ export async function POST(req: Request) {
       slotLabel: timeSlots.find((t) => t.id === input.slotId)?.label ?? input.slotId,
       name: input.name,
       phone: input.phone,
-      district: input.district,
+      district: `${input.region}, ${input.district}`,
       areaM2: input.areaM2 ?? null,
       note: input.note || null,
     });

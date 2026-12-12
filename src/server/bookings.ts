@@ -8,6 +8,7 @@ export interface BookingRow {
   slot_id: string;
   name: string;
   phone: string;
+  region: string | null;
   district: string;
   area_m2: number | null;
   note: string | null;
@@ -16,7 +17,7 @@ export interface BookingRow {
 }
 
 export const BOOKING_COLUMNS =
-  "id, service_id, date, slot_id, name, phone, district, area_m2, note, status, created_at";
+  "id, service_id, date, slot_id, name, phone, region, district, area_m2, note, status, created_at";
 
 export function toBooking(r: BookingRow): Booking {
   return {
@@ -26,6 +27,7 @@ export function toBooking(r: BookingRow): Booking {
     slotId: r.slot_id,
     name: r.name,
     phone: r.phone,
+    region: r.region ?? null,
     district: r.district,
     areaM2: r.area_m2,
     note: r.note,

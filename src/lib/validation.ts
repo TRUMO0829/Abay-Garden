@@ -15,8 +15,14 @@ export const bookingInputSchema = z.object({
     .string({ message: "Утасны дугаараа оруулна уу" })
     .transform((v) => v.replace(/[\s-]/g, ""))
     .pipe(z.string().regex(/^[5-9]\d{7}$/, "8 оронтой утасны дугаар оруулна уу")),
+  /** Дүүрэг / аймаг — dropdown (CMS `booking.regions`-ийн `name`). DB багана `region`, RPC `p_region`. */
+  region: z
+    .string({ message: "Дүүрэг, аймгаа сонгоно уу" })
+    .trim()
+    .min(2, "Дүүрэг, аймгаа сонгоно уу")
+    .max(80, "Дүүрэг, аймгаа сонгоно уу"),
   /**
-   * Дэлгэрэнгүй хаяг (дүүрэг/аймаг, хороо, гудамж, байр, хашааны дугаар).
+   * Дэлгэрэнгүй хаяг (хороо/сум, гудамж, байр, хашааны дугаар).
    * Түүхэн шалтгаанаар талбарын нэр `district` (DB багана, create_booking RPC-ийн p_district) хэвээр.
    */
   district: z

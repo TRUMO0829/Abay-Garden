@@ -70,7 +70,7 @@ export function BookingList({
             </div>
             <div className="sm:col-span-2 lg:col-span-4">
               <dt className="text-xs font-semibold text-muted">Хаяг</dt>
-              <dd className="break-words whitespace-pre-line text-ink">{b.district}</dd>
+              <dd className="break-words whitespace-pre-line text-ink">{b.region ? `${b.region}, ` : ""}{b.district}</dd>
             </div>
             <div>
               <dt className="text-xs font-semibold text-muted">Талбай</dt>

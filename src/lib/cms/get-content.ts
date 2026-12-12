@@ -28,7 +28,7 @@ async function loadContent(): Promise<SiteContent> {
 /**
  * Кэш түлхүүр: schema-д хэсэг/талбар нэмэх бүрт ахиулна (Vercel-ийн data cache deploy хооронд хадгалагддаг).
  */
-const CACHE_KEY = "cms-content-v9";
+const CACHE_KEY = "cms-content-v11";
 
 const cachedContent = unstable_cache(loadContent, [CACHE_KEY], { tags: [CMS_TAG], revalidate: 3600 });
 

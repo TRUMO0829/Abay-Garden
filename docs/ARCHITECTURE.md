@@ -86,6 +86,19 @@
 - DB `rental_requests` хүснэгтийг **үлдээсэн** (1 мөр байгаа, кодоос ашиглахгүй).
 - CMS `booking.servicePrices: {service, text}[]` — үйлчилгээ бүрийн үнийн мөр (mow, lawn, tree — байгууллагын үнийн саналаас, НӨАТ-тай), `booking.orgLinkLabel` → `/une#org-prices`. Захиалгын хураангуйд `pricing.orgNotes` харагдана. Кэш `cms-content-v9`.
 
+### Газрын зураг, үйлчилгээ сонгох, хямдрал, дүүрэг/аймаг (2026-12-12)
+- `src/lib/mongolia-map.ts` — `MONGOLIA_VIEWBOX`, `AIMAGS {id,name,d,cx,cy}[]` (21 аймаг + УБ; geoBoundaries gbOpen MNG ADM1, **CC BY 4.0** — footer/зураг дээр эх сурвалжийг дурдах), `AIMAG_NAMES`, `parseRegions(text)`. CMS `branches.items[].regions` ("Орхон, Булган, Хөвсгөл"), `branches.mapHint`.
+- CMS `services.items[].bookingService` (`""` | ServiceId), `selectHint`, `bookLabel`, `selectedLabel`. /uilchilgee: нэг карт сонгоод → `/zahialga?service=<id>`. Анхдагч 5 карт (spray, self, mow, lawn, tree).
+- **НӨАТ сайтаас хасагдсан:** `pricing.orgItems {label, unit, priceMnt}` — `priceMnt` = эцсийн (НӨАТ-тай) үнэ; `totalMnt` хасагдсан.
+- Хямдрал: CMS `calculator.discountMinAreaM2` (5000), `discountPercent` (10), `discountLabel`. `estimateCost` → `subtotalMnt`, `discountPercent`, `discountMnt`, `totalMnt`; хямдрал зөвхөн бодис + ажлын хөлсөнд (багаж биш).
+- Захиалга: `bookingInputSchema.region` (заавал), `Booking.region: string | null`, CMS `booking.regionLabel/regionPlaceholder/regions {group,name}[]` (УБ 9 дүүрэг + 9 аймаг). DB `bookings.region`, RPC `p_region` (67).
+- Сайтын бүх текст кирилл (Facebook → Фэйсбүүк, Messenger → Мессенжер, «Татах (PDF)» → «Татах»). Кэш `cms-content-v10`.
+
+### Бүх харагдах текст админаас (2026-12-12)
+- CMS шинэ хэсэг **`bookingForm`** — захиалгын маягтын шошго/placeholder, хураангуй, хуанлийн тайлбар, илгээх алдаа (`{phone}`). `calculator`-д шошгууд (`areaLabel` … `totalLabel`, `bookingTitle`, `noEstimateText`, `estimateLabel`). `pricing.orgCol*`, `gallery.emptyText`. Кэш `cms-content-v11`.
+- Кодонд үлдэх: талбар тус бүрийн validation мессеж, aria-label, гараг/сарын нэр, lightbox товч, honeypot.
+- `admins`-д `admin@demo.mn` нэмэгдсэн (2026-12-12). `0007_booking_region` Supabase-д хэрэгжсэн.
+
 ### Туслах — `src/lib/format.ts`
 `formatMnt(132000) → "132,000₮"`, `formatDate`, `formatPhone`.
 

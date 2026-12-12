@@ -21,9 +21,9 @@ export function Calculator({ content, ctaLabel }: Props) {
 
   const est = estimateCost(content, { areaM2: Number(area), sprays, mode, includeTool });
   const rows = [
-    { label: "Бодис", value: est.chemicalMnt, show: true },
-    { label: "Ажлын хөлс", value: est.laborMnt, show: mode === "crew" },
-    { label: "Цацах багаж", value: est.toolMnt, show: mode === "self" && includeTool },
+    { label: content.chemicalLabel, value: est.chemicalMnt, show: true },
+    { label: content.laborLabel, value: est.laborMnt, show: mode === "crew" },
+    { label: content.toolLineLabel, value: est.toolMnt, show: mode === "self" && includeTool },
   ];
 
   return (
@@ -34,7 +34,7 @@ export function Calculator({ content, ctaLabel }: Props) {
           <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-2">
               <label htmlFor={`${id}-area`} className="font-bold text-forest">
-                Талбайн хэмжээ (м²)
+                {content.areaLabel}
               </label>
               <input
                 id={`${id}-area`}
@@ -49,27 +49,27 @@ export function Calculator({ content, ctaLabel }: Props) {
             </div>
 
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-2 font-bold text-forest">Цацалтын тоо</legend>
+              <legend className="mb-2 font-bold text-forest">{content.spraysLabel}</legend>
               <div className="flex gap-3">
                 {([1, 2] as const).map((n) => (
                   <label key={n} className={choice}>
                     <input type="radio" name={`${id}-sprays`} className="sr-only" checked={sprays === n} onChange={() => setSprays(n)} />
-                    {n} удаа
+                    {n} {content.sprayUnit}
                   </label>
                 ))}
               </div>
             </fieldset>
 
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-2 font-bold text-forest">Хэн цацах вэ?</legend>
+              <legend className="mb-2 font-bold text-forest">{content.whoLabel}</legend>
               <div className="flex flex-col gap-3 sm:flex-row">
                 <label className={choice}>
                   <input type="radio" name={`${id}-mode`} className="sr-only" checked={mode === "crew"} onChange={() => setMode("crew")} />
-                  Манай баг цацна
+                  {content.crewLabel}
                 </label>
                 <label className={choice}>
                   <input type="radio" name={`${id}-mode`} className="sr-only" checked={mode === "self"} onChange={() => setMode("self")} />
-                  Өөрөө цацна
+                  {content.selfLabel}
                 </label>
               </div>
             </fieldset>
@@ -82,7 +82,7 @@ export function Calculator({ content, ctaLabel }: Props) {
                   onChange={(e) => setIncludeTool(e.target.checked)}
                   className="size-5 accent-brand-text"
                 />
-                Цацах багаж авах (+{formatMnt(content.toolPriceMnt)})
+                {content.toolLabel} (+{formatMnt(content.toolPriceMnt)})
               </label>
             ) : null}
           </div>
@@ -97,11 +97,20 @@ export function Calculator({ content, ctaLabel }: Props) {
                     <dd className="font-bold whitespace-nowrap">{formatMnt(r.value)}</dd>
                   </div>
                 ))}
+              {est.discountMnt > 0 ? (
+                <div className="flex justify-between gap-4 text-[17px]">
+                  <dt className="text-sun">{content.discountLineLabel} {est.discountPercent}%</dt>
+                  <dd className="font-bold whitespace-nowrap text-sun">−{formatMnt(est.discountMnt)}</dd>
+                </div>
+              ) : null}
               <div className="mt-2 flex items-baseline justify-between gap-4 border-t border-white/15 pt-4">
-                <dt className="font-bold">Нийт</dt>
+                <dt className="font-bold">{content.totalLabel}</dt>
                 <dd className="font-display text-3xl font-extrabold whitespace-nowrap text-sun">{formatMnt(est.totalMnt)}</dd>
               </div>
             </dl>
+            {est.discountMnt === 0 && content.discountLabel ? (
+              <p className="text-sm leading-relaxed font-semibold text-sun">{content.discountLabel}</p>
+            ) : null}
             <p className="text-sm leading-relaxed text-on-forest">{content.note}</p>
             <LinkButton href="/zahialga" variant="sun" size="lg" className="mt-auto font-extrabold">
               {ctaLabel}

@@ -42,7 +42,7 @@ export default async function ExperiencePage() {
               <PosterGallery posters={posters} />
             ) : (
               <div className="rounded-card border border-dashed border-field bg-white p-8 text-center sm:p-12">
-                <p className="text-[17px] text-ink">Постерууд удахгүй нэмэгдэнэ.</p>
+                {c.gallery.emptyText ? <p className="text-[17px] text-ink">{c.gallery.emptyText}</p> : null}
                 <p className="mt-2 text-[15px] text-muted">
                   Бидний хийсэн ажлуудыг{" "}
                   <a

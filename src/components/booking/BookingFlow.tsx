@@ -27,6 +27,7 @@ const FIELD_ORDER: [FieldName, string][] = [
   ["slotId", "step-slot"],
   ["name", "f-name"],
   ["phone", "f-phone"],
+  ["region", "f-region"],
   ["district", "f-district"],
   ["areaM2", "f-areaM2"],
   ["note", "f-note"],
@@ -39,6 +40,7 @@ const FALLBACK: Record<FieldName, string> = {
   slotId: "Цаг сонгоно уу",
   name: "Нэрээ 2–80 тэмдэгтээр оруулна уу",
   phone: "8 оронтой утасны дугаар оруулна уу",
+  region: "Дүүрэг, аймгаа сонгоно уу",
   district: "Хаягаа дэлгэрэнгүй оруулна уу",
   areaM2: "Талбайн хэмжээг м²-аар бүхэл эерэг тоогоор оруулна уу",
   note: "Тайлбар 1000 тэмдэгтээс хэтрэхгүй байна",
@@ -55,7 +57,7 @@ function toFieldErrors(issues: Record<string, string[] | undefined>): FieldError
   return out;
 }
 
-const EMPTY_CONTACT: ContactValues = { name: "", phone: "", district: "", areaM2: "", note: "" };
+const EMPTY_CONTACT: ContactValues = { name: "", phone: "", region: "", district: "", areaM2: "", note: "" };
 const MAX_MONTHS_AHEAD = 12;
 
 type Load = "loading" | "ready" | "error";
@@ -84,6 +86,8 @@ export function BookingFlow({
   servicePrices,
   orgNotesTitle,
   orgNotes,
+  form,
+  calcCopy,
 }: {
   /** CMS `booking` хэсэг (админаас засагдана) */
   copy: SiteContent["booking"];
@@ -93,7 +97,7 @@ export function BookingFlow({
   timeSlots: TimeSlot[];
   todayIso: string;
   startMonth: YearMonth;
-  calculator: CalculatorParams & { note: string; defaultAreaM2: number };
+  calculator: CalculatorParams & { note: string; defaultAreaM2: number; discountLabel: string };
   season: Season;
   /** URL-ээс урьдчилан бөглөх (?service=&date=) — буруу бол page.tsx null дамжуулна */
   initialServiceId?: ServiceId | null;
@@ -101,6 +105,8 @@ export function BookingFlow({
   servicePrices: SiteContent["booking"]["servicePrices"];
   orgNotesTitle: string;
   orgNotes: { text: string }[];
+  form: SiteContent["bookingForm"];
+  calcCopy: SiteContent["calculator"];
 }) {
   const todayMonth = useMemo(() => {
     const t = parseIso(todayIso);
@@ -223,6 +229,7 @@ export function BookingFlow({
       slotId: slot?.id ?? "",
       name: contact.name,
       phone: contact.phone,
+      region: contact.region,
       district: contact.district,
       areaM2: contact.areaM2.trim() === "" ? null : contact.areaM2.trim(),
       note: contact.note.trim() === "" ? null : contact.note,
@@ -262,13 +269,10 @@ export function BookingFlow({
       if (res.status === 400 && body && "issues" in body) {
         const errs = toFieldErrors(body.issues);
         setErrors(errs);
-        setFormError("Мэдээллээ шалгаад дахин илгээнэ үү.");
+        setFormError(form.errorValidation);
         focusFirstError(errs);
       } else if (res.status === 409 && (code === "slot_full" || code === "day_closed")) {
-        const msg =
-          code === "slot_full"
-            ? "Энэ цаг дөнгөж дүүрлээ. Өөр цаг сонгоно уу."
-            : "Энэ өдөр захиалга авах боломжгүй боллоо. Өөр өдөр сонгоно уу.";
+        const msg = code === "slot_full" ? form.errorSlotFull : form.errorDayClosed;
         if (code === "slot_full") setSlotId(null);
         else {
           setPicked(null);
@@ -282,12 +286,12 @@ export function BookingFlow({
         setReloadKey((k) => k + 1);
         focusFirstError(code === "slot_full" ? { slotId: msg } : { date: msg });
       } else if (res.status === 429 || code === "rate_limited") {
-        setFormError("Хэт олон хүсэлт илгээлээ, түр хүлээгээд дахин оролдоно уу.");
+        setFormError(form.errorRateLimited);
       } else {
-        setFormError(`Захиалга илгээхэд алдаа гарлаа. Дахин оролдох эсвэл ${phoneDisplay} утсаар холбогдоно уу.`);
+        setFormError(fillTemplate(form.errorServer, { phone: phoneDisplay }));
       }
     } catch {
-      setFormError(`Сүлжээний алдаа гарлаа. Интернэтээ шалгаад дахин оролдох эсвэл ${phoneDisplay} утсаар холбогдоно уу.`);
+      setFormError(fillTemplate(form.errorNetwork, { phone: phoneDisplay }));
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
@@ -335,6 +339,7 @@ export function BookingFlow({
         name={success.name}
         secondSpray={secondSpray}
         onReset={reset}
+        form={form}
       />
     );
   }
@@ -378,6 +383,7 @@ export function BookingFlow({
           todayIso={todayIso}
           selectedDate={effectiveDay?.date ?? null}
           error={errors.date}
+          form={form}
           onSelect={(day) => {
             setPicked(day);
             if (day.date !== effectiveDay?.date) setSlotId(null);
@@ -391,6 +397,7 @@ export function BookingFlow({
           day={effectiveDay}
           value={slot?.id ?? null}
           error={errors.slotId}
+          pickDateFirst={form.pickDateFirst}
           onChange={(id) => {
             setSlotId(id);
             clearError("slotId");
@@ -400,6 +407,10 @@ export function BookingFlow({
         <ContactFields
           title={copy.stepContact}
           values={contact}
+          regionLabel={copy.regionLabel}
+          regionPlaceholder={copy.regionPlaceholder}
+          regions={copy.regions}
+          form={form}
           errors={errors}
           onChange={(field: ContactField, value) => {
             setContact((c) => ({ ...c, [field]: value }));
@@ -423,6 +434,8 @@ export function BookingFlow({
         onIncludeToolChange={setIncludeTool}
         breakdown={breakdown}
         note={calculator.note}
+        discountLabel={calculator.discountLabel}
+        copy={calcCopy}
       />
       <BookingSummary
         title={copy.summaryTitle}
@@ -438,6 +451,10 @@ export function BookingFlow({
         service={service}
         date={effectiveDay?.date ?? null}
         slotLabel={slot?.label ?? null}
+        regionLabel={copy.regionLabel}
+        region={contact.region || null}
+        form={form}
+        calcCopy={calcCopy}
         ready={ready}
         submitting={submitting}
         formError={formError}

@@ -47,6 +47,8 @@ export interface Booking {
   slotId: string;
   name: string;
   phone: string;
+  /** Дүүрэг / аймаг (dropdown). Хуучин захиалгад null. */
+  region: string | null;
   /** Дэлгэрэнгүй хаяг (талбарын нэр түүхэн шалтгаанаар `district`) */
   district: string;
   areaM2: number | null;

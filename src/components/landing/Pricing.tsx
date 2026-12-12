@@ -53,10 +53,9 @@ export async function Pricing({ hideHeading = false }: { hideHeading?: boolean }
             <table className="w-full text-left text-[17px]">
               <thead className="bg-forest text-cream">
                 <tr>
-                  <th scope="col" className="px-5 py-4 font-bold">Үйлчилгээ</th>
-                  <th scope="col" className="px-5 py-4 font-bold">Хэмжих нэгж</th>
-                  <th scope="col" className="px-5 py-4 text-right font-bold whitespace-nowrap">Нэгж үнэ</th>
-                  <th scope="col" className="px-5 py-4 text-right font-bold whitespace-nowrap">НӨАТ-тай</th>
+                  <th scope="col" className="px-5 py-4 font-bold">{pricing.orgColService}</th>
+                  <th scope="col" className="px-5 py-4 font-bold">{pricing.orgColUnit}</th>
+                  <th scope="col" className="px-5 py-4 text-right font-bold whitespace-nowrap">{pricing.orgColPrice}</th>
                 </tr>
               </thead>
               <tbody>
@@ -64,8 +63,7 @@ export async function Pricing({ hideHeading = false }: { hideHeading?: boolean }
                   <tr key={i} className="border-t border-line">
                     <td className="px-5 py-4 font-semibold">{o.label}</td>
                     <td className="px-5 py-4 text-muted">{o.unit}</td>
-                    <td className="px-5 py-4 text-right whitespace-nowrap">{formatMnt(o.priceMnt)}</td>
-                    <td className="px-5 py-4 text-right font-extrabold whitespace-nowrap text-forest">{formatMnt(o.totalMnt)}</td>
+                    <td className="px-5 py-4 text-right font-extrabold whitespace-nowrap text-forest">{formatMnt(o.priceMnt)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -77,16 +75,7 @@ export async function Pricing({ hideHeading = false }: { hideHeading?: boolean }
               <li key={i} className="rounded-card border border-line bg-white px-5 py-4">
                 <p className="text-[17px] font-bold text-forest">{o.label}</p>
                 <p className="text-[15px] text-muted">{o.unit}</p>
-                <dl className="mt-3 grid gap-1.5 text-[16px]">
-                  <div className="flex justify-between gap-4">
-                    <dt className="text-muted">Нэгж үнэ</dt>
-                    <dd>{formatMnt(o.priceMnt)}</dd>
-                  </div>
-                  <div className="flex justify-between gap-4">
-                    <dt className="text-muted">НӨАТ-тай</dt>
-                    <dd className="font-extrabold text-forest">{formatMnt(o.totalMnt)}</dd>
-                  </div>
-                </dl>
+                <p className="mt-3 text-[18px] font-extrabold text-forest">{formatMnt(o.priceMnt)}</p>
               </li>
             ))}
           </ul>

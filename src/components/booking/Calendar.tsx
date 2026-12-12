@@ -12,6 +12,7 @@ import {
   weekdays,
   type YearMonth,
 } from "./calendar-utils";
+import type { SiteContent } from "@/lib/cms/schema";
 import { StepCard } from "./StepCard";
 
 type Load = "loading" | "ready" | "error";
@@ -42,6 +43,7 @@ export function Calendar({
   selectedDate,
   onSelect,
   error,
+  form,
 }: {
   title: string;
   month: YearMonth;
@@ -55,6 +57,7 @@ export function Calendar({
   selectedDate: string | null;
   onSelect: (day: DayAvailability) => void;
   error?: string;
+  form: SiteContent["bookingForm"];
 }) {
   const gridRef = useRef<HTMLDivElement>(null);
   const total = daysInMonth(month);
@@ -164,25 +167,25 @@ export function Calendar({
 
         {load === "error" ? (
           <div role="alert" className="mt-4 flex flex-wrap items-center gap-3 rounded-tile bg-sun-soft p-4 text-[15px] font-semibold text-ink">
-            Хуанли ачаалж чадсангүй.
+            {form.calendarError}
             <button
               type="button"
               onClick={onRetry}
               className="min-h-11 rounded-full border-2 border-forest px-4 font-bold text-forest hover:bg-white"
             >
-              Дахин оролдох
+              {form.retryLabel}
             </button>
           </div>
         ) : null}
         <p className="sr-only" aria-live="polite">
-          {load === "loading" ? "Сул өдрүүдийг ачаалж байна…" : ""}
+          {load === "loading" ? form.calendarLoading : ""}
         </p>
       </div>
 
       <ul className="mt-[18px] flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
-        <Legend swatch="border border-brand/40 bg-mint" label="Сул" />
-        <Legend swatch="border border-sun bg-sun-soft" label="Цөөн зай" />
-        <Legend swatch="bg-disabled border border-line" label="Дүүрсэн / боломжгүй" />
+        <Legend swatch="border border-brand/40 bg-mint" label={form.legendOpen} />
+        <Legend swatch="border border-sun bg-sun-soft" label={form.legendFew} />
+        <Legend swatch="bg-disabled border border-line" label={form.legendFull} />
       </ul>
     </StepCard>
   );

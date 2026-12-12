@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { LinkButton } from "@/components/ui/Button";
 import { formatDate } from "@/lib/format";
-import { fillTemplate } from "@/lib/cms/schema";
+import { fillTemplate, type SiteContent } from "@/lib/cms/schema";
 
 export function BookingSuccess({
   title,
@@ -19,6 +19,7 @@ export function BookingSuccess({
   name,
   secondSpray,
   onReset,
+  form,
 }: {
   title: string;
   /** `{name}` placeholder-тэй */
@@ -34,6 +35,7 @@ export function BookingSuccess({
   name: string;
   secondSpray?: { title: string; text: string; cta: string; href: string } | null;
   onReset: () => void;
+  form: SiteContent["bookingForm"];
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => headingRef.current?.focus(), []);
@@ -53,12 +55,12 @@ export function BookingSuccess({
       </p>
 
       <dl className="mt-6 grid gap-3 rounded-tile bg-mint-2 p-5 text-left sm:grid-cols-3">
-        <Item label="Үйлчилгээ" value={serviceTitle} />
-        <Item label="Өдөр" value={formatDate(date)} />
-        <Item label="Цаг" value={slotLabel} />
+        <Item label={form.summaryService} value={serviceTitle} />
+        <Item label={form.summaryDate} value={formatDate(date)} />
+        <Item label={form.summarySlot} value={slotLabel} />
       </dl>
       <p className="mt-4 text-sm text-muted">
-        Захиалгын дугаар: <span className="font-mono font-semibold text-ink">{bookingId.slice(0, 8).toUpperCase()}</span>
+        {form.bookingNumberLabel} <span className="font-mono font-semibold text-ink">{bookingId.slice(0, 8).toUpperCase()}</span>
       </p>
       <p className="mt-1 text-sm text-muted">
         Асуух зүйл байвал:{" "}
