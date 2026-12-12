@@ -99,6 +99,11 @@
 - Кодонд үлдэх: талбар тус бүрийн validation мессеж, aria-label, гараг/сарын нэр, lightbox товч, honeypot.
 - `admins`-д `admin@demo.mn` нэмэгдсэн (2026-12-12). `0007_booking_region` Supabase-д хэрэгжсэн.
 
+### Улаанбаатарын газрын зураг — шарилж устгалын салбарууд (2026-12-12)
+- `src/lib/ub-map.ts` — `UB_VIEWBOX`, `UB_DISTRICTS` (7 төв дүүрэг, geoBoundaries ADM2, CC BY 4.0), `UB_DISTRICT_NAMES`, `parseDistrict()`. Багануур, Багахангай ороогүй.
+- CMS `branches.outlets[].district`, `branches.outletsMapHint`. Outlet → дүүргийн хуваарилалтыг хэрэглэгч баталгаажуулсан (2026-12-12). Кэш `cms-content-v12`.
+- Газрын зургийн эх сурвалжийн мөр: «Хилийн мэдээлэл: ГеоБаундариз (CC BY 4.0)» (кирилл, лицензийн нэр л латин).
+
 ### Туслах — `src/lib/format.ts`
 `formatMnt(132000) → "132,000₮"`, `formatDate`, `formatPhone`.
 

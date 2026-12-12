@@ -23,7 +23,7 @@ export function BranchesMap({ items, mapHint }: Props) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr] lg:items-start">
-      <div className="grid gap-3">
+      <div className="grid gap-3 lg:sticky lg:top-24 lg:self-start">
         {mapHint ? (
           <p className="text-[17px] font-semibold text-muted">{mapHint}</p>
         ) : null}
@@ -40,7 +40,7 @@ export function BranchesMap({ items, mapHint }: Props) {
               ? "fill-brand-text"
               : isCovered
                 ? active !== null
-                  ? "fill-brand-light/60"
+                  ? "fill-mint"
                   : "fill-brand-light"
                 : "fill-mint";
             return (
@@ -77,6 +77,9 @@ export function BranchesMap({ items, mapHint }: Props) {
             </>
           ) : null}
         </div>
+        <p className="text-xs text-muted">
+          Хилийн мэдээлэл: ГеоБаундариз (CC BY 4.0)
+        </p>
       </div>
 
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
@@ -87,7 +90,7 @@ export function BranchesMap({ items, mapHint }: Props) {
               key={i}
               onMouseEnter={() => setHover(i)}
               onMouseLeave={() => setHover(null)}
-              className={`flex flex-col gap-1.5 rounded-[20px] border-2 bg-white px-6 py-5 transition-colors ${
+              className={`flex flex-col rounded-[20px] border-2 bg-white px-5 py-2 transition-colors sm:py-3 lg:flex-row lg:items-center lg:justify-between lg:gap-3 ${
                 on ? "border-brand-text bg-mint" : "border-line"
               }`}
             >
@@ -97,13 +100,13 @@ export function BranchesMap({ items, mapHint }: Props) {
                 onClick={() => setSelected(selected === i ? null : i)}
                 onFocus={() => setHover(i)}
                 onBlur={() => setHover(null)}
-                className="min-h-11 text-left text-[17px] font-bold text-forest"
+                className="min-h-11 flex-1 text-left text-[17px] font-bold text-forest"
               >
                 {b.name}
               </button>
               <a
                 href={`tel:${b.phone}`}
-                className="inline-flex min-h-11 items-center gap-2 self-start text-lg font-semibold text-brand-text hover:text-forest"
+                className="inline-flex min-h-11 items-center gap-2 self-start whitespace-nowrap text-lg lg:self-auto font-semibold text-brand-text hover:text-forest"
               >
                 <PhoneIcon size={18} />
                 {formatPhone(b.phone)}
