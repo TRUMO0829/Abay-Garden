@@ -5,7 +5,7 @@
 import { z } from "zod";
 import { PAYMENT_PROVIDER_IDS } from "@/lib/payments";
 
-export const SERVICE_IDS = ["spray", "self", "mow", "lawn", "tree"] as const;
+export const SERVICE_IDS = ["spray", "self", "mow", "lawn", "tree", "pest"] as const;
 
 export const bookingInputSchema = z.object({
   serviceId: z.enum(SERVICE_IDS, { message: "Үйлчилгээ сонгоно уу" }),
@@ -35,7 +35,7 @@ export const bookingInputSchema = z.object({
   khoroo: z.coerce.number().int().min(1).max(99).nullable().optional(),
   /** м² (spray, self, mow, lawn). Онлайн төлбөртэй үед API заавал шаардана (lib/pricing). */
   areaM2: z.coerce.number().int().positive().max(10_000_000).nullable().optional(),
-  /** tree үйлчилгээ: модны тоо */
+  /** tree, pest үйлчилгээ: модны тоо */
   quantity: z.coerce.number().int().positive().max(100_000).nullable().optional(),
   /** spray/self: цацалтын тоо */
   sprays: z.union([z.literal(1), z.literal(2)]).nullable().optional(),

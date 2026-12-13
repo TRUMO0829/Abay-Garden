@@ -55,6 +55,7 @@ export function BookingSummary({
   submitting: boolean;
   formError: string | null;
 }) {
+  const noPrice = !!quote && !quote.ok && quote.reason === "no_price";
   const showText = !quote?.ok && service?.priceMnt == null && !!service && !!servicePriceText;
   const lineLabel = { chemical: calcCopy.chemicalLabel, labor: calcCopy.laborLabel, tool: calcCopy.toolLineLabel, service: "" };
   return (
@@ -87,6 +88,12 @@ export function BookingSummary({
             <p className="text-[13px] text-on-forest-muted">{discountLabel}</p>
           ) : null}
         </dl>
+      ) : noPrice ? (
+        <div className="border-t border-forest-2 pt-4">
+          <p className="font-display text-lg font-extrabold text-sun" aria-live="polite">
+            {form.noPriceText}
+          </p>
+        </div>
       ) : (
         <div className="border-t border-forest-2 pt-4">
           <div className="flex items-baseline justify-between gap-3">
@@ -103,9 +110,7 @@ export function BookingSummary({
           ) : null}
         </div>
       )}
-      <p className="text-sm leading-normal text-on-forest-muted">
-        {priceNote}
-      </p>
+      {noPrice ? null : <p className="text-sm leading-normal text-on-forest-muted">{priceNote}</p>}
       {service?.id === "spray" ? <p className="-mt-2 text-sm leading-normal text-on-forest-muted">{sprayNote}</p> : null}
 
       {orgNotes.length > 0 ? (

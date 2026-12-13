@@ -1,7 +1,7 @@
 "use client";
 import { useId, useState, type ComponentType } from "react";
 import { LinkButton, buttonClass } from "@/components/ui/Button";
-import { CheckIcon, GrassIcon, SprayIcon, SprayerIcon, ToolIcon, TreeIcon } from "@/components/site/icons";
+import { CheckIcon, GrassIcon, PestIcon, SprayIcon, SprayerIcon, ToolIcon, TreeIcon } from "@/components/site/icons";
 import type { SiteContent } from "@/lib/cms/schema";
 
 type Props = { content: SiteContent["services"] };
@@ -13,8 +13,9 @@ const iconById: Record<string, ComponentType<{ size?: number }>> = {
   mow: ToolIcon,
   lawn: GrassIcon,
   tree: TreeIcon,
+  pest: PestIcon,
 };
-const fallbackIcons = [SprayIcon, SprayerIcon, ToolIcon, GrassIcon, TreeIcon];
+const fallbackIcons = [SprayIcon, SprayerIcon, ToolIcon, GrassIcon, TreeIcon, PestIcon];
 
 export function ServicePicker({ content }: Props) {
   const name = useId();

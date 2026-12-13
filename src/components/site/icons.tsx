@@ -115,6 +115,17 @@ export function TreeIcon(props: IconProps) {
   );
 }
 
+/** Модны шавжны бодис — мод + дусал */
+export function PestIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M9 22v-5" />
+      <path d="M9 3 4 10h3l-3 5h10l-3-5h3z" />
+      <path d="M19 3c-1.5 2-2.5 3.2-2.5 4.5a2.5 2.5 0 0 0 5 0C21.5 6.2 20.5 5 19 3z" />
+    </Svg>
+  );
+}
+
 /** Тоног төхөөрөмж — түлхүүр */
 export function ToolIcon(props: IconProps) {
   return (

@@ -295,6 +295,11 @@ export function BookingFlow({
       focusFirstError(errs);
       return;
     }
+    // Онлайн төлбөртэй үед үнэгүй (утсаар тохирох) үйлчилгээг илгээхгүй.
+    if (payOn && quote && !quote.ok && quote.reason === "no_price") {
+      setFormError(fillTemplate(form.errorNoPrice, { phone: phoneDisplay }));
+      return;
+    }
     setErrors({});
 
     submittingRef.current = true;
@@ -342,6 +347,8 @@ export function BookingFlow({
         setMonth({ year: d.year, month: d.month });
         setReloadKey((k) => k + 1);
         focusFirstError(code === "slot_full" ? { slotId: msg } : { date: msg });
+      } else if (code === "no_price") {
+        setFormError(fillTemplate(form.errorNoPrice, { phone: phoneDisplay }));
       } else if (code === "payment_unavailable") {
         setFormError(fillTemplate(form.errorPaymentUnavailable, { phone: phoneDisplay }));
       } else if (res.status === 429 || code === "rate_limited") {

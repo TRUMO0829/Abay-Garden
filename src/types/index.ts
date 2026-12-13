@@ -4,7 +4,7 @@
  */
 import type { PaymentProviderId } from "@/lib/payments";
 
-export type ServiceId = "spray" | "self" | "mow" | "lawn" | "tree";
+export type ServiceId = "spray" | "self" | "mow" | "lawn" | "tree" | "pest";
 
 /** Сар, өдөр (жил хамаарахгүй) */
 export interface MonthDay {
@@ -68,7 +68,7 @@ export interface Booking {
   crew: string | null;
   /** spray/self: 1|2, бусад null */
   sprays: number | null;
-  /** tree: модны тоо; м² үйлчилгээнд null (areaM2-г үз) */
+  /** tree, pest: модны тоо; м² үйлчилгээнд null (areaM2-г үз) */
   quantity: number | null;
   /** Сервер бодсон нийт дүн (₮). Хуучин захиалгад null. */
   amountMnt: number | null;

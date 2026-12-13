@@ -17,6 +17,21 @@ const priceMnt = z.coerce.number().int().min(0).max(1_000_000_000);
 const phoneDigits = z.string().regex(/^\d{6,8}$/, "Зөвхөн цифр, 6–8 орон");
 const intIn = (min: number, max: number) => z.coerce.number().int().min(min).max(max);
 
+/** Хууль/бодлогын хуудас: монгол хэсэг, дараа нь англи хэсэг (Meta шалгагчид зориулж). */
+const legalSections = z.array(z.object({ heading: text(160), text: longText(2000) })).min(1).max(12);
+const legalDoc = z.object({
+  metaTitle: text(80),
+  title: text(160),
+  /** жишээ: «Шинэчилсэн: 2026-12-13» */
+  updated: text(60),
+  intro: longText(1000),
+  sections: legalSections,
+  enTitle: text(160),
+  enUpdated: text(60),
+  enIntro: longText(1000),
+  enSections: legalSections,
+});
+
 export const contentSchema = z.object({
   seo: z.object({
     title: text(120),
@@ -126,6 +141,9 @@ export const contentSchema = z.object({
     officeTitle: text(60),
     contactTitle: text(60),
     copyright: text(120),
+    /** /nuutslal, /ugugdul-ustgah холбоосын шошго */
+    privacyLabel: text(60),
+    deletionLabel: text(60),
   }),
   booking: z.object({
     metaTitle: text(80),
@@ -163,7 +181,7 @@ export const contentSchema = z.object({
     regions: z.array(z.object({ group: text(60), name: text(80) })).min(1).max(40),
     /**
      * Үйлчилгээ бүрийн онлайн үнийн дүрэм (100% урьдчилгаа). spray/self нь `calculator`-аар бодогдоно, энд орохгүй.
-     * Тооцоо: lib/pricing.ts → quoteBooking(). `quantity` = м² (mow, lawn) эсвэл ширхэг (tree), lib/pricing SERVICE_UNIT.
+     * Тооцоо: lib/pricing.ts → quoteBooking(). `quantity` = м² (mow, lawn) эсвэл ширхэг (tree, pest), lib/pricing SERVICE_UNIT.
      * quantity < bulkFromQty: ceil(quantity / blockSize) × blockPriceMnt; ≥ bulkFromQty (0 = үгүй): quantity × bulkPerUnitMnt.
      */
     priceRules: z
@@ -299,10 +317,13 @@ export const contentSchema = z.object({
     khorooLabel: text(40),
     khorooPlaceholder: text(60),
     khorooOption: text(40),
-    /** Модны тоо (tree үйлчилгээ) */
+    /** Модны тоо (tree, pest үйлчилгээ) */
     treeCountLabel: text(60),
     quantityRequired: text(160),
     errorPaymentUnavailable: longText(300),
+    /** Үнийн дүрэм ороогүй үйлчилгээ (priceRules.blockPriceMnt = 0): хураангуйд дүнгийн оронд. Онлайн төлбөр асаалттай үед захиалга `no_price` алдаа өгнө. */
+    noPriceText: text(160),
+    errorNoPrice: longText(300),
   }),
   /**
    * Хорооны бүсчлэл (админд баг хуваарилах). Захиалагч дүүрэг → хороо сонгоход сервер `zone`-г тооцно (lib/zones.ts).
@@ -341,6 +362,10 @@ export const contentSchema = z.object({
     projectTitle: text(120),
     projectText: longText(600),
   }),
+  /** /nuutslal — Нууцлалын бодлого (Meta/Messenger app-д нийтэд нээлттэй URL). Текстэд {email}, {phone} = company. Монгол + англи. */
+  privacy: legalDoc,
+  /** /ugugdul-ustgah — Өгөгдөл устгах заавар (Meta «Data deletion instructions URL»). */
+  dataDeletion: legalDoc,
 });
 
 export type SiteContent = z.infer<typeof contentSchema>;
@@ -452,6 +477,11 @@ export const contentDefaults: SiteContent = {
         text: "Модны мөчир тайрч, хэлбэржүүлж, цэвэрлэгээ хийнэ. Өвлийн улиралд ч ажиллана.",
         bookingService: "tree",
       },
+      {
+        title: "Модны шавжны бодис цацалт",
+        text: "Модыг шавжнаас хамгаалах бодис цацна. Үнийг модны тоогоор тооцно.",
+        bookingService: "pest",
+      },
     ],
     selectHint: "Үйлчилгээгээ сонгоод «Захиалга өгөх» дарна уу.",
     bookLabel: "Захиалга өгөх",
@@ -535,6 +565,8 @@ export const contentDefaults: SiteContent = {
     officeTitle: "Оффис",
     contactTitle: "Холбоо барих",
     copyright: "© 2026 Абая Гарден ХХК",
+    privacyLabel: "Нууцлалын бодлого",
+    deletionLabel: "Өгөгдөл устгах",
   },
   booking: {
     metaTitle: "Захиалга өгөх",
@@ -571,6 +603,8 @@ export const contentDefaults: SiteContent = {
       { service: "mow", blockSize: 700, blockPriceMnt: 253_000, bulkFromQty: 10_000, bulkPerUnitMnt: 316 },
       { service: "lawn", blockSize: 1, blockPriceMnt: 27_830, bulkFromQty: 0, bulkPerUnitMnt: 0 },
       { service: "tree", blockSize: 1, blockPriceMnt: 11_638, bulkFromQty: 0, bulkPerUnitMnt: 0 },
+      // Модны шавжны бодис цацалт: 1 ширхэг модны үнэ хэрэглэгчээс ирээгүй (2026-12-13) — админаас оруулна. 0 = онлайн төлбөрөөр захиалах боломжгүй.
+      { service: "pest", blockSize: 1, blockPriceMnt: 0, bulkFromQty: 0, bulkPerUnitMnt: 0 },
     ],
     regions: [
       { group: "Улаанбаатар", name: "Баянгол дүүрэг" },
@@ -718,6 +752,8 @@ export const contentDefaults: SiteContent = {
     treeCountLabel: "Модны тоо (ширхэг)",
     quantityRequired: "Үнэ бодохын тулд талбайн хэмжээгээ оруулна уу",
     errorPaymentUnavailable: "Онлайн төлбөр түр ажиллахгүй байна. Та {phone} утсаар холбогдож захиалаарай.",
+    noPriceText: "Үнийг утсаар тохирно",
+    errorNoPrice: "Энэ үйлчилгээг одоогоор онлайнаар төлж захиалах боломжгүй. Та {phone} утсаар холбогдож захиалаарай.",
   },
   zones: {
     list: [
@@ -807,6 +843,98 @@ export const contentDefaults: SiteContent = {
     projectTitle: "«Шарилжгүй гудамж» төсөл",
     projectText:
       "Улаанбаатар хотын Баянзүрх дүүргийн 28-р хороо, Эрдэнэт хот, Булган аймгийн Булган сум, Дархан хотын 15-р багт хэрэгжүүлж байна.",
+  },
+  privacy: {
+    metaTitle: "Нууцлалын бодлого",
+    title: "Нууцлалын бодлого",
+    updated: "Шинэчилсэн: 2026-12-13",
+    intro:
+      "Абая Гарден ХХК (цаашид «бид») нь манай вэб сайт болон Facebook Messenger-ээр дамжуулан хандсан хэрэглэгчийн хувийн мэдээллийг энэхүү бодлогын дагуу цуглуулж, ашиглаж, хамгаална.",
+    sections: [
+      {
+        heading: "Бид ямар мэдээлэл цуглуулдаг вэ",
+        text: "Messenger-ээр бичихэд: таны нэр, Facebook хэрэглэгчийн дугаар (PSID), бичсэн мессежийн агуулга. Захиалга өгвөл: утасны дугаар, хаяг (дүүрэг/аймаг, хороо), талбайн хэмжээ, захиалгын огноо, цаг. Вэб сайтаар захиалахад мөн ижил захиалгын мэдээллийг цуглуулна.",
+      },
+      {
+        heading: "Мэдээллийг юунд ашигладаг вэ",
+        text: "Таны асуултад хариулах, захиалга бүртгэх, баталгаажуулах, ажилтан илгээх, үйлчилгээ үзүүлэх зорилгоор л ашиглана.",
+      },
+      {
+        heading: "Хадгалалт ба хуваалцах",
+        text: "Мэдээллийг манай дотоод бүртгэлийн (ERP) системд хадгална. Бусад байгууллагатай хуваалцахгүй, гуравдагч этгээдэд худалдахгүй. Зөвхөн үйлчилгээ үзүүлэх ажилтнууд хандана.",
+      },
+      {
+        heading: "Хадгалах хугацаа",
+        text: "Мэдээллийг үйлчилгээ үзүүлэх, захиалгын түүх хөтлөхөд шаардлагатай хугацаанд хадгална. Та хүссэн үедээ устгуулах хүсэлт гаргаж болно («Өгөгдөл устгах заавар»-ыг үзнэ үү).",
+      },
+      {
+        heading: "Холбоо барих",
+        text: "Нууцлалтай холбоотой асуулт, хүсэлтээ {email} имэйл эсвэл {phone} утсаар илгээнэ үү.",
+      },
+    ],
+    enTitle: "Privacy Policy",
+    enUpdated: "Last updated: 2026-12-13",
+    enIntro:
+      "Abay Garden LLC (\"we\") collects, uses and protects the personal information of users who contact us through our website or Facebook Messenger in accordance with this policy.",
+    enSections: [
+      {
+        heading: "Information we collect",
+        text: "When you message us on Messenger: your name, Facebook user ID (PSID) and the content of your messages. When you place an order: your phone number, address (district/province, khoroo), area size, and the date and time of the order. Orders placed on the website collect the same order information.",
+      },
+      {
+        heading: "How we use it",
+        text: "Only to answer your questions, register and confirm orders, dispatch our staff and provide our services.",
+      },
+      {
+        heading: "Storage and sharing",
+        text: "Information is stored in our internal management (ERP) system. We do not share it with other organizations and do not sell it to third parties. Only staff who provide the service have access.",
+      },
+      {
+        heading: "Retention",
+        text: "We keep information for as long as needed to provide the service and keep order history. You can request deletion at any time (see «Data Deletion Instructions»).",
+      },
+      {
+        heading: "Contact",
+        text: "Send privacy questions or requests to {email} or call {phone}.",
+      },
+    ],
+  },
+  dataDeletion: {
+    metaTitle: "Өгөгдөл устгах заавар",
+    title: "Өгөгдөл устгах заавар",
+    updated: "Шинэчилсэн: 2026-12-13",
+    intro: "Та Абая Гарден ХХК-д өгсөн хувийн мэдээллээ (Messenger-ийн харилцаа, захиалгын мэдээлэл) устгуулах хүсэлтийг доорх аргуудын аль нэгээр гаргаж болно.",
+    sections: [
+      {
+        heading: "Хүсэлт гаргах",
+        text: "1. Манай Facebook хуудас руу Messenger-ээр «Мэдээллээ устгуулах» гэж бичнэ.\n2. Эсвэл {email} хаяг руу имэйл илгээнэ. Имэйлдээ Facebook дээрх нэр эсвэл захиалга өгсөн утасны дугаараа бичнэ үү.\n3. Эсвэл {phone} утсаар холбогдоно.",
+      },
+      {
+        heading: "Шийдвэрлэх хугацаа",
+        text: "Хүсэлтийг хүлээн авснаас хойш 30 хоногийн дотор таны мэдээллийг манай системээс устгаж, хариу мэдэгдэнэ.",
+      },
+      {
+        heading: "Юу устах вэ",
+        text: "Таны нэр, Facebook хэрэглэгчийн дугаар (PSID), мессежийн түүх, утас, хаяг зэрэг хувийн мэдээлэл устгагдана.",
+      },
+    ],
+    enTitle: "Data Deletion Instructions",
+    enUpdated: "Last updated: 2026-12-13",
+    enIntro: "You can ask Abay Garden LLC to delete the personal information you have given us (Messenger conversations and order details) in any of the following ways.",
+    enSections: [
+      {
+        heading: "How to request deletion",
+        text: "1. Send «Delete my data» to our Facebook Page on Messenger.\n2. Or email {email} with your Facebook name or the phone number you used for orders.\n3. Or call {phone}.",
+      },
+      {
+        heading: "Processing time",
+        text: "We delete your information from our systems within 30 days of receiving your request and confirm when it is done.",
+      },
+      {
+        heading: "What is deleted",
+        text: "Your personal information, including your name, Facebook user ID (PSID), message history, phone number and address.",
+      },
+    ],
   },
 };
 

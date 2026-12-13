@@ -65,7 +65,7 @@
 
 ### Үйлчилгээ бүрийн захиалгын хугацаа (2026-12-09)
 - DB `0006_service_seasons`: `services.season_start_md/season_end_md` (сар*100+өдөр, NULL = settings.season). Шинэ үйлчилгээ **`lawn` "Зүлэг тарих"**; `mow` = "Хадах".
-- Хугацаа: spray 5/25–9/10 · self 5/1–9/30 · mow 5/1–9/30 · lawn 5/15–7/20 · tree 5/1–9/30.
+- Хугацаа: spray 5/25–9/10 · self 5/1–9/30 · mow 5/1–9/30 · lawn 5/15–7/20 · tree 5/1–9/30 · pest 5/1–9/30.
 - `get_availability(p_from, p_to, p_service_id default null)` — үйлчилгээ өгвөл түүний хугацаагаар `day_closed`. `create_booking` нь тухайн үйлчилгээний хугацаа + `active`-ийг шалгана (`day_closed`).
 - Төрөл: `Service.season?: SeasonRange | null`, `SeasonRange`, `MonthDay`; `ServiceId` + `lawn`. Туслах: `src/lib/season.ts` (`effectiveSeason`, `isInSeason`, `seasonLabel`, `seasonBounds`, `mdNumber`, `mdFromNumber`). `mockAvailability(from, to, range?)`.
 - API: `GET /api/availability?from&to&service=<id>` — service өгвөл тухайн үйлчилгээний хугацаагаар.
@@ -110,6 +110,11 @@
 - Хямдрал (5,000 м²-ээс 10%) м²-аар бодогдох бүх үйлчилгээнд (багаж оруулахгүй). Багануур, Багахангай захиалгын жагсаалтаас хасагдсан (2026-12-13, хэрэглэгч).
 - Аймгийн бүс (2026-12-13, хэрэглэгч): 14 «Эрдэнэт, Булган» (Орхон + Булган аймаг), 15 «Хөвсгөл» — `map.khoroos` хоосон = аймаг бүхэлдээ. Хэнтийн салбар → «Сүхбаатар, Баруун-Урт» (утас хэвээр), Хэнтий аймаг захиалгын жагсаалтаас хасагдсан. 10,000 м²-ээс дээш хадалтад бөөний үнэ + 10% хамт хэвээр (хэрэглэгч баталсан). Кэш v15.
 - Бүсгүй хороо → `zone = null`, админд «Бүсгүй» шүүлтүүр. Excel-ийн зөрүү: БЗД-14 хоёр бүсэд → 5-р бүс (хэрэглэгч сонгосон).
+
+### Модны шавжны бодис цацалт — `pest` (2026-12-13)
+- Шинэ ServiceId `pest` («Модны шавжны бодис цацалт»), `SERVICE_UNIT.pest = "piece"` — tree шиг модны тоо асууна. Захиалгын хугацаа 5/1–9/30, sort 6 (migration 0009, seed).
+- Үнэ хэрэглэгчээс ирээгүй: CMS `booking.priceRules` pest `blockPriceMnt = 0` → `quoteBooking` = `no_price`. Онлайн төлбөр асаалттай үед API 422 `no_price`; унтраалттай үед захиалга төлбөргүй орно. Хураангуйд `bookingForm.noPriceText`, алдаанд `bookingForm.errorNoPrice` (`{phone}`). Үнэ ирэхэд админ «Онлайн үнийн дүрэм»-д pest-ийн нэгжийн үнийг оруулна — код өөрчлөхгүй.
+- Нүүр хуудасны «Бидний хийдэг ажил»-д 6 дахь карт (bookingService `pest`), icon `PestIcon`. Кэш `cms-content-v16`.
 
 ### Улаанбаатарын газрын зураг — шарилж устгалын салбарууд (2026-12-12)
 - `src/lib/ub-map.ts` — `UB_VIEWBOX`, `UB_DISTRICTS` (7 төв дүүрэг, geoBoundaries ADM2, CC BY 4.0), `UB_DISTRICT_NAMES`, `parseDistrict()`. Багануур, Багахангай ороогүй.

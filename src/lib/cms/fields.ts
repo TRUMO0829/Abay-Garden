@@ -150,7 +150,7 @@ export const sectionDefs: SectionDef[] = [
         itemFields: [
           t("title", "Нэр"),
           ta("text", "Тайлбар"),
-          t("bookingService", "Захиалгын үйлчилгээний ID", "spray, self, mow, lawn, tree — хоосон бол сонгогдохгүй"),
+          t("bookingService", "Захиалгын үйлчилгээний ID", "spray, self, mow, lawn, tree, pest (модны шавж) — хоосон бол сонгогдохгүй"),
         ],
       },
       t("selectHint", "Сонгох заавар"),
@@ -252,7 +252,13 @@ export const sectionDefs: SectionDef[] = [
     title: "Хөл хэсэг",
     description: "Footer-ийн гарчгууд.",
     previewHref: "/#contact",
-    fields: [t("officeTitle", "Оффисын гарчиг"), t("contactTitle", "Холбоо барих гарчиг"), t("copyright", "Зохиогчийн эрх")],
+    fields: [
+      t("officeTitle", "Оффисын гарчиг"),
+      t("contactTitle", "Холбоо барих гарчиг"),
+      t("copyright", "Зохиогчийн эрх"),
+      t("privacyLabel", "«Нууцлалын бодлого» холбоос"),
+      t("deletionLabel", "«Өгөгдөл устгах» холбоос"),
+    ],
   },
   {
     key: "booking",
@@ -286,7 +292,7 @@ export const sectionDefs: SectionDef[] = [
         itemLabel: "Үнэ",
         max: 12,
         itemFields: [
-          t("service", "Үйлчилгээний ID", "spray, self, mow, lawn, tree"),
+          t("service", "Үйлчилгээний ID", "spray, self, mow, lawn, tree, pest"),
           t("text", "Үнийн мэдээлэл", "жишээ: 700 м² — 253,000₮"),
         ],
       },
@@ -304,12 +310,12 @@ export const sectionDefs: SectionDef[] = [
       },
       {
         name: "priceRules",
-        label: "Онлайн үнийн дүрэм (хадах, зүлэг, мод)",
+        label: "Онлайн үнийн дүрэм (хадах, зүлэг, мод, модны шавж)",
         kind: "list",
         itemLabel: "Дүрэм",
         max: 12,
         itemFields: [
-          t("service", "Үйлчилгээний id", "mow = хадах, lawn = зүлэг тарих, tree = мод (ширхэгээр). Цацалтын үнэ «Үнийн тооцоолуур»-аас"),
+          t("service", "Үйлчилгээний id", "mow = хадах, lawn = зүлэг тарих, tree = мод, pest = модны шавжны бодис цацалт (хоёулаа ширхэгээр). Цацалтын үнэ «Үнийн тооцоолуур»-аас"),
           { name: "blockSize", label: "Нэгжийн хэмжээ (м² эсвэл ширхэг)", kind: "number", hint: "жишээ: 700 → 700 м² тутамд" },
           { name: "blockPriceMnt", label: "Нэгжийн үнэ (₮, НӨАТ-тай)", kind: "number" },
           { name: "bulkFromQty", label: "Бөөний үнэ эхлэх хэмжээ", kind: "number", hint: "0 = бөөний үнэгүй; жишээ: 10000" },
@@ -511,6 +517,8 @@ export const sectionDefs: SectionDef[] = [
       t("treeCountLabel", "Модны тооны шошго"),
       t("quantityRequired", "Талбай оруулаагүй үеийн сануулга"),
       ta("errorPaymentUnavailable", "Алдаа — онлайн төлбөр ажиллахгүй", "{phone} = утас"),
+      t("noPriceText", "Үнэ ороогүй үйлчилгээний хураангуй", "«Онлайн үнийн дүрэм»-д нэгжийн үнэ 0 бол дүнгийн оронд гарна"),
+      ta("errorNoPrice", "Алдаа — үнэ ороогүй үйлчилгээг онлайнаар төлөх", "{phone} = утас"),
     ],
   },
   {
@@ -608,4 +616,35 @@ export const sectionDefs: SectionDef[] = [
       ta("projectText", "Төслийн тайлбар"),
     ],
   },
+  legalSection("privacy", "Нууцлалын бодлого", "/nuutslal", "Facebook Messenger app-д заавал хэрэгтэй нийтийн хуудас."),
+  legalSection("dataDeletion", "Өгөгдөл устгах заавар", "/ugugdul-ustgah", "Хэрэглэгч мэдээллээ устгуулах хүсэлтийг яаж гаргах (Meta-д заавал)."),
 ];
+
+function legalSection(key: "privacy" | "dataDeletion", title: string, previewHref: string, description: string): SectionDef {
+  const sections = (name: string, label: string): ListField => ({
+    name,
+    label,
+    kind: "list",
+    itemLabel: "Хэсэг",
+    min: 1,
+    max: 12,
+    itemFields: [t("heading", "Гарчиг"), ta("text", "Текст", "{email}, {phone} = компанийн имэйл, утас; мөр шилжүүлж болно")],
+  });
+  return {
+    key,
+    title,
+    description: `${description} Монгол, дараа нь англи хэсэг.`,
+    previewHref,
+    fields: [
+      t("metaTitle", "Хөтчийн гарчиг"),
+      t("title", "Гарчиг"),
+      t("updated", "Шинэчилсэн огноо"),
+      ta("intro", "Оршил"),
+      sections("sections", "Хэсгүүд"),
+      t("enTitle", "Англи гарчиг"),
+      t("enUpdated", "Англи — шинэчилсэн огноо"),
+      ta("enIntro", "Англи оршил"),
+      sections("enSections", "Англи хэсгүүд"),
+    ],
+  };
+}

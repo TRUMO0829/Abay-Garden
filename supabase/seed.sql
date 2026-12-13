@@ -4,7 +4,8 @@ insert into public.services (id, title, note, price_mnt, sort, season_start_md, 
   ('self',  'Бодис авах (өөрөө цацах)',  '2 удаагийн бодис',         132000, 2, 501, 930),
   ('mow',   'Хадах',                     'Талбайгаар үнэлнэ',        null,   3, 501, 930),
   ('lawn',  'Зүлэг тарих',               'Талбайгаар үнэлнэ',        null,   4, 515, 720),
-  ('tree',  'Мод засах',                 'Модны тоогоор үнэлнэ',     null,   5, 501, 930)
+  ('tree',  'Мод засах',                 'Модны тоогоор үнэлнэ',     null,   5, 501, 930),
+  ('pest',  'Модны шавжны бодис цацалт', 'Модны тоогоор үнэлнэ',     null,   6, 501, 930)
 on conflict (id) do update set title = excluded.title, note = excluded.note, price_mnt = excluded.price_mnt, sort = excluded.sort,
   season_start_md = excluded.season_start_md, season_end_md = excluded.season_end_md;
 
