@@ -1,14 +1,17 @@
 // Эзэмшигч: abay-garden-41. Алхам 4 — хэрэглэгчийн мэдээлэл.
 import type { ComponentPropsWithoutRef } from "react";
-import type { SiteContent } from "@/lib/cms/schema";
+import { fillTemplate, type SiteContent } from "@/lib/cms/schema";
 import { StepCard } from "./StepCard";
 
 export interface ContactValues {
   name: string;
   phone: string;
   region: string;
+  khoroo: string;
   district: string;
   areaM2: string;
+  /** Модны тоо (tree) */
+  quantity: string;
   note: string;
 }
 
@@ -26,6 +29,8 @@ export function ContactFields({
   regionPlaceholder,
   regions,
   form,
+  unit,
+  khorooNumbers,
 }: {
   title: string;
   values: ContactValues;
@@ -35,6 +40,10 @@ export function ContactFields({
   regionPlaceholder: string;
   regions: { group: string; name: string }[];
   form: SiteContent["bookingForm"];
+  /** m2 → талбай, piece → модны тоо */
+  unit: "m2" | "piece";
+  /** Тухайн дүүрэгт хороо сонгуулах бол жагсаалт, үгүй бол null */
+  khorooNumbers: number[] | null;
 }) {
   // Бүлгүүдийг CMS-ийн дарааллаар нь бүлэглэнэ.
   const groups: { group: string; names: string[] }[] = [];
@@ -61,9 +70,15 @@ export function ContactFields({
         <Field label={form.phoneLabel} optionalLabel={form.optionalLabel} field="phone" error={errors.phone}>
           <Input {...props("phone")} type="tel" inputMode="tel" placeholder={form.phonePlaceholder} autoComplete="tel-national" required />
         </Field>
-        <Field label={form.areaLabel} optionalLabel={form.optionalLabel} optional field="areaM2" error={errors.areaM2}>
-          <Input {...props("areaM2")} type="number" inputMode="numeric" min={1} step={1} placeholder="700" />
-        </Field>
+        {unit === "m2" ? (
+          <Field label={form.areaLabel} optionalLabel={form.optionalLabel} field="areaM2" error={errors.areaM2}>
+            <Input {...props("areaM2")} type="number" inputMode="numeric" min={1} step={1} placeholder="700" required />
+          </Field>
+        ) : (
+          <Field label={form.treeCountLabel} optionalLabel={form.optionalLabel} field="quantity" error={errors.quantity}>
+            <Input {...props("quantity")} type="number" inputMode="numeric" min={1} step={1} required />
+          </Field>
+        )}
         <Field label={regionLabel} optionalLabel={form.optionalLabel} field="region" error={errors.region} wide>
           <select
             {...props("region")}
@@ -83,6 +98,23 @@ export function ContactFields({
             ))}
           </select>
         </Field>
+        {khorooNumbers ? (
+          <Field label={form.khorooLabel} optionalLabel={form.optionalLabel} field="khoroo" error={errors.khoroo} wide>
+            <select
+              {...props("khoroo")}
+              required
+              aria-required="true"
+              className={`${fieldClass} h-12 ${errors.khoroo ? "border-danger" : "border-field"}`}
+            >
+              <option value="">{form.khorooPlaceholder}</option>
+              {khorooNumbers.map((n) => (
+                <option key={n} value={n}>
+                  {fillTemplate(form.khorooOption, { n: String(n) })}
+                </option>
+              ))}
+            </select>
+          </Field>
+        ) : null}
         <Field label={form.addressLabel} optionalLabel={form.optionalLabel} field="district" error={errors.district} wide>
           <textarea
             {...props("district")}

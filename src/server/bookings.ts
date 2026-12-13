@@ -1,5 +1,5 @@
 import "server-only";
-import type { Booking, BookingStatus, ServiceId } from "@/types";
+import type { Booking, BookingStatus, PaymentProviderId, PaymentStatus, ServiceId } from "@/types";
 
 export interface BookingRow {
   id: string;
@@ -14,10 +14,19 @@ export interface BookingRow {
   note: string | null;
   status: string;
   created_at: string;
+  khoroo: number | null;
+  zone: number | null;
+  crew: string | null;
+  sprays: number | null;
+  quantity: number | null;
+  amount_mnt: number | null;
+  payment_status: string;
+  payment_provider: string | null;
+  paid_at: string | null;
 }
 
 export const BOOKING_COLUMNS =
-  "id, service_id, date, slot_id, name, phone, region, district, area_m2, note, status, created_at";
+  "id, service_id, date, slot_id, name, phone, region, district, area_m2, note, status, created_at, khoroo, zone, crew, sprays, quantity, amount_mnt, payment_status, payment_provider, paid_at";
 
 export function toBooking(r: BookingRow): Booking {
   return {
@@ -33,7 +42,33 @@ export function toBooking(r: BookingRow): Booking {
     note: r.note,
     status: r.status as BookingStatus,
     createdAt: r.created_at,
+    khoroo: r.khoroo,
+    zone: r.zone,
+    crew: r.crew,
+    sprays: r.sprays,
+    quantity: r.quantity,
+    amountMnt: r.amount_mnt,
+    paymentStatus: r.payment_status as PaymentStatus,
+    paymentProvider: r.payment_provider as PaymentProviderId | null,
+    paidAt: r.paid_at,
   };
+}
+
+export const PAYMENT_STATUSES: PaymentStatus[] = ["none", "pending", "paid", "failed", "expired", "refunded"];
+
+export const paymentStatusLabels: Record<PaymentStatus, string> = {
+  none: "Төлбөргүй (газар дээр)",
+  pending: "Төлбөр хүлээж буй",
+  paid: "Төлсөн",
+  failed: "Амжилтгүй",
+  expired: "Хугацаа дууссан",
+  refunded: "Буцаасан",
+};
+
+export const providerLabels: Record<PaymentProviderId, string> = { moni: "Moni", pocketzero: "PocketZero" };
+
+export function isPaymentStatus(v: unknown): v is PaymentStatus {
+  return typeof v === "string" && (PAYMENT_STATUSES as string[]).includes(v);
 }
 
 export const BOOKING_STATUSES: BookingStatus[] = ["new", "confirmed", "done", "cancelled"];

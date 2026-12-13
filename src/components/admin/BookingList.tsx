@@ -1,6 +1,8 @@
 import { formatDate, formatPhone } from "@/lib/format";
-import { statusTransitions } from "@/server/bookings";
+import { formatMnt } from "@/lib/format";
+import { paymentStatusLabels, providerLabels, statusTransitions } from "@/server/bookings";
 import type { Booking } from "@/types";
+import { CrewField } from "./CrewForms";
 import { StatusActions } from "./StatusActions";
 import { StatusBadge } from "./StatusBadge";
 
@@ -25,10 +27,12 @@ export function BookingList({
   bookings,
   serviceTitles,
   slotLabels,
+  zoneNames,
 }: {
   bookings: Booking[];
   serviceTitles: Record<string, string>;
   slotLabels: Record<string, string>;
+  zoneNames: Record<number, string>;
 }) {
   if (bookings.length === 0) {
     return (
@@ -48,7 +52,13 @@ export function BookingList({
               </p>
               <p className="mt-1 text-sm font-semibold text-brand-text">{serviceTitles[b.serviceId] ?? b.serviceId}</p>
             </div>
-            <StatusBadge status={b.status} />
+            <div className="flex items-center gap-3">
+              <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-xs font-semibold text-muted">
+                <input type="checkbox" name="ids" value={b.id} form="bulk-crew" className="size-5 accent-brand-text" />
+                Сонгох
+              </label>
+              <StatusBadge status={b.status} />
+            </div>
           </div>
 
           <dl className="mt-4 grid gap-x-6 gap-y-2 text-[15px] sm:grid-cols-2 lg:grid-cols-4">
@@ -73,8 +83,30 @@ export function BookingList({
               <dd className="break-words whitespace-pre-line text-ink">{b.region ? `${b.region}, ` : ""}{b.district}</dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold text-muted">Талбай</dt>
-              <dd className="text-ink">{b.areaM2 ? `${b.areaM2.toLocaleString("en-US")} м²` : "—"}</dd>
+              <dt className="text-xs font-semibold text-muted">Бүс</dt>
+              <dd className="text-ink">{b.zone ? `${b.zone}. ${zoneNames[b.zone] ?? ""}` : "Бүсгүй"}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-semibold text-muted">Хороо</dt>
+              <dd className="text-ink">{b.khoroo ? `${b.khoroo}-р хороо` : "—"}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-semibold text-muted">Талбай / тоо</dt>
+              <dd className="text-ink">
+                {b.quantity ? `${b.quantity.toLocaleString("en-US")} ш` : b.areaM2 ? `${b.areaM2.toLocaleString("en-US")} м²` : "—"}
+                {b.sprays ? ` · ${b.sprays} цацалт` : ""}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-semibold text-muted">Дүн</dt>
+              <dd className="font-semibold text-ink">{b.amountMnt != null ? formatMnt(b.amountMnt) : "—"}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-semibold text-muted">Төлбөр</dt>
+              <dd className="text-ink">
+                {paymentStatusLabels[b.paymentStatus]}
+                {b.paymentProvider ? ` · ${providerLabels[b.paymentProvider]}` : ""}
+              </dd>
             </div>
           </dl>
           {b.note && (
@@ -87,6 +119,9 @@ export function BookingList({
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
             <p className="text-xs text-muted">Ирсэн: {createdFmt.format(new Date(b.createdAt))}</p>
             <StatusActions id={b.id} next={statusTransitions[b.status]} />
+          </div>
+          <div className="mt-3">
+            <CrewField id={b.id} crew={b.crew} />
           </div>
         </li>
       ))}

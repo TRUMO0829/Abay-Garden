@@ -2,10 +2,22 @@
 // Эзэмшигч: abay-garden-41. Захиалгын урсгал: үйлчилгээ → өдөр → цаг → мэдээлэл → илгээх.
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
-import type { AvailabilityResponse, CreateBookingResponse, DayAvailability, Service, ServiceId, TimeSlot } from "@/types";
+import type {
+  AvailabilityResponse,
+  CreateBookingResponse,
+  DayAvailability,
+  PaymentProviderId,
+  PaymentProvidersResponse,
+  PaymentSession,
+  Service,
+  ServiceId,
+  TimeSlot,
+} from "@/types";
 import { bookingInputSchema, type BookingInput } from "@/lib/validation";
 import { fillTemplate, type SiteContent } from "@/lib/cms/schema";
-import { addDaysIso, estimateCost, type CalculatorParams } from "@/lib/calculator";
+import { addDaysIso } from "@/lib/calculator";
+import { quoteBooking, SERVICE_UNIT } from "@/lib/pricing";
+import { khorooOptions } from "@/lib/zones";
 import { formatDate } from "@/lib/format";
 import { effectiveSeason, isInSeason } from "@/lib/season";
 import { addMonths, compareMonths, initialMonth, monthRange, parseIso, toIso, type Season, type YearMonth } from "./calendar-utils";
@@ -16,6 +28,8 @@ import { ContactFields, type ContactField, type ContactValues } from "./ContactF
 import { BookingSummary } from "./BookingSummary";
 import { BookingCalculator } from "./BookingCalculator";
 import { BookingSuccess } from "./BookingSuccess";
+import { PaymentProviderPicker } from "./PaymentProviderPicker";
+import { PaymentScreen } from "./PaymentScreen";
 
 type FieldName = keyof BookingInput;
 type FieldErrors = Partial<Record<FieldName, string>>;
@@ -28,8 +42,11 @@ const FIELD_ORDER: [FieldName, string][] = [
   ["name", "f-name"],
   ["phone", "f-phone"],
   ["region", "f-region"],
+  ["khoroo", "f-khoroo"],
   ["district", "f-district"],
   ["areaM2", "f-areaM2"],
+  ["quantity", "f-quantity"],
+  ["paymentProvider", "step-payment"],
   ["note", "f-note"],
 ];
 
@@ -42,7 +59,12 @@ const FALLBACK: Record<FieldName, string> = {
   phone: "8 оронтой утасны дугаар оруулна уу",
   region: "Дүүрэг, аймгаа сонгоно уу",
   district: "Хаягаа дэлгэрэнгүй оруулна уу",
+  khoroo: "Хороогоо сонгоно уу",
   areaM2: "Талбайн хэмжээг м²-аар бүхэл эерэг тоогоор оруулна уу",
+  quantity: "Модны тоог бүхэл эерэг тоогоор оруулна уу",
+  sprays: "Цацалтын тоог сонгоно уу",
+  includeTool: "Багажийн сонголтыг шалгана уу",
+  paymentProvider: "Төлбөрийн хэлбэрээ сонгоно уу",
   note: "Тайлбар 1000 тэмдэгтээс хэтрэхгүй байна",
 };
 
@@ -57,7 +79,7 @@ function toFieldErrors(issues: Record<string, string[] | undefined>): FieldError
   return out;
 }
 
-const EMPTY_CONTACT: ContactValues = { name: "", phone: "", region: "", district: "", areaM2: "", note: "" };
+const EMPTY_CONTACT: ContactValues = { name: "", phone: "", region: "", khoroo: "", district: "", areaM2: "", quantity: "", note: "" };
 const MAX_MONTHS_AHEAD = 12;
 
 type Load = "loading" | "ready" | "error";
@@ -79,7 +101,6 @@ export function BookingFlow({
   timeSlots,
   todayIso,
   startMonth,
-  calculator,
   season,
   initialServiceId,
   initialDate,
@@ -88,6 +109,8 @@ export function BookingFlow({
   orgNotes,
   form,
   calcCopy,
+  payCopy,
+  zones,
 }: {
   /** CMS `booking` хэсэг (админаас засагдана) */
   copy: SiteContent["booking"];
@@ -97,7 +120,6 @@ export function BookingFlow({
   timeSlots: TimeSlot[];
   todayIso: string;
   startMonth: YearMonth;
-  calculator: CalculatorParams & { note: string; defaultAreaM2: number; discountLabel: string };
   season: Season;
   /** URL-ээс урьдчилан бөглөх (?service=&date=) — буруу бол page.tsx null дамжуулна */
   initialServiceId?: ServiceId | null;
@@ -106,7 +128,10 @@ export function BookingFlow({
   orgNotesTitle: string;
   orgNotes: { text: string }[];
   form: SiteContent["bookingForm"];
+  /** CMS `calculator` — тооцоолуурын параметр + шошго (quoteBooking-д ч ашиглана) */
   calcCopy: SiteContent["calculator"];
+  payCopy: SiteContent["payment"];
+  zones: SiteContent["zones"];
 }) {
   const todayMonth = useMemo(() => {
     const t = parseIso(todayIso);
@@ -133,8 +158,26 @@ export function BookingFlow({
   const [sprays, setSprays] = useState<1 | 2>(2);
   const [includeTool, setIncludeTool] = useState(false);
   const submittingRef = useRef(false);
+  // Онлайн төлбөр: идэвхтэй нийлүүлэгчид (хоосон = хуучин, төлбөргүй урсгал).
+  const [providers, setProviders] = useState<PaymentProviderId[]>([]);
+  const [provider, setProvider] = useState<PaymentProviderId | null>(null);
+  const [paying, setPaying] = useState<{ success: Success; session: PaymentSession; phone: string } | null>(null);
+  const [paidOnline, setPaidOnline] = useState(false);
   // Үйлчилгээ солигдсоны дараа эхний ачаалалд сул өдөргүй бол хугацааны эхний сар руу үсэрнэ.
   const jumpRef = useRef(false);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetch("/api/payments/providers", { signal: ctrl.signal, cache: "no-store" })
+      .then((res) => (res.ok ? (res.json() as Promise<PaymentProvidersResponse>) : null))
+      .then((data) => {
+        const list = data?.providers ?? [];
+        setProviders(list);
+        setProvider((p) => (p && list.includes(p) ? p : (list[0] ?? null)));
+      })
+      .catch(() => {});
+    return () => ctrl.abort();
+  }, []);
 
   // Сарын сул өдрүүдийг ачаална.
   useEffect(() => {
@@ -182,16 +225,18 @@ export function BookingFlow({
   const service = services.find((s) => s.id === serviceId) ?? null;
   const ready = !!(service && effectiveDay && slot);
 
-  // Талбай оруулсан бол spray/self-д урьдчилсан үнэ.
-  // Тооцоолуур: талбай = маягтын areaM2 (хоосон бол defaultAreaM2), spray=crew, self=self.
-  const areaNum = Number(contact.areaM2);
-  const areaEntered = contact.areaM2.trim() !== "" && Number.isFinite(areaNum) && areaNum > 0;
-  const calcArea = areaEntered ? areaNum : calculator.defaultAreaM2;
-  const calcMode = serviceId === "spray" ? "crew" : serviceId === "self" ? "self" : null;
-  const breakdown = calcMode
-    ? estimateCost(calculator, { areaM2: calcArea, sprays, mode: calcMode, includeTool: calcMode === "self" && includeTool })
+  // Тоо хэмжээ: м² (areaM2) эсвэл мод (quantity). Дүн нь зөвхөн харуулах — сервер дахин бодно.
+  const unit = serviceId ? SERVICE_UNIT[serviceId] : "m2";
+  const qtyNum = Number(unit === "piece" ? contact.quantity : contact.areaM2);
+  const quote = serviceId
+    ? quoteBooking(
+        { calculator: calcCopy, booking: copy },
+        { serviceId, quantity: Number.isFinite(qtyNum) ? qtyNum : null, sprays, includeTool: serviceId === "self" && includeTool },
+      )
     : null;
-  const estimate = breakdown ? { areaM2: calcArea, totalMnt: breakdown.totalMnt } : null;
+  const calcMode = serviceId === "spray" ? "crew" : serviceId === "self" ? "self" : null;
+  const khorooNumbers = khorooOptions(zones, contact.region);
+  const payOn = providers.length > 0;
 
   const clearError = useCallback((field: FieldName) => {
     setErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
@@ -230,12 +275,22 @@ export function BookingFlow({
       name: contact.name,
       phone: contact.phone,
       region: contact.region,
+      khoroo: khorooNumbers && contact.khoroo ? Number(contact.khoroo) : null,
       district: contact.district,
-      areaM2: contact.areaM2.trim() === "" ? null : contact.areaM2.trim(),
+      areaM2: unit === "m2" && contact.areaM2.trim() !== "" ? contact.areaM2.trim() : null,
+      quantity: unit === "piece" && contact.quantity.trim() !== "" ? contact.quantity.trim() : null,
+      sprays: serviceId === "spray" || serviceId === "self" ? sprays : null,
+      includeTool: serviceId === "self" ? includeTool : undefined,
+      paymentProvider: payOn ? provider : null,
       note: contact.note.trim() === "" ? null : contact.note,
     });
-    if (!parsed.success) {
-      const errs = toFieldErrors(z.flattenError(parsed.error).fieldErrors);
+    // Схемээр шалгагдахгүй, нөхцөлт заавал талбарууд.
+    const errs: FieldErrors = parsed.success ? {} : toFieldErrors(z.flattenError(parsed.error).fieldErrors);
+    if (khorooNumbers && !contact.khoroo) errs.khoroo = FALLBACK.khoroo;
+    if (unit === "m2" && !(Number(contact.areaM2) > 0)) errs.areaM2 = FALLBACK.areaM2;
+    if (unit === "piece" && !(Number(contact.quantity) > 0)) errs.quantity = FALLBACK.quantity;
+    if (payOn && !provider) errs.paymentProvider = FALLBACK.paymentProvider;
+    if (!parsed.success || Object.values(errs).some(Boolean)) {
       setErrors(errs);
       focusFirstError(errs);
       return;
@@ -253,14 +308,16 @@ export function BookingFlow({
       const body = (await res.json().catch(() => null)) as CreateBookingResponse | null;
 
       if (res.status === 201 && body && "id" in body) {
-        setSuccess({
+        const done: Success = {
           id: body.id,
           serviceId: parsed.data.serviceId,
           serviceTitle: service?.title ?? "",
           date: parsed.data.date,
           slotLabel: slot?.label ?? "",
           name: parsed.data.name,
-        });
+        };
+        if (body.payment) setPaying({ success: done, session: body.payment, phone: parsed.data.phone });
+        else setSuccess(done);
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
@@ -285,6 +342,8 @@ export function BookingFlow({
         setMonth({ year: d.year, month: d.month });
         setReloadKey((k) => k + 1);
         focusFirstError(code === "slot_full" ? { slotId: msg } : { date: msg });
+      } else if (code === "payment_unavailable") {
+        setFormError(fillTemplate(form.errorPaymentUnavailable, { phone: phoneDisplay }));
       } else if (res.status === 429 || code === "rate_limited") {
         setFormError(form.errorRateLimited);
       } else {
@@ -300,12 +359,39 @@ export function BookingFlow({
 
   function reset() {
     setSuccess(null);
+    setPaidOnline(false);
+    setPaying(null);
     setPicked(null);
     setSlotId(null);
     setContact(EMPTY_CONTACT);
     setErrors({});
     setFormError(null);
     setReloadKey((k) => k + 1);
+  }
+
+  if (paying) {
+    return (
+      <PaymentScreen
+        copy={payCopy}
+        bookingId={paying.success.id}
+        customerPhone={paying.phone}
+        session={paying.session}
+        onPaid={() => {
+          setSuccess(paying.success);
+          setPaidOnline(true);
+          setPaying(null);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+        onRetry={() => {
+          // Хугацаа дууссан/амжилтгүй: цагаа дахин сонгоно.
+          setPaying(null);
+          setSlotId(null);
+          setPicked(null);
+          setReloadKey((k) => k + 1);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+      />
+    );
   }
 
   if (success) {
@@ -326,8 +412,8 @@ export function BookingFlow({
     }
     return (
       <BookingSuccess
-        title={copy.successTitle}
-        text={copy.successText}
+        title={paidOnline ? payCopy.paidTitle : copy.successTitle}
+        text={paidOnline ? payCopy.paidText : copy.successText}
         newBookingLabel={copy.newBookingLabel}
         backLabel={copy.backLink}
         phone={phone}
@@ -412,18 +498,34 @@ export function BookingFlow({
           regions={copy.regions}
           form={form}
           errors={errors}
+          unit={unit}
+          khorooNumbers={khorooNumbers}
           onChange={(field: ContactField, value) => {
-            setContact((c) => ({ ...c, [field]: value }));
+            // Дүүрэг солигдвол хороо цэвэрлэгдэнэ.
+            setContact((c) => ({ ...c, [field]: value, ...(field === "region" ? { khoroo: "" } : {}) }));
             clearError(field);
+            if (field === "region") clearError("khoroo");
           }}
         />
+        {payOn ? (
+          <PaymentProviderPicker
+            copy={payCopy}
+            available={providers}
+            value={provider}
+            error={errors.paymentProvider}
+            onChange={(id) => {
+              setProvider(id);
+              clearError("paymentProvider");
+            }}
+          />
+        ) : null}
       </div>
 
       <div className="flex flex-col gap-6 lg:sticky lg:top-6">
       <BookingCalculator
         mode={calcMode}
         areaValue={contact.areaM2}
-        defaultAreaM2={calculator.defaultAreaM2}
+        defaultAreaM2={calcCopy.defaultAreaM2}
         onAreaChange={(v) => {
           setContact((c) => ({ ...c, areaM2: v }));
           clearError("areaM2");
@@ -432,9 +534,7 @@ export function BookingFlow({
         onSpraysChange={setSprays}
         includeTool={includeTool}
         onIncludeToolChange={setIncludeTool}
-        breakdown={breakdown}
-        note={calculator.note}
-        discountLabel={calculator.discountLabel}
+        note={calcCopy.note}
         copy={calcCopy}
       />
       <BookingSummary
@@ -446,8 +546,10 @@ export function BookingFlow({
         orgNotesTitle={orgNotesTitle}
         orgNotes={orgNotes}
         orgLinkLabel={copy.orgLinkLabel}
-        estimate={estimate}
-        submitLabel={copy.submitLabel}
+        quote={quote}
+        payCopy={payCopy}
+        discountLabel={calcCopy.discountLabel}
+        submitLabel={payOn ? payCopy.payButtonLabel : copy.submitLabel}
         service={service}
         date={effectiveDay?.date ?? null}
         slotLabel={slot?.label ?? null}

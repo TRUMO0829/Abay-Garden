@@ -7,7 +7,13 @@ import { createAdminClient, isSupabaseConfigured } from "@/lib/supabase/admin";
 import { bookingInputSchema } from "@/lib/validation";
 import { isIsoDate, todayUlaanbaatar } from "@/server/dates";
 import { clientIp, rateLimit } from "@/server/rate-limit";
-import type { CreateBookingResponse } from "@/types";
+import { getSiteUrl } from "@/lib/site-url";
+import { PAYMENT_HOLD_MINUTES, type PaymentGateway, type PaymentProviderId } from "@/lib/payments";
+import { quoteBooking, SERVICE_UNIT } from "@/lib/pricing";
+import { khorooOptions, zoneFor } from "@/lib/zones";
+import { activeProviderIds, getGateway } from "@/server/payments";
+import { logPayment, memStore, safeUrl, transition } from "@/server/payments/service";
+import type { CreateBookingResponse, PaymentSession } from "@/types";
 
 export const dynamic = "force-dynamic";
 
@@ -40,18 +46,71 @@ export async function POST(req: Request) {
   }
   if (input.date < todayUlaanbaatar()) return reply({ error: "day_closed" }, 409);
 
-  // Дүүрэг/аймаг нь CMS-ийн жагсаалтад байх ёстой.
-  const { booking } = await getSiteContent();
-  if (!booking.regions.some((r) => r.name === input.region)) {
+  // Дүүрэг/аймаг, хороо нь CMS-ийн жагсаалтад байх ёстой; бүсийг сервер тооцно.
+  const content = await getSiteContent();
+  if (!content.booking.regions.some((r) => r.name === input.region)) {
     return reply({ error: "validation", issues: { region: ["Дүүрэг / аймгаа сонгоно уу"] } }, 400);
   }
+  const khorooChoices = khorooOptions(content.zones, input.region);
+  let khoroo: number | null = null;
+  if (khorooChoices) {
+    if (!input.khoroo || !khorooChoices.includes(input.khoroo)) {
+      return reply({ error: "validation", issues: { khoroo: ["Хороогоо сонгоно уу"] } }, 400);
+    }
+    khoroo = input.khoroo;
+  }
+  const zone = zoneFor(content.zones, input.region, khoroo)?.id ?? null;
+
+  // Дүнг ҮРГЭЛЖ сервер бодно (client-ийн дүнд итгэхгүй).
+  const unit = SERVICE_UNIT[input.serviceId];
+  const quantity = unit === "piece" ? input.quantity : input.areaM2;
+  const quote = quoteBooking(content, {
+    serviceId: input.serviceId,
+    quantity,
+    sprays: input.sprays ?? 1,
+    includeTool: input.includeTool,
+  });
+  const providers = activeProviderIds();
+  const online = providers.length > 0;
+  if (online) {
+    if (!input.paymentProvider || !providers.includes(input.paymentProvider)) {
+      return reply({ error: "validation", issues: { paymentProvider: ["Төлбөрийн хэлбэрээ сонгоно уу"] } }, 400);
+    }
+    if (!quote.ok) {
+      return quote.reason === "no_price"
+        ? reply({ error: "no_price" }, 422)
+        : reply({ error: "validation", issues: { [unit === "piece" ? "quantity" : "areaM2"]: ["Тоо хэмжээгээ оруулна уу"] } }, 400);
+    }
+  }
+  const amountMnt = quote.ok ? quote.totalMnt : null;
+  const provider = online ? input.paymentProvider! : null;
+  const gateway = provider ? getGateway(provider) : null;
+  const holdUntil = online ? new Date(Date.now() + PAYMENT_HOLD_MINUTES * 60_000).toISOString() : null;
 
   // Нэг IP-ээс 10 минутад 5 захиалга.
   const rl = rateLimit(`booking:${clientIp(req)}`, 5, 10 * 60_000);
   if (!rl.ok) return reply({ error: "rate_limited" }, 429, { "Retry-After": String(rl.retryAfter) });
 
+  const notice = {
+    serviceTitle: "",
+    date: input.date,
+    slotLabel: "",
+    name: input.name,
+    phone: input.phone,
+    district: `${input.region}, ${input.district}`,
+    areaM2: input.areaM2 ?? null,
+    note: input.note || null,
+  };
+
   if (!isSupabaseConfigured()) {
-    return reply({ id: crypto.randomUUID() }, 201, { "X-Data-Source": "mock" });
+    const id = crypto.randomUUID();
+    const headers = { "X-Data-Source": "mock" };
+    if (!online || !gateway || amountMnt == null || !holdUntil) return reply({ id }, 201, headers);
+    memStore.set(id, {
+      id, phone: input.phone, amountMnt, status: "pending", provider, invoiceId: null, holdUntil, paidAt: null,
+      notice: { id, ...notice },
+    });
+    return openInvoice({ id, amountMnt, provider: provider!, gateway, holdUntil, phone: input.phone, headers });
   }
 
   const { data, error } = await createAdminClient().rpc("create_booking", {
@@ -64,6 +123,14 @@ export async function POST(req: Request) {
     p_area_m2: input.areaM2 ?? null,
     p_note: input.note ? input.note : null,
     p_region: input.region,
+    p_khoroo: khoroo,
+    p_zone: zone,
+    p_sprays: input.serviceId === "spray" || input.serviceId === "self" ? (input.sprays ?? 1) : null,
+    p_quantity: unit === "piece" ? (input.quantity ?? null) : null,
+    p_amount_mnt: amountMnt,
+    p_payment_status: online ? "pending" : "none",
+    p_payment_provider: provider,
+    p_hold_until: holdUntil,
   });
 
   if (error) {
@@ -76,20 +143,51 @@ export async function POST(req: Request) {
     return reply({ error: "server" }, 500);
   }
   const id = data as string;
+  // Онлайн төлбөртэй бол нэхэмжлэх үүсгэнэ; мэдэгдэл төлөгдсөний дараа л явна (payments/service).
+  if (online && gateway && amountMnt != null && holdUntil) {
+    return openInvoice({ id, amountMnt, provider: provider!, gateway, holdUntil, phone: input.phone });
+  }
   // Мэдэгдэл хариуг саатуулахгүй — хариу илгээгдсэний дараа ажиллана.
   after(async () => {
     const { services, timeSlots } = await getBookingConfig();
     await notifyNewBooking({
+      ...notice,
       id,
       serviceTitle: services.find((s) => s.id === input.serviceId)?.title ?? input.serviceId,
-      date: input.date,
       slotLabel: timeSlots.find((t) => t.id === input.slotId)?.label ?? input.slotId,
-      name: input.name,
-      phone: input.phone,
-      district: `${input.region}, ${input.district}`,
-      areaM2: input.areaM2 ?? null,
-      note: input.note || null,
     });
   });
-  return reply({ id }, 201);
+  return reply({ id, ...(amountMnt != null ? { amountMnt } : {}) }, 201);
+
+  async function openInvoice(a: {
+    id: string; amountMnt: number; provider: PaymentProviderId; gateway: PaymentGateway;
+    holdUntil: string; phone: string; headers?: HeadersInit;
+  }) {
+    try {
+      const inv = await a.gateway.createInvoice({
+        bookingId: a.id,
+        amountMnt: a.amountMnt,
+        description: `Абая Гарден — захиалга #${a.id.slice(0, 6)}`,
+        callbackUrl: `${getSiteUrl()}/api/payments/${a.provider}/callback?booking=${a.id}`,
+        customerPhone: a.phone,
+      });
+      await transition(a.id, ["pending"], "pending", { invoiceId: inv.invoiceId });
+      await logPayment({ bookingId: a.id, provider: a.provider, invoiceId: inv.invoiceId, amountMnt: a.amountMnt });
+      const payment: PaymentSession = {
+        provider: a.provider,
+        invoiceId: inv.invoiceId,
+        amountMnt: a.amountMnt,
+        qrText: inv.qrText,
+        qrImage: safeUrl(inv.qrImage),
+        deeplink: safeUrl(inv.deeplink),
+        redirectUrl: safeUrl(inv.redirectUrl),
+        holdUntil: a.holdUntil,
+      };
+      return reply({ id: a.id, amountMnt: a.amountMnt, payment }, 201, a.headers);
+    } catch (e) {
+      console.error("[api/bookings] createInvoice", a.provider, e instanceof Error ? e.message : "error");
+      await transition(a.id, ["pending"], "failed");
+      return reply({ error: "payment_unavailable" }, 503, a.headers);
+    }
+  }
 }

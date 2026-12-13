@@ -161,6 +161,22 @@ export const contentSchema = z.object({
     regionLabel: text(60),
     regionPlaceholder: text(60),
     regions: z.array(z.object({ group: text(60), name: text(80) })).min(1).max(40),
+    /**
+     * Үйлчилгээ бүрийн онлайн үнийн дүрэм (100% урьдчилгаа). spray/self нь `calculator`-аар бодогдоно, энд орохгүй.
+     * Тооцоо: lib/pricing.ts → quoteBooking(). `quantity` = м² (mow, lawn) эсвэл ширхэг (tree), lib/pricing SERVICE_UNIT.
+     * quantity < bulkFromQty: ceil(quantity / blockSize) × blockPriceMnt; ≥ bulkFromQty (0 = үгүй): quantity × bulkPerUnitMnt.
+     */
+    priceRules: z
+      .array(
+        z.object({
+          service: text(20),
+          blockSize: intIn(1, 1_000_000),
+          blockPriceMnt: priceMnt,
+          bulkFromQty: intIn(0, 10_000_000),
+          bulkPerUnitMnt: priceMnt,
+        }),
+      )
+      .max(12),
   }),
   /** Үнийн тооцоолуур. Тооцоо: lib/calculator.ts → estimateCost() */
   calculator: z.object({
@@ -279,6 +295,42 @@ export const contentSchema = z.object({
     errorRateLimited: text(200),
     errorServer: longText(300),
     errorNetwork: longText(300),
+    /** Хороо сонголт (zones.districts-д байгаа дүүрэгт л гарна). Сонголт: "{n}-р хороо" */
+    khorooLabel: text(40),
+    khorooPlaceholder: text(60),
+    khorooOption: text(40),
+    /** Модны тоо (tree үйлчилгээ) */
+    treeCountLabel: text(60),
+    quantityRequired: text(160),
+    errorPaymentUnavailable: longText(300),
+  }),
+  /**
+   * Хорооны бүсчлэл (админд баг хуваарилах). Захиалагч дүүрэг → хороо сонгоход сервер `zone`-г тооцно (lib/zones.ts).
+   * `districts` — хороо сонгуулах дүүргүүд (booking.regions-ийн `name`-тэй ижил), `map.khoroos` — "15, 16, 17" эсвэл "15-20"; хоосон бол тухайн дүүрэг/аймаг бүхэлдээ (аймагт).
+   */
+  zones: z.object({
+    list: z.array(z.object({ id: intIn(1, 99), name: text(160) })).max(60),
+    districts: z.array(z.object({ region: text(80), khorooCount: intIn(1, 99) })).max(20),
+    map: z.array(z.object({ zone: intIn(1, 99), region: text(80), khoroos: optionalText(400) })).max(200),
+  }),
+  /** Онлайн төлбөр (Moni, PocketZero — зээлээр 100% төлөх). Нийлүүлэгчийн нэр/тайлбар энд, түлхүүр зөвхөн .env.local */
+  payment: z.object({
+    title: text(120),
+    intro: longText(400),
+    providerLabel: text(80),
+    providers: z.array(z.object({ id: z.enum(["moni", "pocketzero"]), name: text(60), description: optionalText(200) })).max(4),
+    amountLabel: text(60),
+    payButtonLabel: text(60),
+    qrHint: longText(300),
+    openAppLabel: text(60),
+    waitingText: longText(300),
+    holdText: longText(300),
+    paidTitle: text(120),
+    paidText: longText(400),
+    failedText: longText(300),
+    expiredText: longText(300),
+    retryLabel: text(40),
+    unavailableText: longText(300),
   }),
   /** /turshlaga — байгууллагын түүх, хамрах хүрээ, «Шарилжгүй гудамж» төсөл */
   about: z.object({
@@ -452,7 +504,7 @@ export const contentDefaults: SiteContent = {
       { name: "Эрдэнэт, Булган, Хөвсгөл", phone: "86146622", regions: "Орхон, Булган, Хөвсгөл" },
       { name: "Завхан, Улиастай", phone: "89566619", regions: "Завхан" },
       { name: "Төв аймаг, Заамар сум", phone: "99898681", regions: "Төв" },
-      { name: "Хэнтий, Чингис хот", phone: "99063883", regions: "Хэнтий" },
+      { name: "Сүхбаатар, Баруун-Урт", phone: "99063883", regions: "Сүхбаатар" },
     ],
     mapHint: "Салбар дээр дарж хамрах нутгийг газрын зургаас харна уу.",
     outletsTitle: "Шарилж устгалын салбарууд",
@@ -496,7 +548,7 @@ export const contentDefaults: SiteContent = {
     stepContact: "4. Таны мэдээлэл",
     summaryTitle: "Захиалгын хураангуй",
     priceLabel: "Жишиг үнэ (700 м²)",
-    priceNote: "Эцсийн үнийг талбайн хэмжээгээр оператор тооцоолно.",
+    priceNote: "Төлөх дүнг таны оруулсан талбайн хэмжээ, модны тоогоор тооцсон.",
     sprayNote: "Шарилжийг бүрэн устгахын тулд 40–45 хоногийн зайтай 2 удаа цацна.",
     submitLabel: "Захиалга илгээх",
     successTitle: "Хүсэлт илгээгдлээ",
@@ -515,9 +567,12 @@ export const contentDefaults: SiteContent = {
     orgLinkLabel: "Байгууллага, том талбайн бүх үнэ →",
     regionLabel: "Дүүрэг / аймаг",
     regionPlaceholder: "Сонгоно уу",
+    priceRules: [
+      { service: "mow", blockSize: 700, blockPriceMnt: 253_000, bulkFromQty: 10_000, bulkPerUnitMnt: 316 },
+      { service: "lawn", blockSize: 1, blockPriceMnt: 27_830, bulkFromQty: 0, bulkPerUnitMnt: 0 },
+      { service: "tree", blockSize: 1, blockPriceMnt: 11_638, bulkFromQty: 0, bulkPerUnitMnt: 0 },
+    ],
     regions: [
-      { group: "Улаанбаатар", name: "Багануур дүүрэг" },
-      { group: "Улаанбаатар", name: "Багахангай дүүрэг" },
       { group: "Улаанбаатар", name: "Баянгол дүүрэг" },
       { group: "Улаанбаатар", name: "Баянзүрх дүүрэг" },
       { group: "Улаанбаатар", name: "Налайх дүүрэг" },
@@ -532,7 +587,6 @@ export const contentDefaults: SiteContent = {
       { group: "Орон нутаг", name: "Хөвсгөл аймаг" },
       { group: "Орон нутаг", name: "Завхан аймаг" },
       { group: "Орон нутаг", name: "Төв аймаг" },
-      { group: "Орон нутаг", name: "Хэнтий аймаг" },
       { group: "Орон нутаг", name: "Сүхбаатар аймаг" },
     ],
   },
@@ -658,6 +712,84 @@ export const contentDefaults: SiteContent = {
     errorRateLimited: "Хэт олон хүсэлт илгээлээ, түр хүлээгээд дахин оролдоно уу.",
     errorServer: "Захиалга илгээхэд алдаа гарлаа. Дахин оролдох эсвэл {phone} утсаар холбогдоно уу.",
     errorNetwork: "Сүлжээний алдаа гарлаа. Интернэтээ шалгаад дахин оролдох эсвэл {phone} утсаар холбогдоно уу.",
+    khorooLabel: "Хороо",
+    khorooPlaceholder: "Хороогоо сонгоно уу",
+    khorooOption: "{n}-р хороо",
+    treeCountLabel: "Модны тоо (ширхэг)",
+    quantityRequired: "Үнэ бодохын тулд талбайн хэмжээгээ оруулна уу",
+    errorPaymentUnavailable: "Онлайн төлбөр түр ажиллахгүй байна. Та {phone} утсаар холбогдож захиалаарай.",
+  },
+  zones: {
+    list: [
+      { id: 1, name: "Хойд зуслан" },
+      { id: 2, name: "Долоо, 32" },
+      { id: 3, name: "Баянхошуу, Зүүн, баруун салаа" },
+      { id: 4, name: "Дэнжийн мянга, Зурагт, Хайлааст, Чингэлтэй хороолол" },
+      { id: 5, name: "13, Шархад, Улиастай, Гачуурт, Ботаник" },
+      { id: 6, name: "Товчоо, Хонхор, Налайх" },
+      { id: 7, name: "1-р хороолол, Хана, Толгойт, Их наран, 5 шар, баруун з/салаа, Баянхошуу" },
+      { id: 8, name: "Тахилт, Найрамдал, 22-ын товчоо" },
+      { id: 9, name: "Яармаг, Нисэх, Өлзийт, Био, ТЭЦ-3/4" },
+      { id: 10, name: "Күвэйт, 100 мод" },
+      { id: 11, name: "Сансар, Дарь-Эх" },
+      { id: 12, name: "Хотын төв" },
+      { id: 13, name: "Байгууллага" },
+      { id: 14, name: "Эрдэнэт, Булган" },
+      { id: 15, name: "Хөвсгөл" },
+    ],
+    districts: [
+      { region: "Сүхбаатар дүүрэг", khorooCount: 20 },
+      { region: "Баянзүрх дүүрэг", khorooCount: 43 },
+      { region: "Хан-Уул дүүрэг", khorooCount: 25 },
+      { region: "Сонгинохайрхан дүүрэг", khorooCount: 43 },
+      { region: "Чингэлтэй дүүрэг", khorooCount: 24 },
+      { region: "Баянгол дүүрэг", khorooCount: 32 },
+      { region: "Налайх дүүрэг", khorooCount: 8 },
+    ],
+    map: [
+      { zone: 1, region: "Сүхбаатар дүүрэг", khoroos: "15, 16, 17, 18, 19, 20" },
+      { zone: 1, region: "Чингэлтэй дүүрэг", khoroos: "19, 24" },
+      { zone: 2, region: "Сүхбаатар дүүрэг", khoroos: "12, 13, 14" },
+      { zone: 4, region: "Баянгол дүүрэг", khoroos: "5, 6, 8, 9, 10, 11, 12, 15, 21, 22, 23, 30, 32" },
+      { zone: 4, region: "Чингэлтэй дүүрэг", khoroos: "7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23" },
+      { zone: 5, region: "Баянзүрх дүүрэг", khoroos: "8, 9, 10, 12, 13, 14, 17, 19, 20, 22, 23, 24, 28, 30, 31, 32, 33, 34, 35, 36, 37" },
+      { zone: 6, region: "Баянзүрх дүүрэг", khoroos: "11" },
+      { zone: 6, region: "Налайх дүүрэг", khoroos: "1, 3, 4, 5, 6, 7, 8" },
+      { zone: 7, region: "Сонгинохайрхан дүүрэг", khoroos: "1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 15, 16, 17, 18, 19, 20, 23, 24, 25, 26, 31, 35, 36, 37, 38, 39, 40, 41, 42, 43" },
+      { zone: 8, region: "Сонгинохайрхан дүүрэг", khoroos: "22, 33, 34" },
+      { zone: 9, region: "Хан-Уул дүүрэг", khoroos: "3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 21, 23, 24, 25" },
+      { zone: 10, region: "Баянгол дүүрэг", khoroos: "20, 29" },
+      { zone: 11, region: "Баянзүрх дүүрэг", khoroos: "2, 21, 27, 29" },
+      { zone: 12, region: "Баянгол дүүрэг", khoroos: "1, 3, 4, 24" },
+      { zone: 12, region: "Баянзүрх дүүрэг", khoroos: "1, 3, 4, 6, 7, 18, 25, 43" },
+      { zone: 12, region: "Сүхбаатар дүүрэг", khoroos: "1, 2, 3, 5, 6, 8, 9, 11" },
+      { zone: 12, region: "Хан-Уул дүүрэг", khoroos: "2, 19" },
+      { zone: 12, region: "Чингэлтэй дүүрэг", khoroos: "3, 6" },
+      { zone: 14, region: "Орхон аймаг", khoroos: "" },
+      { zone: 14, region: "Булган аймаг", khoroos: "" },
+      { zone: 15, region: "Хөвсгөл аймаг", khoroos: "" },
+    ],
+  },
+  payment: {
+    title: "Төлбөр",
+    intro: "Захиалгын төлбөрийг 100% урьдчилан төлнө. Зээлийн аппаар төлж болно.",
+    providerLabel: "Төлбөрийн хэлбэр",
+    providers: [
+      { id: "moni", name: "Moni", description: "" },
+      { id: "pocketzero", name: "PocketZero", description: "" },
+    ],
+    amountLabel: "Төлөх дүн",
+    payButtonLabel: "Төлбөр төлөх",
+    qrHint: "QR кодыг аппаараа уншуулж, эсвэл доорх товчоор аппаа нээж төлнө үү.",
+    openAppLabel: "Аппаар төлөх",
+    waitingText: "Төлбөр хүлээж байна. Төлсний дараа энэ хуудас автоматаар шинэчлэгдэнэ.",
+    holdText: "Таны сонгосон цагийг {minutes} минут хадгална.",
+    paidTitle: "Төлбөр амжилттай",
+    paidText: "Захиалга баталгаажлаа. Манай ажилтан тантай холбогдоно.",
+    failedText: "Төлбөр амжилтгүй боллоо. Дахин оролдоно уу.",
+    expiredText: "Төлбөрийн хугацаа дууслаа. Цагаа дахин сонгоно уу.",
+    retryLabel: "Дахин оролдох",
+    unavailableText: "Онлайн төлбөр түр ажиллахгүй байна. Та {phone} утсаар холбогдож захиалаарай.",
   },
   about: {
     eyebrow: "Бидний тухай",

@@ -3,6 +3,7 @@
  * Эзэмшигч: abay-garden-45.
  */
 import { z } from "zod";
+import { PAYMENT_PROVIDER_IDS } from "@/lib/payments";
 
 export const SERVICE_IDS = ["spray", "self", "mow", "lawn", "tree"] as const;
 
@@ -30,7 +31,18 @@ export const bookingInputSchema = z.object({
     .trim()
     .min(5, "Хаягаа дэлгэрэнгүй оруулна уу")
     .max(300, "Хаяг хэт урт байна"),
+  /** Хороо — CMS zones.districts-д байгаа дүүрэгт заавал (API шалгана), бусад үед null */
+  khoroo: z.coerce.number().int().min(1).max(99).nullable().optional(),
+  /** м² (spray, self, mow, lawn). Онлайн төлбөртэй үед API заавал шаардана (lib/pricing). */
   areaM2: z.coerce.number().int().positive().max(10_000_000).nullable().optional(),
+  /** tree үйлчилгээ: модны тоо */
+  quantity: z.coerce.number().int().positive().max(100_000).nullable().optional(),
+  /** spray/self: цацалтын тоо */
+  sprays: z.union([z.literal(1), z.literal(2)]).nullable().optional(),
+  /** self: цацах багаж авах эсэх */
+  includeTool: z.boolean().optional(),
+  /** Онлайн төлбөрийн нийлүүлэгч (төлбөр асаалттай үед заавал) */
+  paymentProvider: z.enum(PAYMENT_PROVIDER_IDS).nullable().optional(),
   /** Нэмэлт тайлбар (заавал биш) */
   note: z.string().trim().max(1000, "Тайлбар хэт урт байна").nullable().optional(),
 });

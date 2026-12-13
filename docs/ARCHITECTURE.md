@@ -99,6 +99,18 @@
 - Кодонд үлдэх: талбар тус бүрийн validation мессеж, aria-label, гараг/сарын нэр, lightbox товч, honeypot.
 - `admins`-д `admin@demo.mn` нэмэгдсэн (2026-12-12). `0007_booking_region` Supabase-д хэрэгжсэн.
 
+### Онлайн төлбөр (Moni, PocketZero) + хорооны бүсчлэл (2026-12-13)
+- **Урсгал:** маягт (үйлчилгээ, м²/модны тоо, цацалт, дүүрэг → хороо, нийлүүлэгч) → `POST /api/bookings` → сервер `quoteBooking()`-оор дүн бодож, захиалгыг `payment_status='pending'` + `hold_until = now + PAYMENT_HOLD_MINUTES` болгон үүсгэж, адаптерээр нэхэмжлэх үүсгэнэ → хариу `{id, amountMnt, payment: PaymentSession}` → client QR/deeplink харуулж `POST /api/payments/{id}` (body `{phone}`, утсыг URL-д бүү тавь — логт үлдэнэ) 4 сек тутам асууна → сервер `checkInvoice()` → paid бол `paid_at`, `payment_status='paid'`.
+- **Callback:** `POST /api/payments/{provider}/callback` — биед итгэхгүй, зөвхөн `checkInvoice()`-оор дахин шалгах дохио. Төлөгдсөн гэж тэмдэглэх нь idempotent, дүн таарах ёстой.
+- **Сул цаг:** `pending` ба `hold_until > now`, эсвэл `paid`, эсвэл `payment_status='none'` (хуучин/төлбөргүй) захиалга л цаг эзэлнэ. Хугацаа дууссан pending → `expired`.
+- **Төлбөр унтраалттай** (env-д нийлүүлэгчийн түлхүүр байхгүй): `GET /api/payments/providers` → `[]`, захиалга хуучин урсгалаар (`payment_status='none'`) үүснэ.
+- **Нийлүүлэгчийн адаптер** `src/server/payments/{moni,pocketzero}.ts` нь `PaymentGateway`-ийг (`src/lib/payments.ts`) хэрэгжүүлнэ. API хаяг, талбар, гарын үсгийг ЗӨВХӨН албан ёсны баримт бичгээс авна. Баримт ирэх хүртэл `mock` адаптер зөвхөн `NODE_ENV !== "production"` ба `PAYMENT_MOCK=1` үед.
+- **Гэрээ:** `src/lib/pricing.ts` (`quoteBooking`, `SERVICE_UNIT`), `src/lib/zones.ts` (`khorooOptions`, `zoneFor`, `parseKhoroos`), `src/lib/payments.ts`, `src/types` (`PaymentStatus`, `PaymentSession`, `PaymentStatusResponse`, `PaymentProvidersResponse`, `Booking`-ийн шинэ талбарууд), `bookingInputSchema` (`khoroo`, `quantity`, `sprays`, `includeTool`, `paymentProvider`).
+- **CMS:** `booking.priceRules` (mow 700 м² = 253,000₮, ≥10,000 м² бол 316₮/м²; lawn 27,830₮/м²; tree 11,638₮/ш), `zones` (13 бүс, 7 дүүргийн хорооны тоо = Excel-ийн хамгийн их дугаар, хороо → бүс), `payment` (бичвэр), `bookingForm.khoroo*`, `treeCountLabel`, `quantityRequired`, `errorPaymentUnavailable`. Кэш `cms-content-v13`.
+- Хямдрал (5,000 м²-ээс 10%) м²-аар бодогдох бүх үйлчилгээнд (багаж оруулахгүй). Багануур, Багахангай захиалгын жагсаалтаас хасагдсан (2026-12-13, хэрэглэгч).
+- Аймгийн бүс (2026-12-13, хэрэглэгч): 14 «Эрдэнэт, Булган» (Орхон + Булган аймаг), 15 «Хөвсгөл» — `map.khoroos` хоосон = аймаг бүхэлдээ. Хэнтийн салбар → «Сүхбаатар, Баруун-Урт» (утас хэвээр), Хэнтий аймаг захиалгын жагсаалтаас хасагдсан. 10,000 м²-ээс дээш хадалтад бөөний үнэ + 10% хамт хэвээр (хэрэглэгч баталсан). Кэш v15.
+- Бүсгүй хороо → `zone = null`, админд «Бүсгүй» шүүлтүүр. Excel-ийн зөрүү: БЗД-14 хоёр бүсэд → 5-р бүс (хэрэглэгч сонгосон).
+
 ### Улаанбаатарын газрын зураг — шарилж устгалын салбарууд (2026-12-12)
 - `src/lib/ub-map.ts` — `UB_VIEWBOX`, `UB_DISTRICTS` (7 төв дүүрэг, geoBoundaries ADM2, CC BY 4.0), `UB_DISTRICT_NAMES`, `parseDistrict()`. Багануур, Багахангай ороогүй.
 - CMS `branches.outlets[].district`, `branches.outletsMapHint`. Outlet → дүүргийн хуваарилалтыг хэрэглэгч баталгаажуулсан (2026-12-12). Кэш `cms-content-v12`.

@@ -54,3 +54,16 @@ export async function signOut() {
   await supabase.auth.signOut();
   redirect("/admin/login");
 }
+
+/** Багт оноох: нэг буюу олон захиалга (`ids`). Хоосон нэр = багийг цэвэрлэнэ. */
+export async function assignCrew(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  const { supabase } = await requireAdmin();
+  const ids = formData.getAll("ids").map(String).filter((v) => /^[0-9a-f-]{36}$/i.test(v));
+  if (ids.length === 0) return { ok: false, message: "Захиалга сонгоно уу" };
+  if (ids.length > 200) return { ok: false, message: "Нэг дор хамгийн ихдээ 200 захиалга" };
+  const crew = String(formData.get("crew") ?? "").trim().slice(0, 60) || null;
+  const { error } = await supabase.from("bookings").update({ crew }).in("id", ids);
+  if (error) return { ok: false, message: "Хадгалж чадсангүй" };
+  revalidatePath("/admin");
+  return { ok: true, message: crew ? `${ids.length} захиалгыг «${crew}» багт оноолоо` : "Баг цэвэрлэгдлээ" };
+}
