@@ -143,3 +143,7 @@ export interface MediaItem {
   createdAt: string;
 }
 
+/* ---- Фэйсбүүкийн постер — fb_posts + bucket `abay-media` (fb/...) ---- */
+export interface FacebookPost { id: string; fbPostId: string; message: string | null; permalinkUrl: string; imagePath: string; imageUrl: string; createdTime: string; hidden: boolean; }
+export interface FacebookSyncResult { ok: boolean; fetched: number; added: number; updated: number; skipped: number; error?: "not_configured" | "graph_error" | "storage_error" | "db_error"; }
+

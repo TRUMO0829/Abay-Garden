@@ -406,6 +406,8 @@ export const sectionDefs: SectionDef[] = [
       t("title", "Гарчиг"),
       t("subtitle", "Дэд гарчиг"),
       t("emptyText", "Постергүй үеийн бичвэр"),
+      t("facebookLinkLabel", "Фэйсбүүкийн холбоосын бичвэр"),
+      t("facebookFallbackTitle", "Бичвэргүй Фэйсбүүк постын гарчиг"),
     ],
   },
   {

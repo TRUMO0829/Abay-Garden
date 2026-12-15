@@ -6,6 +6,7 @@ const tabs = [
   { href: "/admin", label: "Захиалгууд", match: (p: string) => p === "/admin" },
   { href: "/admin/content", label: "Сайтын текст", match: (p: string) => p.startsWith("/admin/content") },
   { href: "/admin/media", label: "Постер, файл", match: (p: string) => p.startsWith("/admin/media") },
+  { href: "/admin/facebook", label: "Фэйсбүүк постер", match: (p: string) => p.startsWith("/admin/facebook") },
   { href: "/admin/settings", label: "Тохиргоо", match: (p: string) => p.startsWith("/admin/settings") },
 ];
 

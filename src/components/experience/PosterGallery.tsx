@@ -8,11 +8,13 @@ export interface Poster {
   title: string;
   caption: string | null;
   url: string;
+  /** Эх постын холбоос (Фэйсбүүк) */
+  href?: string;
 }
 
 const focusRing = "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
-export function PosterGallery({ posters }: { posters: Poster[] }) {
+export function PosterGallery({ posters, linkLabel }: { posters: Poster[]; linkLabel?: string }) {
   const [index, setIndex] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -56,7 +58,10 @@ export function PosterGallery({ posters }: { posters: Poster[] }) {
     <>
       <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {posters.map((p, i) => (
-          <li key={p.id}>
+          <li
+            key={p.id}
+            className="group flex flex-col rounded-card border border-line bg-white transition-shadow hover:shadow-lg"
+          >
             <button
               ref={(el) => {
                 triggerRefs.current[i] = el;
@@ -64,9 +69,9 @@ export function PosterGallery({ posters }: { posters: Poster[] }) {
               type="button"
               onClick={() => open(i)}
               aria-label={`${p.title} — томруулж харах`}
-              className={`group block w-full overflow-hidden rounded-card border border-line bg-white text-left transition-shadow hover:shadow-lg ${focusRing}`}
+              className={`flex w-full flex-1 flex-col justify-start rounded-card text-left ${focusRing}`}
             >
-              <div className="relative aspect-[3/4] w-full bg-mint-2">
+              <div className="relative aspect-[3/4] w-full overflow-hidden rounded-t-card bg-mint-2">
                 <Image
                   src={p.url}
                   alt={p.title}
@@ -80,6 +85,16 @@ export function PosterGallery({ posters }: { posters: Poster[] }) {
                 {p.caption ? <p className="mt-1 text-[15px] text-muted">{p.caption}</p> : null}
               </div>
             </button>
+            {p.href && linkLabel ? (
+              <a
+                href={p.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`mx-2 mb-2 inline-flex min-h-11 items-center self-start rounded-field px-3 text-[15px] font-bold text-brand-text underline hover:text-forest ${focusRing}`}
+              >
+                {linkLabel}
+              </a>
+            ) : null}
           </li>
         ))}
       </ul>
@@ -96,7 +111,13 @@ export function PosterGallery({ posters }: { posters: Poster[] }) {
       >
         {current ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 p-4 sm:p-8" onClick={(e) => e.target === e.currentTarget && close()}>
-            <div className="relative h-[calc(100dvh-160px)] w-full max-w-[min(100%,calc((100dvh-160px)*0.75))]">
+            <div
+              className={`relative w-full ${
+                current.href && linkLabel
+                  ? "h-[calc(100dvh-212px)] max-w-[min(100%,calc((100dvh-212px)*0.75))]"
+                  : "h-[calc(100dvh-160px)] max-w-[min(100%,calc((100dvh-160px)*0.75))]"
+              }`}
+            >
               <Image src={current.url} alt={current.title} fill sizes="100vw" className="rounded-tile object-contain" priority />
             </div>
             <div className="max-w-[640px] text-center text-cream">
@@ -104,6 +125,16 @@ export function PosterGallery({ posters }: { posters: Poster[] }) {
                 {current.title}
               </p>
               {current.caption ? <p className="mt-1 text-[15px] text-on-forest">{current.caption}</p> : null}
+              {current.href && linkLabel ? (
+                <a
+                  href={current.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`inline-flex min-h-11 items-center rounded-field px-3 text-[15px] font-bold text-cream underline hover:text-white ${focusRing}`}
+                >
+                  {linkLabel}
+                </a>
+              ) : null}
               {posters.length > 1 ? (
                 <p className="mt-1 text-sm text-on-forest-muted">
                   {index! + 1} / {posters.length}

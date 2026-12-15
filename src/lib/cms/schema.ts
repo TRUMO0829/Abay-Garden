@@ -245,6 +245,10 @@ export const contentSchema = z.object({
     subtitle: optionalText(300),
     /** Постер байхгүй үед */
     emptyText: optionalText(200),
+    /** Фэйсбүүкээс татсан постерын холбоос */
+    facebookLinkLabel: text(40),
+    /** Бичвэргүй постын гарчиг */
+    facebookFallbackTitle: text(120),
   }),
   /** Лабораторийн тайлан, гэрчилгээ — файлууд cms_media (kind=document)-оос */
   documents: z.object({
@@ -663,6 +667,8 @@ export const contentDefaults: SiteContent = {
     title: "Бидний хийсэн ажлууд",
     subtitle: "Гудамж, хашаа, хотуудад хийсэн шарилж устгалын ажлууд.",
     emptyText: "Постерууд удахгүй нэмэгдэнэ.",
+    facebookLinkLabel: "Фэйсбүүкт үзэх",
+    facebookFallbackTitle: "Фэйсбүүк хуудсанд нийтэлсэн ажил",
   },
   documents: {
     eyebrow: "Баталгаа",

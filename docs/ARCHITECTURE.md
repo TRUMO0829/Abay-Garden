@@ -165,3 +165,12 @@ npm run dev -- -p 3001   # b5=3001, 41=3002, 67=3003, 45=3000
 npm run lint && npm run build   # ажил дуусгахын өмнө заавал
 ```
 Олон session нэг фолдерт ажилладаг тул `npm run build`-ийг зэрэг ажиллуулбал `.next` мөргөлдөнө — build-ийг `NEXT_DIST_DIR`-гүйгээр хийх бол бусадтай давхцахгүй байх, эсвэл `npx tsc --noEmit && npm run lint`-ээр шалгаад эцсийн build-ийг abay-garden-45 хийнэ.
+
+### Фэйсбүүкийн постер (2026-12-15)
+- Фэйсбүүк хуудасны зурагтай постуудыг сайтад харуулах. `/turshlaga` #posters: админы постер + `getFacebookPosts(12)` нэг `PosterGallery`-д, «Фэйсбүүкт үзэх» холбоостой (CMS `gallery.facebookLinkLabel`, `facebookFallbackTitle`; кэш `cms-content-v18`). Нүүр хуудсанд харуулаагүй.
+- DB `0010_fb_posts`: `fb_posts(id, fb_post_id unique, message ≤5000, permalink_url, image_path unique, created_time, hidden, synced_at)`. RLS: нийтэд `hidden = false` уншина, бичих нь админ / service role. (Supabase-д хэрэгжсэн 2026-12-15; эхний sync 8 пост.)
+- Зураг bucket `abay-media`-ийн `fb/<id>.jpg|png|webp`-д **хуулагдана** — Фэйсбүүкийн fbcdn URL-ийн хугацаа дуусдаг тул шууд холбоос ашиглахгүй.
+- Env (зөвхөн server): `META_PAGE_ACCESS_TOKEN` (заавал), `META_APP_SECRET` (appsecret_proof), `META_PAGE_ID` (хоосон = "me"), `META_GRAPH_VERSION` (хоосон = "v23.0"), `CRON_SECRET`.
+- `src/lib/facebook-posts.ts` (server-only): `getFacebookPosts(limit=12)` (1–48, кэш tag `FB_POSTS_TAG = "fb-posts"`, 1 цаг), `getAllFacebookPosts()` (админ, кэшгүй, ≤100), `isFacebookConfigured()`, `FB_IMAGE_PREFIX`.
+- Төрөл: `FacebookPost`, `FacebookSyncResult`.
+- Sync: `src/server/facebook/*`; cron `/api/cron/facebook-sync` (`vercel.json`, өдөр бүр UTC 01:00 = УБ 09:00); админ `/admin/facebook`.
