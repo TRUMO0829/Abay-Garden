@@ -5,7 +5,7 @@ import { OutletsMap } from "./OutletsMap";
 import { getSiteContent } from "@/lib/cms/get-content";
 
 export async function Branches() {
-  const { branches } = await getSiteContent();
+  const { branches, zones } = await getSiteContent();
   const { outlets } = branches;
   if (branches.items.length === 0 && outlets.length === 0) return null;
 
@@ -16,7 +16,7 @@ export async function Branches() {
         {branches.items.length > 0 && <BranchesMap items={branches.items} mapHint={branches.mapHint} />}
         {outlets.length > 0 && (
           <div className={branches.items.length > 0 ? "mt-12" : undefined}>
-            <OutletsMap title={branches.outletsTitle} outlets={outlets} mapHint={branches.outletsMapHint} />
+            <OutletsMap title={branches.outletsTitle} outlets={outlets} mapHint={branches.outletsMapHint} zones={zones} />
           </div>
         )}
       </Container>

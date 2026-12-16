@@ -22,6 +22,22 @@
   --color-field: #a4ada8; /* input-ийн хүрээ (цагаан дээр ≥3:1 non-text контраст) */
   --color-on-forest: #d6e5d9; /* forest дээрх туслах текст */
   --color-on-forest-muted: #a8d5b4;
+  /* Газрын зургийн үйлчилгээний бүс (1–15) */
+  --color-zone-1: #e9a39b;
+  --color-zone-2: #f2b880;
+  --color-zone-3: #f4d35e;
+  --color-zone-4: #c5d86d;
+  --color-zone-5: #8fc97a;
+  --color-zone-6: #5fbf9b;
+  --color-zone-7: #7fcdd1;
+  --color-zone-8: #86b6e8;
+  --color-zone-9: #9aa3e0;
+  --color-zone-10: #b9a0db;
+  --color-zone-11: #dba2cf;
+  --color-zone-12: #ee9fb4;
+  --color-zone-13: #c9ad8a;
+  --color-zone-14: #a9bf9a;
+  --color-zone-15: #8fb3b5;
 
   --font-display: var(--font-montserrat), system-ui, sans-serif;
   --font-sans: var(--font-montserrat), system-ui, sans-serif;

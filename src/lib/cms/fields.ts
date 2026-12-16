@@ -516,6 +516,7 @@ export const sectionDefs: SectionDef[] = [
       t("khorooLabel", "Хорооны шошго"),
       t("khorooPlaceholder", "Хороо — сонгоогүй үеийн бичвэр"),
       t("khorooOption", "Хорооны сонголтын хэлбэр", "{n} = хорооны дугаар, жишээ: {n}-р хороо"),
+      t("khorooOptionZone", "Хорооны сонголт бүсийн нэртэй", "{n} — хорооны дугаар, {zone} — бүсийн нэр"),
       t("treeCountLabel", "Модны тооны шошго"),
       t("quantityRequired", "Талбай оруулаагүй үеийн сануулга"),
       ta("errorPaymentUnavailable", "Алдаа — онлайн төлбөр ажиллахгүй", "{phone} = утас"),
@@ -545,7 +546,7 @@ export const sectionDefs: SectionDef[] = [
         max: 20,
         itemFields: [
           t("region", "Дүүрэг", "«Захиалга» хэсгийн дүүрэг/аймгийн нэртэй яг ижил, жишээ: Баянзүрх дүүрэг"),
-          { name: "khorooCount", label: "Хорооны тоо", kind: "number" },
+          { name: "khorooCount", label: "Хорооны тоо", kind: "number", hint: "Одоо ашиглагдахгүй; dropdown нь «Хороо → бүс» жагсаалтаас бүрдэнэ" },
         ],
       },
       {

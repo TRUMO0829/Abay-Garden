@@ -507,6 +507,7 @@ export function BookingFlow({
           errors={errors}
           unit={unit}
           khorooNumbers={khorooNumbers}
+          zones={zones}
           onChange={(field: ContactField, value) => {
             // Дүүрэг солигдвол хороо цэвэрлэгдэнэ.
             setContact((c) => ({ ...c, [field]: value, ...(field === "region" ? { khoroo: "" } : {}) }));

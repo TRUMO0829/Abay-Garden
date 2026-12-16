@@ -1,6 +1,7 @@
 // Эзэмшигч: abay-garden-41. Алхам 4 — хэрэглэгчийн мэдээлэл.
 import type { ComponentPropsWithoutRef } from "react";
-import { fillTemplate, type SiteContent } from "@/lib/cms/schema";
+import type { SiteContent } from "@/lib/cms/schema";
+import { khorooOptionLabel } from "@/lib/zones";
 import { StepCard } from "./StepCard";
 
 export interface ContactValues {
@@ -31,6 +32,7 @@ export function ContactFields({
   form,
   unit,
   khorooNumbers,
+  zones,
 }: {
   title: string;
   values: ContactValues;
@@ -44,6 +46,8 @@ export function ContactFields({
   unit: "m2" | "piece";
   /** Тухайн дүүрэгт хороо сонгуулах бол жагсаалт, үгүй бол null */
   khorooNumbers: number[] | null;
+  /** Сонголт бүрийн бүсийн нэрийг олоход */
+  zones: SiteContent["zones"];
 }) {
   // Бүлгүүдийг CMS-ийн дарааллаар нь бүлэглэнэ.
   const groups: { group: string; names: string[] }[] = [];
@@ -109,7 +113,7 @@ export function ContactFields({
               <option value="">{form.khorooPlaceholder}</option>
               {khorooNumbers.map((n) => (
                 <option key={n} value={n}>
-                  {fillTemplate(form.khorooOption, { n: String(n) })}
+                  {khorooOptionLabel(zones, values.region, n, form)}
                 </option>
               ))}
             </select>

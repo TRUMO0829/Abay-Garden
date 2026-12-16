@@ -175,3 +175,16 @@ npm run lint && npm run build   # ажил дуусгахын өмнө заав�
 - `src/lib/facebook-posts.ts` (server-only): `getFacebookPosts(limit=12)` (1–48, кэш tag `FB_POSTS_TAG = "fb-posts"`, 1 цаг), `getAllFacebookPosts()` (админ, кэшгүй, ≤100), `isFacebookConfigured()`, `FB_IMAGE_PREFIX`.
 - Төрөл: `FacebookPost`, `FacebookSyncResult`.
 - Sync: `src/server/facebook/*`; cron `/api/cron/facebook-sync` (`vercel.json`, өдөр бүр UTC 01:00 = УБ 09:00); админ `/admin/facebook`.
+
+### Бүсчлэл шинэчилсэн (2026-12-16)
+- Эх файл: `horoo_buseer_davhardalgui.xlsx` («Нэгдсэн жагсаалт», 150 мөр) → CMS `zones` анхдагч утга (бүсийн нэр, `map`). 14, 15-р бүс (аймаг) хэвээр. Кэш `cms-content-v20`.
+- БГД 20, 29-р хороо 10-р бүсээс **9-р бүс** рүү.
+- Хороо dropdown ба серверийн шалгалт (`khorooOptions`) зөвхөн `map`-д бүртгэлтэй хороог зөвшөөрнө; `districts[].khorooCount` үүнд ашиглагдахгүй болсон.
+- 3, 10, 13-р бүс хороо хуваарилаагүй (`list`-д нэр нь л үлдсэн).
+- Хорооны сонголт бүрд бүсийн нэр харагдана: CMS `booking.khorooOptionZone` («{n}-р хороо · {zone}»), `khorooOptionLabel()` (`lib/zones.ts`); бүс олдохгүй бол `khorooOption`. Кэш `cms-content-v21`.
+
+### Хорооны газрын зураг (2026-12-16)
+- Нүүрний салбарын зураг: `src/lib/ub-khoroo-map.ts` (`UB_KHOROO_VIEWBOX`, `UB_KHOROOS`, `UB_DISTRICT_OUTLINES`) — автоматаар үүсдэг, гараар засахгүй: `node scripts/build-ub-khoroo-map.mjs`.
+- Эх: `data/geo/ub-khoroos.json` (github.com/Tuvshin-Level/khoroo-map, 0BSD, албан бус). 7 төв дүүрэг, 197 хороо.
+- Бүсийн өнгө `--color-zone-1..15` (globals.css). 15-аас их дугаартай бүс нэмбэл өнгө + `OutletsMap`-ийн `ZONE_FILL`/`ZONE_BG`-д нэмнэ.
+- `ub-map.ts`: зөвхөн `parseDistrict` ашиглагдана (дүрсүүд хуучирсан).
