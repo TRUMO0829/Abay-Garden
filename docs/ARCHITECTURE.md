@@ -76,6 +76,7 @@
 
 ### Байгууллагын танилцуулга 2026-аас нэмсэн (2026-12-09)
 - `company.phone2` (`""` эсвэл 6–8 цифр), `company.phone2Display` — хоосон бол харуулахгүй. Header/Footer (b5).
+- 2026-12-16 (CTO): `company.phone2`/`phone2Display`-ийн анхдагч утга хоосон — хоёр дахь утас сайтад харагдахгүй. Кэш `cms-content-v19`.
 - `stats.reportTitle`, `stats.reportItems: {value, text}[]` — «2025 оны ажлын тайлан» тусдаа блок, хуучин тоотой зэрэгцэнэ. `ExperienceStats` (41). Хоосон бол нуух.
 - `pricing.orgTitle`, `orgSubtitle`, `orgItems: {label, unit, priceMnt, totalMnt}[]` (НӨАТ-гүй / НӨАТ-тай), `orgNotesTitle`, `orgNotes: {text}[]` — /une дээр иргэдийн үнээс тусдаа хүснэгт (b5). Тооцоолуур, захиалгын үнэ өөрчлөгдөөгүй.
 - Шинэ CMS хэсэг **`about`**: `eyebrow`, `title`, `intro`, `timeline: {year, text}[]`, `projectTitle`, `projectText` — /turshlaga (41).

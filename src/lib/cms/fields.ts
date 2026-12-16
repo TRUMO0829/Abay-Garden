@@ -52,7 +52,7 @@ export const sectionDefs: SectionDef[] = [
       { name: "phone", label: "Утас (зөвхөн цифр)", kind: "phone", hint: "жишээ: 72024040 — залгах холбоосонд" },
       t("phoneDisplay", "Утас (харагдах хэлбэр)", "жишээ: 7202-4040"),
       { name: "phone2", label: "Хоёр дахь утас (зөвхөн цифр)", kind: "phone", hint: "хоосон бол харагдахгүй" },
-      t("phone2Display", "Хоёр дахь утас (харагдах хэлбэр)", "жишээ: 8074-5745"),
+      t("phone2Display", "Хоёр дахь утас (харагдах хэлбэр)", "хоосон бол харагдахгүй"),
       { name: "email", label: "Имэйл", kind: "email" },
       { name: "facebook", label: "Facebook холбоос", kind: "url" },
       t("facebookLabel", "Facebook холбоосын бичвэр"),
