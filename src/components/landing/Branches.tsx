@@ -13,7 +13,7 @@ export async function Branches() {
     <section id="branches" className="scroll-mt-4 py-16 sm:py-[88px]">
       <Container>
         <SectionHeading eyebrow={branches.eyebrow} title={branches.title} />
-        {branches.items.length > 0 && <BranchesMap items={branches.items} mapHint={branches.mapHint} />}
+        {branches.items.length > 0 && <BranchesMap items={branches.items} mapHint={branches.mapHint} noPhoneLabel={branches.noPhoneLabel} />}
         {outlets.length > 0 && (
           <div className={branches.items.length > 0 ? "mt-12" : undefined}>
             <OutletsMap title={branches.outletsTitle} outlets={outlets} mapHint={branches.outletsMapHint} zones={zones} />

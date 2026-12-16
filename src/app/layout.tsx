@@ -36,6 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Google-д зориулсан бизнесийн мэдээлэл (schema.org LocalBusiness) */
 async function BusinessJsonLd() {
   const { company, seo, branches } = await getSiteContent();
+  const phoneBranches = branches.items.filter((b) => b.phone);
   const data = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
@@ -51,9 +52,9 @@ async function BusinessJsonLd() {
     address: { "@type": "PostalAddress", streetAddress: company.address, addressLocality: "Улаанбаатар", addressCountry: "MN" },
     areaServed: "MN",
     sameAs: [company.facebook],
-    ...(branches.items.length
+    ...(phoneBranches.length
       ? {
-          contactPoint: branches.items.map((b) => ({
+          contactPoint: phoneBranches.map((b) => ({
             "@type": "ContactPoint",
             telephone: `+976${b.phone}`,
             contactType: "customer service",

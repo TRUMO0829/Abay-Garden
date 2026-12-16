@@ -89,6 +89,7 @@
 
 ### Газрын зураг, үйлчилгээ сонгох, хямдрал, дүүрэг/аймаг (2026-12-12)
 - `src/lib/mongolia-map.ts` — `MONGOLIA_VIEWBOX`, `AIMAGS {id,name,d,cx,cy}[]` (21 аймаг + УБ; geoBoundaries gbOpen MNG ADM1, **CC BY 4.0** — footer/зураг дээр эх сурвалжийг дурдах), `AIMAG_NAMES`, `parseRegions(text)`. CMS `branches.items[].regions` ("Орхон, Булган, Хөвсгөл"), `branches.mapHint`.
+- 2026-12-16 (CTO): `branches.items[].phone` заавал биш — утасгүй салбар (Ховд, Өвөрхангай) `tel:`-гүй, `branches.noPhoneLabel` («Байршилтай») харуулна; JSON-LD `contactPoint`-д орохгүй. Кэш `cms-content-v22`.
 - CMS `services.items[].bookingService` (`""` | ServiceId), `selectHint`, `bookLabel`, `selectedLabel`. /uilchilgee: нэг карт сонгоод → `/zahialga?service=<id>`. Анхдагч 5 карт (spray, self, mow, lawn, tree).
 - **НӨАТ сайтаас хасагдсан:** `pricing.orgItems {label, unit, priceMnt}` — `priceMnt` = эцсийн (НӨАТ-тай) үнэ; `totalMnt` хасагдсан.
 - Хямдрал: CMS `calculator.discountMinAreaM2` (5000), `discountPercent` (10), `discountLabel`. `estimateCost` → `subtotalMnt`, `discountPercent`, `discountMnt`, `totalMnt`; хямдрал зөвхөн бодис + ажлын хөлсөнд (багаж биш).

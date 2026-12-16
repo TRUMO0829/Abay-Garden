@@ -124,7 +124,9 @@ export const contentSchema = z.object({
     eyebrow: text(80),
     title: text(160),
     /** `regions` — газрын зураг дээр тодруулах аймгууд, таслалаар: "Орхон, Булган, Хөвсгөл" (нэрс: lib/mongolia-map AIMAG_NAMES) */
-    items: z.array(z.object({ name: text(100), phone: phoneDigits, regions: optionalText(200) })).max(20),
+    items: z.array(z.object({ name: text(100), phone: z.union([z.literal(""), phoneDigits]), regions: optionalText(200) })).max(20),
+    /** Утасгүй салбарын картанд утасны оронд */
+    noPhoneLabel: optionalText(60),
     mapHint: optionalText(200),
     /** Шарилж устгалын салбарууд (зөвхөн нэр/байршил, утасгүй). Хоосон бол дэд хэсэг нуугдана. */
     outletsTitle: text(120),
@@ -541,7 +543,10 @@ export const contentDefaults: SiteContent = {
       { name: "Завхан, Улиастай", phone: "89566619", regions: "Завхан" },
       { name: "Төв аймаг, Заамар сум", phone: "99898681", regions: "Төв" },
       { name: "Сүхбаатар, Баруун-Урт", phone: "99063883", regions: "Сүхбаатар" },
+      { name: "Ховд аймаг", phone: "", regions: "Ховд" },
+      { name: "Өвөрхангай аймаг", phone: "", regions: "Өвөрхангай" },
     ],
+    noPhoneLabel: "Байршилтай",
     mapHint: "Салбар дээр дарж хамрах нутгийг газрын зургаас харна уу.",
     outletsTitle: "Шарилж устгалын салбарууд",
     outletsMapHint: "Салбар дээр дарж байршлыг Улаанбаатарын газрын зургаас харна уу.",

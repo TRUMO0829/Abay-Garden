@@ -1,13 +1,13 @@
 "use client";
 import { useState } from "react";
-import { PhoneIcon } from "@/components/site/icons";
+import { MapPinIcon, PhoneIcon } from "@/components/site/icons";
 import { AIMAGS, MONGOLIA_VIEWBOX, parseRegions } from "@/lib/mongolia-map";
 import { formatPhone } from "@/lib/format";
 import type { SiteContent } from "@/lib/cms/schema";
 
-type Props = { items: SiteContent["branches"]["items"]; mapHint: string };
+type Props = { items: SiteContent["branches"]["items"]; mapHint: string; noPhoneLabel: string };
 
-export function BranchesMap({ items, mapHint }: Props) {
+export function BranchesMap({ items, mapHint, noPhoneLabel }: Props) {
   const [selected, setSelected] = useState<number | null>(null);
   const [hover, setHover] = useState<number | null>(null);
   const regions = items.map((b) => parseRegions(b.regions));
@@ -104,13 +104,20 @@ export function BranchesMap({ items, mapHint }: Props) {
               >
                 {b.name}
               </button>
-              <a
-                href={`tel:${b.phone}`}
-                className="inline-flex min-h-11 items-center gap-2 self-start whitespace-nowrap text-lg lg:self-auto font-semibold text-brand-text hover:text-forest"
-              >
-                <PhoneIcon size={18} />
-                {formatPhone(b.phone)}
-              </a>
+              {b.phone ? (
+                <a
+                  href={`tel:${b.phone}`}
+                  className="inline-flex min-h-11 items-center gap-2 self-start whitespace-nowrap text-lg lg:self-auto font-semibold text-brand-text hover:text-forest"
+                >
+                  <PhoneIcon size={18} />
+                  {formatPhone(b.phone)}
+                </a>
+              ) : noPhoneLabel ? (
+                <span className="inline-flex min-h-11 items-center gap-2 self-start whitespace-nowrap text-lg font-semibold text-muted lg:self-auto">
+                  <MapPinIcon size={18} aria-hidden />
+                  {noPhoneLabel}
+                </span>
+              ) : null}
             </li>
           );
         })}
