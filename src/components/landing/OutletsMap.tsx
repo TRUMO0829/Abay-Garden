@@ -1,16 +1,28 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState, type PointerEvent } from "react";
 import { parseDistrict } from "@/lib/ub-map";
 import { UB_DISTRICT_OUTLINES, UB_KHOROOS, UB_KHOROO_VIEWBOX } from "@/lib/ub-khoroo-map";
 import type { SiteContent } from "@/lib/cms/schema";
 import { zoneFor } from "@/lib/zones";
+import { boundsOf, fitView, makeView, MAX_SCALE, useMapView } from "./map-view";
 
 type Props = {
   title: string;
   outlets: SiteContent["branches"]["outlets"];
   mapHint: string;
   zones: SiteContent["zones"];
+  zoomText: Pick<SiteContent["branches"], "mapZoomIn" | "mapZoomOut" | "mapZoomCenter" | "mapZoomReset" | "mapPanHint">;
 };
+
+const [, , FULL_W, FULL_H] = UB_KHOROO_VIEWBOX.split(" ").map(Number);
+const FULL_VIEW = { x: 0, y: 0, w: FULL_W, h: FULL_H };
+/** «Хотын төв» бүсийн дугаар (CMS zones.list) */
+const CENTER_ZONE = 12;
+/** Энэ масштабаас эхлэн хорооны дугаар харагдана */
+const NUMBER_SCALE = 3;
+
+const controlClass =
+  "flex min-h-11 min-w-11 items-center justify-center rounded-full border border-line bg-white px-3 text-sm font-bold text-forest shadow-sm hover:bg-mint disabled:opacity-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 // Tailwind бүтэн класс нэрээр нь л олдог тул динамикаар бүтээхгүй.
 const ZONE_FILL: Record<number, string> = {
@@ -49,7 +61,7 @@ const LABEL_OFFSET: Record<string, { dx: number; dy: number }> = {
   Сүхбаатар: { dx: 15, dy: -130 },
 };
 
-export function OutletsMap({ title, outlets, mapHint, zones }: Props) {
+export function OutletsMap({ title, outlets, mapHint, zones, zoomText }: Props) {
   const [selected, setSelected] = useState<number | null>(null);
   const [hover, setHover] = useState<number | null>(null);
   const [zone, setZone] = useState<number | null>(null);
@@ -79,15 +91,63 @@ export function OutletsMap({ title, outlets, mapHint, zones }: Props) {
   const marked = shapes.find((s) => s.key === (pointed ?? picked)) ?? null;
   const label = `Улаанбаатарын хороодын газрын зураг, үйлчилгээний бүсээр будсан. Салбартай дүүргүүд: ${[...counts.keys()].join(", ")}.`;
 
+  const { view, target, current, move } = useMapView(FULL_VIEW);
+  const drag = useRef<{ id: number; x: number; y: number; view: typeof FULL_VIEW; moved: boolean } | null>(null);
+  const scale = FULL_W / view.w;
+  const zoomed = scale > 1.001;
+
+  const boxOf = (match: (s: (typeof shapes)[number]) => boolean) => boundsOf(shapes.filter(match).map((s) => s.d));
+  const centerBox = boxOf((s) => s.zone === CENTER_ZONE);
+
+  function zoomTo(box: ReturnType<typeof boundsOf>) {
+    if (box) move(fitView(FULL_VIEW, box));
+  }
+  function zoomBy(factor: number) {
+    const v = target.current;
+    move(makeView(FULL_VIEW, v.x + v.w / 2, v.y + v.h / 2, v.w / factor));
+  }
+
+  function onPointerDown(e: PointerEvent<SVGSVGElement>) {
+    if (!e.isPrimary || e.button !== 0) return;
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, view: current.current, moved: false };
+  }
+  function onPointerMove(e: PointerEvent<SVGSVGElement>) {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    // Товч суллагдсаныг алдсан бол (зургийн гадна) чирэхээ болино
+    if (e.buttons === 0) {
+      drag.current = null;
+      return;
+    }
+    const dx = e.clientX - d.x;
+    const dy = e.clientY - d.y;
+    if (!d.moved) {
+      if (Math.hypot(dx, dy) <= 4) return;
+      d.moved = true;
+      // Зөвхөн чирж эхлэхэд capture хийнэ — эртхэн хийвэл хороон дээрх click алдагдана
+      if (zoomed) e.currentTarget.setPointerCapture(e.pointerId);
+      d.view = current.current;
+    }
+    if (!zoomed) return;
+    const unit = d.view.w / e.currentTarget.clientWidth;
+    move(makeView(FULL_VIEW, d.view.x + d.view.w / 2 - dx * unit, d.view.y + d.view.h / 2 - dy * unit, d.view.w), false);
+  }
+  function onShapeClick(key: string) {
+    if (drag.current?.moved) return;
+    setPicked((cur) => (cur === key ? null : key));
+  }
+
   function pickOutlet(i: number) {
     setZone(null);
     setPicked(null);
     setSelected((cur) => (cur === i ? null : i));
+    if (selected !== i && districts[i]) zoomTo(boxOf((s) => s.district === districts[i]));
   }
   function pickZone(id: number) {
     setSelected(null);
     setPicked(null);
     setZone((cur) => (cur === id ? null : id));
+    if (zone !== id) zoomTo(boxOf((s) => s.zone === id));
   }
 
   return (
@@ -96,11 +156,15 @@ export function OutletsMap({ title, outlets, mapHint, zones }: Props) {
         {mapHint ? (
           <p className="text-[17px] font-semibold text-muted">{mapHint}</p>
         ) : null}
+        <div className="relative">
         <svg
-          viewBox={UB_KHOROO_VIEWBOX}
+          viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
           role="img"
           aria-label={label}
-          className="h-auto w-full rounded-card border border-line bg-white p-1"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerCancel={() => (drag.current = null)}
+          className={`block h-auto w-full rounded-card border border-line bg-white p-1 select-none ${zoomed ? "cursor-grab touch-none active:cursor-grabbing" : ""}`}
         >
           {shapes.map((s) => {
             const dim =
@@ -110,7 +174,7 @@ export function OutletsMap({ title, outlets, mapHint, zones }: Props) {
               <path
                 key={s.key}
                 d={s.d}
-                onClick={() => setPicked((cur) => (cur === s.key ? null : s.key))}
+                onClick={() => onShapeClick(s.key)}
                 onPointerEnter={(e) => e.pointerType === "mouse" && setPointed(s.key)}
                 onPointerLeave={() => setPointed(null)}
                 className={`cursor-pointer stroke-white transition-opacity ${(s.zone !== null && ZONE_FILL[s.zone]) || "fill-disabled"} ${dim ? "opacity-25" : ""}`}
@@ -141,14 +205,32 @@ export function OutletsMap({ title, outlets, mapHint, zones }: Props) {
               vectorEffect="non-scaling-stroke"
             />
           ) : null}
+          {scale >= NUMBER_SCALE &&
+            shapes
+              .filter((s) => s.cx >= view.x && s.cx <= view.x + view.w && s.cy >= view.y && s.cy <= view.y + view.h)
+              .map((s) => (
+                <text
+                  key={s.key}
+                  transform={`translate(${s.cx} ${s.cy}) scale(${1 / scale})`}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  className="pointer-events-none fill-ink stroke-white text-[28px] font-semibold sm:text-[16px]"
+                  strokeWidth={3}
+                  strokeLinejoin="round"
+                  paintOrder="stroke"
+                >
+                  {s.n}
+                </text>
+              ))}
           {DISTRICT_LABELS.map((d) => {
-            const x = d.x + (LABEL_OFFSET[d.name]?.dx ?? 0);
-            const y = d.y + (LABEL_OFFSET[d.name]?.dy ?? 0);
+            // Бүлэг нь 1/scale-ээр жижигрэх тул доторх хэмжээ, зай дэлгэц дээр тогтмол
+            const x = LABEL_OFFSET[d.name]?.dx ?? 0;
+            const y = LABEL_OFFSET[d.name]?.dy ?? 0;
             const count = counts.get(d.name);
             return (
-              <g key={d.name} className="pointer-events-none">
+              <g key={d.name} transform={`translate(${d.x} ${d.y}) scale(${1 / scale})`} className="pointer-events-none">
                 {d.name === "Баянгол" || d.name === "Чингэлтэй" ? (
-                  <line x1={d.x} y1={d.y} x2={x} y2={y} className="stroke-forest" strokeWidth={2} />
+                  <line x1={0} y1={0} x2={x} y2={y} className="stroke-forest" strokeWidth={2} />
                 ) : null}
                 <text
                   x={x}
@@ -180,6 +262,26 @@ export function OutletsMap({ title, outlets, mapHint, zones }: Props) {
             );
           })}
         </svg>
+          <div className="absolute top-2 right-2 grid gap-2">
+            <button type="button" aria-label={zoomText.mapZoomIn} onClick={() => zoomBy(1.6)} disabled={scale >= MAX_SCALE - 0.001} className={`${controlClass} text-xl`}>
+              +
+            </button>
+            <button type="button" aria-label={zoomText.mapZoomOut} onClick={() => zoomBy(1 / 1.6)} disabled={!zoomed} className={`${controlClass} text-xl`}>
+              −
+            </button>
+          </div>
+          <div className="absolute bottom-2 left-2 flex flex-wrap gap-2">
+            {centerBox ? (
+              <button type="button" onClick={() => zoomTo(centerBox)} className={controlClass}>
+                {zoomText.mapZoomCenter}
+              </button>
+            ) : null}
+            <button type="button" onClick={() => move(FULL_VIEW)} disabled={!zoomed} className={controlClass}>
+              {zoomText.mapZoomReset}
+            </button>
+          </div>
+        </div>
+        {zoomed && zoomText.mapPanHint ? <p className="text-sm text-muted">{zoomText.mapPanHint}</p> : null}
         <div className="flex min-h-11 flex-wrap items-center gap-2" aria-live="polite">
           {marked ? (
             <span className="rounded-tile bg-brand-text px-3 py-1 text-sm font-bold text-white">{marked.text}</span>

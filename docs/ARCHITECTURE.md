@@ -189,3 +189,4 @@ npm run lint && npm run build   # ажил дуусгахын өмнө заав�
 - Эх: `data/geo/ub-khoroos.json` (github.com/Tuvshin-Level/khoroo-map, 0BSD, албан бус). 7 төв дүүрэг, 197 хороо.
 - Бүсийн өнгө `--color-zone-1..15` (globals.css). 15-аас их дугаартай бүс нэмбэл өнгө + `OutletsMap`-ийн `ZONE_FILL`/`ZONE_BG`-д нэмнэ.
 - `ub-map.ts`: зөвхөн `parseDistrict` ашиглагдана (дүрсүүд хуучирсан).
+- Zoom/pan (1×–8×, `viewBox`): `components/landing/map-view.ts`. «Хотын төв» = 12-р бүсийн bbox; товчны бичвэр CMS `branches.mapZoom*`, `mapPanHint`. Дугуйгаар zoom хийхгүй. Кэш `cms-content-v23`.

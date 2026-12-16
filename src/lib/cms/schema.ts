@@ -133,6 +133,12 @@ export const contentSchema = z.object({
     /** `district` — Улаанбаатарын газрын зураг дээр тодруулах дүүрэг (lib/ub-map UB_DISTRICT_NAMES: Баянзүрх, Сонгинохайрхан …) */
     outlets: z.array(z.object({ name: text(100), district: optionalText(40) })).max(40),
     outletsMapHint: optionalText(200),
+    /** Газрын зургийн томруулах товчнууд */
+    mapZoomIn: text(40),
+    mapZoomOut: text(40),
+    mapZoomCenter: text(40),
+    mapZoomReset: text(40),
+    mapPanHint: optionalText(200),
   }),
   cta: z.object({
     title: text(160),
@@ -550,6 +556,11 @@ export const contentDefaults: SiteContent = {
     mapHint: "Салбар дээр дарж хамрах нутгийг газрын зургаас харна уу.",
     outletsTitle: "Шарилж устгалын салбарууд",
     outletsMapHint: "Салбар дээр дарж байршлыг Улаанбаатарын газрын зургаас харна уу.",
+    mapZoomIn: "Томруулах",
+    mapZoomOut: "Жижигрүүлэх",
+    mapZoomCenter: "Хотын төв",
+    mapZoomReset: "Бүтэн зураг",
+    mapPanHint: "Томруулсан үед чирж зөөнө үү",
     outlets: [
       { name: "Налайх", district: "Налайх" },
       { name: "Зурагт эх нялхас", district: "Баянгол" },

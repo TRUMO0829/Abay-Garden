@@ -228,6 +228,11 @@ export const sectionDefs: SectionDef[] = [
       t("mapHint", "Газрын зургийн заавар"),
       t("outletsTitle", "Шарилж устгалын салбаруудын гарчиг"),
       t("outletsMapHint", "Улаанбаатарын газрын зургийн заавар"),
+      t("mapZoomIn", "Томруулах товчны нэр"),
+      t("mapZoomOut", "Жижигрүүлэх товчны нэр"),
+      t("mapZoomCenter", "Хотын төв товчны бичвэр"),
+      t("mapZoomReset", "Бүтэн зураг товчны бичвэр"),
+      t("mapPanHint", "Чирж зөөх заавар"),
       {
         name: "outlets",
         label: "Шарилж устгалын салбарууд (утасгүй)",
