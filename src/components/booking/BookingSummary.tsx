@@ -11,6 +11,7 @@ export function BookingSummary({
   priceNote,
   sprayNote,
   servicePriceText,
+  loadsText,
   orgNotesTitle,
   orgNotes,
   orgLinkLabel,
@@ -36,6 +37,8 @@ export function BookingSummary({
   sprayNote: string;
   /** priceMnt null үед «—»-ийн оронд харуулах үнийн текст */
   servicePriceText?: string | null;
+  /** haul: «N ачилт» — үйлчилгээний мөрөнд нэмнэ */
+  loadsText?: string | null;
   orgNotesTitle: string;
   orgNotes: { text: string }[];
   orgLinkLabel: string;
@@ -73,14 +76,14 @@ export function BookingSummary({
       {quote?.ok ? (
         <dl className="flex flex-col gap-2 border-t border-forest-2 pt-4 text-[15px]">
           {quote.lines.map((l) => (
-            <SumLine key={l.key} label={l.key === "service" ? (service?.title ?? "") : lineLabel[l.key]} value={formatMnt(l.amountMnt)} />
+            <SumLine key={l.key} label={l.key === "service" ? [service?.title ?? "", loadsText].filter(Boolean).join(" · ") : lineLabel[l.key]} value={formatMnt(l.amountMnt)} />
           ))}
           {quote.discountMnt > 0 ? (
             <SumLine label={`${calcCopy.discountLineLabel} ${quote.discountPercent}%`} value={`−${formatMnt(quote.discountMnt)}`} accent />
           ) : null}
           <div className="mt-1 flex items-baseline justify-between gap-3 border-t border-forest-2 pt-3">
             <dt className="text-[15px] text-on-forest">{payCopy.amountLabel}</dt>
-            <dd className="font-display text-2xl font-extrabold text-sun" aria-live="polite">
+            <dd className="font-display text-2xl font-bold text-sun" aria-live="polite">
               {formatMnt(quote.totalMnt)}
             </dd>
           </div>
@@ -90,7 +93,7 @@ export function BookingSummary({
         </dl>
       ) : noPrice ? (
         <div className="border-t border-forest-2 pt-4">
-          <p className="font-display text-lg font-extrabold text-sun" aria-live="polite">
+          <p className="font-display text-lg font-bold text-sun" aria-live="polite">
             {form.noPriceText}
           </p>
         </div>
@@ -99,7 +102,7 @@ export function BookingSummary({
           <div className="flex items-baseline justify-between gap-3">
             <span className="text-[15px] text-on-forest">{priceLabel}</span>
             <span
-              className={`text-right font-display font-extrabold text-sun ${showText ? "text-[15px] leading-snug" : "text-2xl"}`}
+              className={`text-right font-display font-bold text-sun ${showText ? "text-[15px] leading-snug" : "text-2xl"}`}
               aria-live="polite"
             >
               {showText ? servicePriceText : service ? formatMnt(service.priceMnt) : "—"}
@@ -140,7 +143,7 @@ export function BookingSummary({
         type="submit"
         disabled={!ready || submitting}
         aria-describedby={!ready ? "submit-hint" : undefined}
-        className={`flex h-14 items-center justify-center gap-2 rounded-full text-[17px] font-extrabold transition focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sun ${
+        className={`flex h-14 items-center justify-center gap-2 rounded-full text-[17px] font-bold transition focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sun ${
           ready ? "bg-sun text-ink hover:brightness-95 disabled:opacity-70" : "cursor-not-allowed bg-forest-2 text-on-forest-muted"
         }`}
       >

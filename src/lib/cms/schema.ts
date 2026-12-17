@@ -182,6 +182,8 @@ export const contentSchema = z.object({
     /** Цаг агаарын анхааруулга (spray, self үйлчилгээнд: огноо сонгох алхам, амжилтын дэлгэц). Хоосон бол нуух */
     weatherNoticeTitle: optionalText(80),
     weatherNoticeText: optionalText(400),
+    /** Цаг агаарын анхааруулга харагдах үйлчилгээнүүд (`service` = ServiceId: spray, self, mow, lawn, tree, pest, haul) */
+    weatherNoticeServices: z.array(z.object({ service: text(20) })).max(10),
     /** Үйлчилгээ бүрийн үнийн мэдээлэл (`service` = үйлчилгээний id: mow, lawn, tree …). Сонгох жагсаалт ба хураангуйд. */
     servicePrices: z.array(z.object({ service: text(20), text: text(240) })).max(12),
     /** Хураангуйн доорх «Мэдвэл зохих» — тэмдэглэлүүд нь pricing.orgNotes-оос */
@@ -192,7 +194,7 @@ export const contentSchema = z.object({
     regions: z.array(z.object({ group: text(60), name: text(80) })).min(1).max(40),
     /**
      * Үйлчилгээ бүрийн онлайн үнийн дүрэм (100% урьдчилгаа). spray/self нь `calculator`-аар бодогдоно, энд орохгүй.
-     * Тооцоо: lib/pricing.ts → quoteBooking(). `quantity` = м² (mow, lawn) эсвэл ширхэг (tree, pest), lib/pricing SERVICE_UNIT.
+     * Тооцоо: lib/pricing.ts → quoteBooking(). `quantity` = м² (mow, lawn, haul) эсвэл ширхэг (tree, pest), lib/pricing SERVICE_UNIT.
      * quantity < bulkFromQty: ceil(quantity / blockSize) × blockPriceMnt; ≥ bulkFromQty (0 = үгүй): quantity × bulkPerUnitMnt.
      */
     priceRules: z
@@ -340,6 +342,8 @@ export const contentSchema = z.object({
     errorPaymentUnavailable: longText(300),
     /** Үнийн дүрэм ороогүй үйлчилгээ (priceRules.blockPriceMnt = 0): хураангуйд дүнгийн оронд. Онлайн төлбөр асаалттай үед захиалга `no_price` алдаа өгнө. */
     noPriceText: text(160),
+    /** Хураангуйн үйлчилгээний мөрөнд: `{n}` = ачилтын тоо (haul) */
+    loadsText: optionalText(40),
     errorNoPrice: longText(300),
   }),
   /**
@@ -499,6 +503,11 @@ export const contentDefaults: SiteContent = {
         text: "Модыг шавжнаас хамгаалах бодис цацна. Үнийг модны тоогоор тооцно.",
         bookingService: "pest",
       },
+      {
+        title: "Өвсний хаягдал зөөвөрлөх",
+        text: "Хадсан өвс, хаягдлыг ачиж зөөвөрлөнө. 1 ачилт (0.07 га = 700 м²) — 120,000₮.",
+        bookingService: "haul",
+      },
     ],
     selectHint: "Үйлчилгээгээ сонгоод «Захиалга өгөх» дарна уу.",
     bookLabel: "Захиалга өгөх",
@@ -619,11 +628,21 @@ export const contentDefaults: SiteContent = {
     secondSprayGapDays: 40,
     weatherNoticeTitle: "Цаг агаарын анхааруулга",
     weatherNoticeText:
-      "Цацалтын өдөр бороо орвол бодис угаагдах тул ажлыг дараагийн бороогүй өдөр шилжүүлнэ. Шилжүүлэх тохиолдолд манай оператор тантай урьдчилан холбогдоно.",
+      "Бороотой өдөр үйлчилгээ үзүүлэх боломжгүй тул ажлыг дараагийн бороогүй өдөр шилжүүлнэ. Шилжүүлэх тохиолдолд манай оператор тантай урьдчилан холбогдоно.",
+    weatherNoticeServices: [
+      { service: "spray" },
+      { service: "self" },
+      { service: "mow" },
+      { service: "lawn" },
+      { service: "tree" },
+      { service: "pest" },
+      { service: "haul" },
+    ],
     servicePrices: [
       { service: "mow", text: "700 м² — 253,000₮ · 10,000 м²-ээс дээш 1 м² — 316₮" },
       { service: "lawn", text: "Бүх материал манайхаас · 1 м² — 27,830₮" },
       { service: "tree", text: "1 м³ — 3,795₮ · модны тогоон дахь шарилж 1 ш — 11,638₮" },
+      { service: "haul", text: "1 ачилт (0.07 га = 700 м²) — 120,000₮" },
     ],
     orgLinkLabel: "Байгууллага, том талбайн бүх үнэ →",
     regionLabel: "Дүүрэг / аймаг",
@@ -634,6 +653,8 @@ export const contentDefaults: SiteContent = {
       { service: "tree", blockSize: 1, blockPriceMnt: 11_638, bulkFromQty: 0, bulkPerUnitMnt: 0 },
       // Модны шавжны бодис цацалт: 1 ширхэг модны үнэ хэрэглэгчээс ирээгүй (2026-12-13) — админаас оруулна. 0 = онлайн төлбөрөөр захиалах боломжгүй.
       { service: "pest", blockSize: 1, blockPriceMnt: 0, bulkFromQty: 0, bulkPerUnitMnt: 0 },
+      // Өвсний хаягдал зөөвөрлөх: 1 ачилт = 700 м² (0.07 га) = 120,000₮; ачилт = ceil(м² / 700) (2026-12-17, CTO)
+      { service: "haul", blockSize: 700, blockPriceMnt: 120_000, bulkFromQty: 0, bulkPerUnitMnt: 0 },
     ],
     regions: [
       { group: "Улаанбаатар", name: "Баянгол дүүрэг" },
@@ -785,6 +806,7 @@ export const contentDefaults: SiteContent = {
     quantityRequired: "Үнэ бодохын тулд талбайн хэмжээгээ оруулна уу",
     errorPaymentUnavailable: "Онлайн төлбөр түр ажиллахгүй байна. Та {phone} утсаар холбогдож захиалаарай.",
     noPriceText: "Үнийг утсаар тохирно",
+    loadsText: "{n} ачилт",
     errorNoPrice: "Энэ үйлчилгээг одоогоор онлайнаар төлж захиалах боломжгүй. Та {phone} утсаар холбогдож захиалаарай.",
   },
   zones: {

@@ -30,7 +30,7 @@ export async function Pricing({ hideHeading = false }: { hideHeading?: boolean }
                   className="flex items-baseline justify-between gap-4 border-b border-line px-5 py-5 text-[17px] last:border-b-0 sm:px-7"
                 >
                   <dt>{p.label}</dt>
-                  <dd className="font-extrabold whitespace-nowrap text-forest">{formatMnt(p.priceMnt)}</dd>
+                  <dd className="font-bold whitespace-nowrap text-forest">{formatMnt(p.priceMnt)}</dd>
                 </div>
               ))}
             </dl>
@@ -63,7 +63,7 @@ export async function Pricing({ hideHeading = false }: { hideHeading?: boolean }
                   <tr key={i} className="border-t border-line">
                     <td className="px-5 py-4 font-semibold">{o.label}</td>
                     <td className="px-5 py-4 text-muted">{o.unit}</td>
-                    <td className="px-5 py-4 text-right font-extrabold whitespace-nowrap text-forest">{formatMnt(o.priceMnt)}</td>
+                    <td className="px-5 py-4 text-right font-bold whitespace-nowrap text-forest">{formatMnt(o.priceMnt)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -75,7 +75,7 @@ export async function Pricing({ hideHeading = false }: { hideHeading?: boolean }
               <li key={i} className="rounded-card border border-line bg-white px-5 py-4">
                 <p className="text-[17px] font-bold text-forest">{o.label}</p>
                 <p className="text-[15px] text-muted">{o.unit}</p>
-                <p className="mt-3 text-[18px] font-extrabold text-forest">{formatMnt(o.priceMnt)}</p>
+                <p className="mt-3 text-[18px] font-bold text-forest">{formatMnt(o.priceMnt)}</p>
               </li>
             ))}
           </ul>

@@ -15,7 +15,7 @@ export async function CtaBanner() {
             <h2 className="font-display text-[28px] leading-tight font-bold sm:text-4xl">{cta.title}</h2>
             <p className="text-lg leading-relaxed">{cta.text}</p>
           </div>
-          <LinkButton href="/zahialga" variant="light" size="lg" className="shrink-0 font-extrabold">
+          <LinkButton href="/zahialga" variant="light" size="lg" className="shrink-0 font-bold">
             {cta.button}
             <ArrowRightIcon size={18} />
           </LinkButton>

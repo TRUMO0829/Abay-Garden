@@ -1,4 +1,4 @@
-/** Хэсгийн гарчиг: жижиг томоор бичсэн шошго + Montserrat гарчиг */
+/** Хэсгийн гарчиг: жижиг томоор бичсэн шошго + гарчиг */
 export function SectionHeading({
   eyebrow,
   title,

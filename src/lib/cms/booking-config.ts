@@ -66,7 +66,7 @@ async function loadBookingConfig(): Promise<BookingConfig> {
  * Үйлчилгээ, цагийн хуваарь, улирал — DB-ээс (админ засна). Кэштэй;
  * админ services / time_slots / settings өөрчлөхөд `revalidateTag(BOOKING_CONFIG_TAG)` дуудна.
  */
-export const getBookingConfig = unstable_cache(loadBookingConfig, ["booking-config-v3"], {
+export const getBookingConfig = unstable_cache(loadBookingConfig, ["booking-config-v4"], {
   tags: [BOOKING_CONFIG_TAG],
   revalidate: 3600,
 });

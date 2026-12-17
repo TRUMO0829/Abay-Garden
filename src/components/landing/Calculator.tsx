@@ -105,14 +105,14 @@ export function Calculator({ content, ctaLabel }: Props) {
               ) : null}
               <div className="mt-2 flex items-baseline justify-between gap-4 border-t border-white/15 pt-4">
                 <dt className="font-bold">{content.totalLabel}</dt>
-                <dd className="font-display text-3xl font-extrabold whitespace-nowrap text-sun">{formatMnt(est.totalMnt)}</dd>
+                <dd className="font-display text-3xl font-bold whitespace-nowrap text-sun">{formatMnt(est.totalMnt)}</dd>
               </div>
             </dl>
             {est.discountMnt === 0 && content.discountLabel ? (
               <p className="text-sm leading-relaxed font-semibold text-sun">{content.discountLabel}</p>
             ) : null}
             <p className="text-sm leading-relaxed text-on-forest">{content.note}</p>
-            <LinkButton href="/zahialga" variant="sun" size="lg" className="mt-auto font-extrabold">
+            <LinkButton href="/zahialga" variant="sun" size="lg" className="mt-auto font-bold">
               {ctaLabel}
             </LinkButton>
           </div>

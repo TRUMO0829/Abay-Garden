@@ -4,7 +4,7 @@
  */
 import type { PaymentProviderId } from "@/lib/payments";
 
-export type ServiceId = "spray" | "self" | "mow" | "lawn" | "tree" | "pest";
+export type ServiceId = "spray" | "self" | "mow" | "lawn" | "tree" | "pest" | "haul";
 
 /** Сар, өдөр (жил хамаарахгүй) */
 export interface MonthDay {

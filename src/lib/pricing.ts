@@ -2,7 +2,7 @@
  * Захиалгын үнэ (100% урьдчилгаа). Client хураангуй ба server (төлбөрийн нэхэмжлэх) ИЖИЛ функцээр бодно.
  * Server нь client-ээс ирсэн дүнд ХЭЗЭЭ Ч итгэхгүй — үргэлж quoteBooking()-оор дахин бодно.
  * - spray: манай баг цацна (calculator, crew), self: бодис авна (calculator, self, багаж сонголттой)
- * - mow, lawn, tree, pest: CMS booking.priceRules (blockPriceMnt 0 = үнэ ороогүй → no_price)
+ * - mow, lawn, tree, pest, haul: CMS booking.priceRules (blockPriceMnt 0 = үнэ ороогүй → no_price)
  * Хямдрал (calculator.discountMinAreaM2 / discountPercent) нь м²-аар бодогдох бүх үйлчилгээнд, багажийг оруулахгүй.
  * Эзэмшигч: abay-garden-website-architecture.
  */
@@ -21,6 +21,8 @@ export const SERVICE_UNIT: Record<ServiceId, QuantityUnit> = {
   tree: "piece",
   /** Модны шавжны бодис цацалт — модны тоогоор */
   pest: "piece",
+  /** Өвсний хаягдал зөөвөрлөх — талбайгаар (ачилтын тоо = ceil(м² / blockSize)) */
+  haul: "m2",
 };
 
 export interface QuoteInput {

@@ -252,7 +252,7 @@ export function OutletsMap({ title, outlets, mapHint, zones, zoomText }: Props) 
                       y={y + 34}
                       textAnchor="middle"
                       dominantBaseline="central"
-                      className="fill-forest text-[22px] font-extrabold"
+                      className="fill-forest text-[22px] font-bold"
                     >
                       {count}
                     </text>

@@ -91,6 +91,8 @@ export const bookingServices: Service[] = [
     season: { start: { month: 5, day: 1 }, end: { month: 9, day: 30 } } },
   { id: "pest", title: "Модны шавжны бодис цацалт", note: "Модны тоогоор үнэлнэ", priceMnt: null, sort: 6, active: true,
     season: { start: { month: 5, day: 1 }, end: { month: 9, day: 30 } } },
+  { id: "haul", title: "Өвсний хаягдал зөөвөрлөх", note: "1 ачилт (0.07 га) — 120,000₮", priceMnt: null, sort: 7, active: true,
+    season: { start: { month: 5, day: 1 }, end: { month: 9, day: 30 } } },
 ];
 
 /** Цагийн хуваарь — DB-ийн `time_slots` seed-тэй ижил. */

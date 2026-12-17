@@ -150,7 +150,7 @@ export const sectionDefs: SectionDef[] = [
         itemFields: [
           t("title", "Нэр"),
           ta("text", "Тайлбар"),
-          t("bookingService", "Захиалгын үйлчилгээний ID", "spray, self, mow, lawn, tree, pest (модны шавж) — хоосон бол сонгогдохгүй"),
+          t("bookingService", "Захиалгын үйлчилгээний ID", "spray, self, mow, lawn, tree, pest (модны шавж), haul (өвсний хаягдал) — хоосон бол сонгогдохгүй"),
         ],
       },
       t("selectHint", "Сонгох заавар"),
@@ -292,7 +292,15 @@ export const sectionDefs: SectionDef[] = [
       t("secondSprayCta", "2-р цацалтын товч"),
       { name: "secondSprayGapDays", label: "1-р цацалтаас хойш хэдэн хоног", kind: "number", hint: "40 хоног (CTO)" },
       t("weatherNoticeTitle", "Цаг агаарын анхааруулгын гарчиг", "Хоосон бол харагдахгүй"),
-      ta("weatherNoticeText", "Цаг агаарын анхааруулгын бичвэр", "Хоосон бол харагдахгүй. Зөвхөн бодис цацуулах, өөрөө цацах үйлчилгээнд"),
+      ta("weatherNoticeText", "Цаг агаарын анхааруулгын бичвэр", "Хоосон бол харагдахгүй"),
+      {
+        name: "weatherNoticeServices",
+        label: "Бороотой өдөр хийгдэхгүй үйлчилгээ",
+        kind: "list",
+        itemLabel: "Үйлчилгээ",
+        max: 10,
+        itemFields: [t("service", "Үйлчилгээний ID", "spray = бодис цацуулах, self = өөрөө цацах, mow = хадах, lawn = зүлэг, tree = мод засах, pest = модны шавж, haul = өвсний хаягдал. Жагсаалтад байвал захиалгад анхааруулга харагдана")],
+      },
       {
         name: "servicePrices",
         label: "Үйлчилгээ бүрийн үнэ",
@@ -300,7 +308,7 @@ export const sectionDefs: SectionDef[] = [
         itemLabel: "Үнэ",
         max: 12,
         itemFields: [
-          t("service", "Үйлчилгээний ID", "spray, self, mow, lawn, tree, pest"),
+          t("service", "Үйлчилгээний ID", "spray, self, mow, lawn, tree, pest, haul"),
           t("text", "Үнийн мэдээлэл", "жишээ: 700 м² — 253,000₮"),
         ],
       },
@@ -318,12 +326,12 @@ export const sectionDefs: SectionDef[] = [
       },
       {
         name: "priceRules",
-        label: "Онлайн үнийн дүрэм (хадах, зүлэг, мод, модны шавж)",
+        label: "Онлайн үнийн дүрэм (хадах, зүлэг, мод, модны шавж, өвсний хаягдал)",
         kind: "list",
         itemLabel: "Дүрэм",
         max: 12,
         itemFields: [
-          t("service", "Үйлчилгээний id", "mow = хадах, lawn = зүлэг тарих, tree = мод, pest = модны шавжны бодис цацалт (хоёулаа ширхэгээр). Цацалтын үнэ «Үнийн тооцоолуур»-аас"),
+          t("service", "Үйлчилгээний id", "mow = хадах, lawn = зүлэг тарих, tree = мод, pest = модны шавжны бодис цацалт (хоёулаа ширхэгээр), haul = өвсний хаягдал зөөвөрлөх (м²; ачилт = м² / нэгжийн хэмжээ). Цацалтын үнэ «Үнийн тооцоолуур»-аас"),
           { name: "blockSize", label: "Нэгжийн хэмжээ (м² эсвэл ширхэг)", kind: "number", hint: "жишээ: 700 → 700 м² тутамд" },
           { name: "blockPriceMnt", label: "Нэгжийн үнэ (₮, НӨАТ-тай)", kind: "number" },
           { name: "bulkFromQty", label: "Бөөний үнэ эхлэх хэмжээ", kind: "number", hint: "0 = бөөний үнэгүй; жишээ: 10000" },
@@ -528,6 +536,7 @@ export const sectionDefs: SectionDef[] = [
       t("treeCountLabel", "Модны тооны шошго"),
       t("quantityRequired", "Талбай оруулаагүй үеийн сануулга"),
       ta("errorPaymentUnavailable", "Алдаа — онлайн төлбөр ажиллахгүй", "{phone} = утас"),
+      t("loadsText", "Ачилтын тооны бичвэр (хураангуй)", "{n} = ачилтын тоо, жишээ: {n} ачилт. Хоосон бол харагдахгүй"),
       t("noPriceText", "Үнэ ороогүй үйлчилгээний хураангуй", "«Онлайн үнийн дүрэм»-д нэгжийн үнэ 0 бол дүнгийн оронд гарна"),
       ta("errorNoPrice", "Алдаа — үнэ ороогүй үйлчилгээг онлайнаар төлөх", "{phone} = утас"),
     ],

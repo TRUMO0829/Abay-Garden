@@ -47,7 +47,7 @@ export async function Sprayer() {
                 ))}
               </ul>
             ) : null}
-            <p className="font-display text-3xl font-extrabold text-forest">{formatMnt(sprayer.priceMnt)}</p>
+            <p className="font-display text-3xl font-bold text-forest">{formatMnt(sprayer.priceMnt)}</p>
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <LinkButton href="/zahialga?service=self" size="lg">
                 {sprayer.buyLabel}

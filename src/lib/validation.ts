@@ -5,7 +5,7 @@
 import { z } from "zod";
 import { PAYMENT_PROVIDER_IDS } from "@/lib/payments";
 
-export const SERVICE_IDS = ["spray", "self", "mow", "lawn", "tree", "pest"] as const;
+export const SERVICE_IDS = ["spray", "self", "mow", "lawn", "tree", "pest", "haul"] as const;
 
 export const bookingInputSchema = z.object({
   serviceId: z.enum(SERVICE_IDS, { message: "Үйлчилгээ сонгоно уу" }),

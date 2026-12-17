@@ -86,7 +86,7 @@ export function PaymentScreen({
       </h2>
 
       <p className="mt-4 text-[15px] text-muted">{copy.amountLabel}</p>
-      <p className="font-display text-3xl font-extrabold text-forest">{formatMnt(session.amountMnt)}</p>
+      <p className="font-display text-3xl font-bold text-forest">{formatMnt(session.amountMnt)}</p>
 
       {end ? (
         <>

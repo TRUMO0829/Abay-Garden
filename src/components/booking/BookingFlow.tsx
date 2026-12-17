@@ -235,6 +235,14 @@ export function BookingFlow({
         { serviceId, quantity: Number.isFinite(qtyNum) ? qtyNum : null, sprays, includeTool: serviceId === "self" && includeTool },
       )
     : null;
+  /** Цаг агаарын анхааруулга харагдах үйлчилгээ (CMS booking.weatherNoticeServices) */
+  const weatherOn = (id: string | null | undefined) => !!id && copy.weatherNoticeServices.some((w) => w.service === id);
+  // Ачилтын тоо (haul): ceil(м² / нэгжийн хэмжээ) — зөвхөн харуулах, үнийг сервер дахин бодно
+  const haulBlock = copy.priceRules.find((r) => r.service === "haul")?.blockSize ?? 1;
+  const loadsText =
+    serviceId === "haul" && quote?.ok && form.loadsText
+      ? fillTemplate(form.loadsText, { n: String(Math.ceil(quote.quantity / Math.max(1, haulBlock))) })
+      : null;
   const calcMode = serviceId === "spray" ? "crew" : serviceId === "self" ? "self" : null;
   const khorooNumbers = khorooOptions(zones, contact.region);
   const payOn = providers.length > 0;
@@ -433,7 +441,7 @@ export function BookingFlow({
         name={success.name}
         secondSpray={secondSpray}
         weatherNotice={
-          success.serviceId === "spray" || success.serviceId === "self"
+          weatherOn(success.serviceId)
             ? { title: copy.weatherNoticeTitle, text: copy.weatherNoticeText }
             : null
         }
@@ -490,7 +498,7 @@ export function BookingFlow({
             setFormError(null);
           }}
         />
-        {serviceId === "spray" || serviceId === "self" ? (
+        {weatherOn(serviceId) ? (
           <WeatherNotice title={copy.weatherNoticeTitle} text={copy.weatherNoticeText} />
         ) : null}
         <SlotPicker
@@ -559,6 +567,7 @@ export function BookingFlow({
         priceLabel={copy.priceLabel}
         priceNote={copy.priceNote}
         sprayNote={copy.sprayNote}
+        loadsText={loadsText}
         servicePriceText={servicePrices.find((p) => p.service === serviceId)?.text ?? null}
         orgNotesTitle={orgNotesTitle}
         orgNotes={orgNotes}

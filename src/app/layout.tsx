@@ -1,16 +1,8 @@
 import type { Metadata } from "next";
-import { Montserrat } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { getSiteContent } from "@/lib/cms/get-content";
 import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
-
-/** Montserrat — гарчиг ба текст хоёуланд (кирилл дэмждэг, variable font) */
-const montserrat = Montserrat({
-  variable: "--font-montserrat",
-  subsets: ["latin", "cyrillic"],
-  display: "swap",
-});
 
 const siteUrl = getSiteUrl();
 
@@ -71,7 +63,7 @@ async function BusinessJsonLd() {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="mn">
-      <body className={`${montserrat.variable} antialiased`}>
+      <body className="antialiased">
         {children}
         <BusinessJsonLd />
         <Analytics />

@@ -156,7 +156,7 @@
 
 ## Дизайн систем
 Tailwind өнгө (`globals.css @theme`): `forest`, `forest-2`, `brand`, `brand-text`, `brand-light`, `sun`, `sun-soft`, `cream`, `deep`, `mint`, `mint-2`, `line`, `ink`, `muted`, `disabled`, `danger`, `field`, `on-forest`, `on-forest-muted`.
-Фонт: `font-display` (гарчиг), `font-sans` (текст) — хоёулаа Montserrat. Радиус: `rounded-card` 24, `rounded-tile` 16, `rounded-field` 12.
+Фонт: `font-display` (гарчиг), `font-sans` (текст) — хоёулаа Arial (2026-12-17; Montserrat, next/font хасагдсан; Arial-д 400/700 л тул `font-extrabold`/`font-black` ашиглахгүй). Радиус: `rounded-card` 24, `rounded-tile` 16, `rounded-field` 12.
 Компонент: `Container`, `Button` / `LinkButton` / `buttonClass(variant,size)` (`primary|sun|outline-light|light`, `md|lg`), `SectionHeading`.
 Дүрэм: **`bg-brand` дээр цагаан текст тавихгүй** (3.7:1) — цагаан текстэй ногоон дэвсгэр нь `bg-brand-text`; товч/холбоос ≥ 44px, текстийн контраст ≥ 4.5:1, утасны өргөнд (≤ 640px) бүх хэсэг нэг багана болно, emoji биш stroke SVG icon.
 
@@ -198,3 +198,9 @@ npm run lint && npm run build   # ажил дуусгахын өмнө заав�
 ### Салбар, өгөгдөл устгах хуудас (2026-12-17, CTO)
 - `/ugugdul-ustgah` сайтаас холбоосгүй (Footer, `/nuutslal`, sitemap-аас хасав), `robots: noindex`; URL ажиллана (Meta «Data deletion URL»). `LegalPage.other` заавал биш. Админы `dataDeletion` хэсэг хэвээр.
 - `branches.items`: «Эрдэнэт, Булган, Хөвсгөл» → «Эрдэнэт, Булган» ба «Хөвсгөл» (ижил утас); «Ховд аймаг» → «Дорнод аймаг» (утасгүй). Кэш `cms-content-v25`.
+
+### Цаг агаарын анхааруулга бүх үйлчилгээнд, шинэ үйлчилгээ `haul` (2026-12-17, CTO)
+- `booking.weatherNoticeServices: {service}[]` (анхдагч: spray, self, mow, lawn, tree, pest, haul) — жагсаалтад байгаа үйлчилгээнд `WeatherNotice` (огноо сонгох алхам + амжилтын дэлгэц). Анхдагч бичвэр «Бороотой өдөр үйлчилгээ үзүүлэх боломжгүй…». Админаас үйлчилгээ бүрээр тохируулна.
+- Шинэ ServiceId **`haul`** «Өвсний хаягдал зөөвөрлөх» (м²-ээр, sort 7, 5/1–9/30). `booking.priceRules`: blockSize 700, blockPriceMnt 120,000 → ачилт = ceil(м² / 700). `SERVICE_UNIT.haul = "m2"` тул `calculator.discountMinAreaM2/discountPercent` хямдрал **орно** (≥5,000 м²-д 10%).
+- Хураангуйд «{n} ачилт» (`bookingForm.loadsText`). Үйлчилгээний карт (`services.items`, `TruckIcon`), `booking.servicePrices`.
+- DB `0011_haul_service.sql` (services_id_check + мөр) — **Supabase-д хэрэгжүүлэх шаардлагатай**; хэрэгжтэл захиалгын жагсаалтад haul харагдахгүй. Кэш `cms-content-v26`.

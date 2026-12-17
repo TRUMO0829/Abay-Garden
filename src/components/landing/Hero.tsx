@@ -16,12 +16,12 @@ export async function Hero() {
           {hero.badge ? (
             <p className="rounded-full bg-sun px-4 py-2 text-sm font-bold text-ink">{hero.badge}</p>
           ) : null}
-          <h1 className="font-display text-[34px] leading-[1.1] font-extrabold tracking-[-0.5px] text-balance sm:text-5xl xl:text-[60px] xl:leading-[1.08]">
+          <h1 className="font-display text-[34px] leading-[1.1] font-bold tracking-[-0.5px] text-balance sm:text-5xl xl:text-[60px] xl:leading-[1.08]">
             {hero.headline}
           </h1>
           <p className="max-w-[620px] text-lg leading-relaxed text-on-forest sm:text-xl">{hero.intro}</p>
           <div className="flex w-full flex-col gap-4 sm:w-auto sm:flex-row sm:flex-wrap">
-            <LinkButton href="/zahialga" variant="sun" size="lg" className="font-extrabold">
+            <LinkButton href="/zahialga" variant="sun" size="lg" className="font-bold">
               {hero.primaryCta}
             </LinkButton>
             <a href={`tel:${company.phone}`} className={buttonClass("outline-light", "lg")}>
@@ -39,7 +39,7 @@ export async function Hero() {
                 {hero.facts.map((fact, i) => (
                   // ≥400px: `contents` → dt/dd нь dl-ийн grid-д шууд орж, бүх текст нэг баганад зэрэгцэнэ
                   <div key={i} className="flex flex-col gap-1 min-[400px]:contents">
-                    <dt className="font-display text-[32px] leading-none font-extrabold whitespace-nowrap text-sun sm:text-4xl lg:text-[30px] xl:text-[32px]">
+                    <dt className="font-display text-[32px] leading-none font-bold whitespace-nowrap text-sun sm:text-4xl lg:text-[30px] xl:text-[32px]">
                       {fact.value}
                     </dt>
                     <dd className="text-[15px] leading-relaxed sm:text-base">{fact.text}</dd>

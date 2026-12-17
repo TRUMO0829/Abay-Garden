@@ -116,6 +116,17 @@ export function TreeIcon(props: IconProps) {
 }
 
 /** Модны шавжны бодис — мод + дусал */
+export function TruckIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M1 4h13v11H1z" />
+      <path d="M14 8h4l4 4v3h-8z" />
+      <circle cx="6" cy="18" r="2" />
+      <circle cx="18" cy="18" r="2" />
+    </Svg>
+  );
+}
+
 export function PestIcon(props: IconProps) {
   return (
     <Svg {...props}>

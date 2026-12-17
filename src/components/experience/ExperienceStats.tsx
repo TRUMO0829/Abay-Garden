@@ -21,7 +21,7 @@ export function ExperienceStats({ stats }: { stats: SiteContent["stats"] }) {
           <dt className="text-[15px] font-semibold text-on-forest-muted">
             {stats.totalLabel}
           </dt>
-          <dd className="font-display text-[30px] leading-tight font-extrabold sm:text-[34px] lg:text-[28px] xl:text-[34px]">
+          <dd className="font-display text-[30px] leading-tight font-bold sm:text-[34px] lg:text-[28px] xl:text-[34px]">
             {stats.totalValue}
           </dd>
         </div>
@@ -53,7 +53,7 @@ export function ExperienceStats({ stats }: { stats: SiteContent["stats"] }) {
                 key={i}
                 className="flex flex-col gap-2 rounded-card border border-line bg-mint-2 p-7"
               >
-                <span className="font-display text-[30px] leading-tight font-extrabold text-brand-text sm:text-[34px]">
+                <span className="font-display text-[30px] leading-tight font-bold text-brand-text sm:text-[34px]">
                   {item.value}
                 </span>
                 <span className="text-[15px] leading-normal text-muted">

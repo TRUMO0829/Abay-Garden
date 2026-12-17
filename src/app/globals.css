@@ -39,8 +39,8 @@
   --color-zone-14: #a9bf9a;
   --color-zone-15: #8fb3b5;
 
-  --font-display: var(--font-montserrat), system-ui, sans-serif;
-  --font-sans: var(--font-montserrat), system-ui, sans-serif;
+  --font-display: Arial, "Helvetica Neue", Helvetica, sans-serif; /* системийн фонт, кирилл дэмжинэ */
+  --font-sans: Arial, "Helvetica Neue", Helvetica, sans-serif;
 
   --radius-card: 24px;
   --radius-tile: 16px;
