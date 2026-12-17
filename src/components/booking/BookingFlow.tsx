@@ -28,6 +28,7 @@ import { ContactFields, type ContactField, type ContactValues } from "./ContactF
 import { BookingSummary } from "./BookingSummary";
 import { BookingCalculator } from "./BookingCalculator";
 import { BookingSuccess } from "./BookingSuccess";
+import { WeatherNotice } from "./WeatherNotice";
 import { PaymentProviderPicker } from "./PaymentProviderPicker";
 import { PaymentScreen } from "./PaymentScreen";
 
@@ -431,6 +432,11 @@ export function BookingFlow({
         slotLabel={success.slotLabel}
         name={success.name}
         secondSpray={secondSpray}
+        weatherNotice={
+          success.serviceId === "spray" || success.serviceId === "self"
+            ? { title: copy.weatherNoticeTitle, text: copy.weatherNoticeText }
+            : null
+        }
         onReset={reset}
         form={form}
       />
@@ -484,6 +490,9 @@ export function BookingFlow({
             setFormError(null);
           }}
         />
+        {serviceId === "spray" || serviceId === "self" ? (
+          <WeatherNotice title={copy.weatherNoticeTitle} text={copy.weatherNoticeText} />
+        ) : null}
         <SlotPicker
           title={copy.stepSlot}
           timeSlots={timeSlots}

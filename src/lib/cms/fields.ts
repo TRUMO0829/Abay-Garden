@@ -290,7 +290,9 @@ export const sectionDefs: SectionDef[] = [
       t("secondSprayTitle", "2-р цацалтын саналын гарчиг"),
       ta("secondSprayText", "2-р цацалтын санал", "{date} — санал болгох огноогоор солигдоно"),
       t("secondSprayCta", "2-р цацалтын товч"),
-      { name: "secondSprayGapDays", label: "1-р цацалтаас хойш хэдэн хоног", kind: "number", hint: "40–45 зөвлөдөг" },
+      { name: "secondSprayGapDays", label: "1-р цацалтаас хойш хэдэн хоног", kind: "number", hint: "40 хоног (CTO)" },
+      t("weatherNoticeTitle", "Цаг агаарын анхааруулгын гарчиг", "Хоосон бол харагдахгүй"),
+      ta("weatherNoticeText", "Цаг агаарын анхааруулгын бичвэр", "Хоосон бол харагдахгүй. Зөвхөн бодис цацуулах, өөрөө цацах үйлчилгээнд"),
       {
         name: "servicePrices",
         label: "Үйлчилгээ бүрийн үнэ",

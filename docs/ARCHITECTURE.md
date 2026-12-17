@@ -190,3 +190,7 @@ npm run lint && npm run build   # ажил дуусгахын өмнө заав�
 - Бүсийн өнгө `--color-zone-1..15` (globals.css). 15-аас их дугаартай бүс нэмбэл өнгө + `OutletsMap`-ийн `ZONE_FILL`/`ZONE_BG`-д нэмнэ.
 - `ub-map.ts`: зөвхөн `parseDistrict` ашиглагдана (дүрсүүд хуучирсан).
 - Zoom/pan (1×–8×, `viewBox`): `components/landing/map-view.ts`. «Хотын төв» = 12-р бүсийн bbox; товчны бичвэр CMS `branches.mapZoom*`, `mapPanHint`. Дугуйгаар zoom хийхгүй. Кэш `cms-content-v23`.
+
+### 2-р цацалт 40 хоног, цаг агаарын анхааруулга (2026-12-17, CTO)
+- `booking.secondSprayGapDays` анхдагч 40 (өмнө 42); «40–45 хоног» бичвэрүүд «40 хоног» болсон.
+- CMS `booking.weatherNoticeTitle/weatherNoticeText` — бороо орвол ажлыг дараагийн бороогүй өдөр шилжүүлнэ (оператор мэдэгдэнэ). Зөвхөн бичвэр, автомат шилжүүлэлт/цаг агаарын API байхгүй. `WeatherNotice` — `spray`/`self` үед огноо сонгох алхамд ба амжилтын дэлгэцэнд; бичвэр хоосон бол харагдахгүй. Кэш `cms-content-v24`.

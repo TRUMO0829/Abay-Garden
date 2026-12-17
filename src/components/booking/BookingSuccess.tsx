@@ -2,6 +2,7 @@
 // Эзэмшигч: abay-garden-41. Амжилттай илгээсний дараах дэлгэц.
 import { useEffect, useRef } from "react";
 import { LinkButton } from "@/components/ui/Button";
+import { WeatherNotice } from "./WeatherNotice";
 import { formatDate } from "@/lib/format";
 import { fillTemplate, type SiteContent } from "@/lib/cms/schema";
 
@@ -18,6 +19,7 @@ export function BookingSuccess({
   slotLabel,
   name,
   secondSpray,
+  weatherNotice,
   onReset,
   form,
 }: {
@@ -34,6 +36,8 @@ export function BookingSuccess({
   slotLabel: string;
   name: string;
   secondSpray?: { title: string; text: string; cta: string; href: string } | null;
+  /** spray/self үед цаг агаарын анхааруулга */
+  weatherNotice?: { title: string; text: string } | null;
   onReset: () => void;
   form: SiteContent["bookingForm"];
 }) {
@@ -78,6 +82,8 @@ export function BookingSuccess({
           </LinkButton>
         </div>
       ) : null}
+
+      {weatherNotice ? <WeatherNotice title={weatherNotice.title} text={weatherNotice.text} className="mt-4" /> : null}
 
       <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
         <LinkButton href="/" variant="primary">
