@@ -7,7 +7,7 @@ type Props = {
   doc: SiteContent["privacy"];
   vars: { email: string; phone: string };
   /** Нөгөө хууль зүйн хуудас руу холбоос */
-  other: { href: string; label: string };
+  other?: { href: string; label: string };
 };
 
 type Section = { heading: string; text: string };
@@ -65,12 +65,14 @@ export function LegalPage({ doc, vars, other }: Props) {
           </div>
         </section>
 
-        <Link
-          href={other.href}
-          className="mt-12 inline-flex min-h-11 items-center font-bold text-brand-text underline underline-offset-4 hover:text-forest"
-        >
-          {other.label}
-        </Link>
+        {other ? (
+          <Link
+            href={other.href}
+            className="mt-12 inline-flex min-h-11 items-center font-bold text-brand-text underline underline-offset-4 hover:text-forest"
+          >
+            {other.label}
+          </Link>
+        ) : null}
       </Container>
     </main>
   );

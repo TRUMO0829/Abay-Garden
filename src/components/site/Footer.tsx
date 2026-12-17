@@ -78,12 +78,6 @@ export async function Footer() {
             >
               {footer.privacyLabel}
             </Link>
-            <Link
-              href="/ugugdul-ustgah"
-              className="inline-flex min-h-11 items-center underline underline-offset-2 hover:text-cream"
-            >
-              {footer.deletionLabel}
-            </Link>
           </nav>
         </Container>
       </div>

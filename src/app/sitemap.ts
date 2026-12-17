@@ -13,6 +13,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/une`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/turshlaga`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
     { url: `${base}/nuutslal`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
-    { url: `${base}/ugugdul-ustgah`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
   ];
 }

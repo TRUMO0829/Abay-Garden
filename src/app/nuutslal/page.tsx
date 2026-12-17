@@ -10,14 +10,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page() {
-  const { privacy, company, footer } = await getSiteContent();
+  const { privacy, company } = await getSiteContent();
   return (
     <>
       <Header />
       <LegalPage
         doc={privacy}
         vars={{ email: company.email, phone: company.phoneDisplay }}
-        other={{ href: "/ugugdul-ustgah", label: footer.deletionLabel }}
       />
       <Footer />
     </>
