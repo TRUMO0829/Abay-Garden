@@ -40,7 +40,20 @@ export async function Pricing({ hideHeading = false }: { hideHeading?: boolean }
         <div className={`grid min-w-0 content-start gap-5 ${hasTable ? "" : "md:grid-cols-2"}`}>
           <div className="flex flex-col gap-2.5 rounded-card bg-sun p-7 text-ink">
             <h3 className="font-display text-lg font-bold">{pricing.regionalTitle}</h3>
-            <p className="text-base leading-normal">{pricing.regionalNote}</p>
+            {pricing.regionalNote ? <p className="text-base leading-normal">{pricing.regionalNote}</p> : null}
+            {pricing.regionalItems.length > 0 ? (
+              <ul className="mt-1">
+                {pricing.regionalItems.map((r, i) => (
+                  <li
+                    key={i}
+                    className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-t border-ink/15 py-3 text-base first:border-t-0 first:pt-1 last:pb-0"
+                  >
+                    <span className="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]">{r.label}</span>
+                    {r.priceMnt > 0 ? <span className="font-bold whitespace-nowrap">{formatMnt(r.priceMnt)}</span> : null}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
         </div>
       </Container>

@@ -204,3 +204,6 @@ npm run lint && npm run build   # ажил дуусгахын өмнө заав�
 - Шинэ ServiceId **`haul`** «Өвсний хаягдал зөөвөрлөх» (м²-ээр, sort 7, 5/1–9/30). `booking.priceRules`: blockSize 700, blockPriceMnt 120,000 → ачилт = ceil(м² / 700). `SERVICE_UNIT.haul = "m2"` тул `calculator.discountMinAreaM2/discountPercent` хямдрал **орно** (≥5,000 м²-д 10%).
 - Хураангуйд «{n} ачилт» (`bookingForm.loadsText`). Үйлчилгээний карт (`services.items`, `TruckIcon`), `booking.servicePrices`.
 - DB `0011_haul_service.sql` (services_id_check + мөр) — **Supabase-д хэрэгжүүлэх шаардлагатай**; хэрэгжтэл захиалгын жагсаалтад haul харагдахгүй. Кэш `cms-content-v26`.
+
+### Орон нутгийн үнэ, header-ийн нэр (2026-12-19, CTO)
+- CMS `pricing.regionalItems: {label, priceMnt}[]` (≤20, анхдагч `[]`; `priceMnt` 0 бол үнэ харагдахгүй) — /une-ийн «Орон нутагт» шар картад жагсаалт. `regionalNote` заавал биш болсон (хоосон бол нуух), `pricing.items` max 20. Header-д `company.name` («Абая Гарден ХХК»). Кэш `cms-content-v27`.

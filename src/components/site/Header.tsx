@@ -14,16 +14,16 @@ export async function Header() {
   return (
     <header className="relative border-b border-line bg-cream">
       <Container className="flex items-center justify-between gap-4 py-3 sm:py-4">
-        <Link href="/" className="flex min-h-11 items-center gap-3 text-forest">
+        <Link href="/" className="flex min-h-11 items-center gap-2 text-forest sm:gap-3">
           <Image
             src="/logo.jpg"
-            alt={`${company.shortName} лого`}
+            alt={`${company.name} лого`}
             width={52}
             height={52}
             priority
             className="size-11 rounded-field object-cover sm:size-[52px]"
           />
-          <span className="font-display text-base font-bold sm:text-lg">{company.shortName}</span>
+          <span className="font-display text-sm leading-tight font-bold sm:text-lg">{company.name}</span>
         </Link>
 
         {header.nav.length > 0 ? (

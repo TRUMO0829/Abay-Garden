@@ -104,9 +104,12 @@ export const contentSchema = z.object({
     eyebrow: text(80),
     title: text(160),
     subtitle: optionalText(200),
-    items: z.array(z.object({ label: text(120), priceMnt })).max(12),
+    items: z.array(z.object({ label: text(120), priceMnt })).max(20),
     regionalTitle: text(100),
-    regionalNote: longText(400),
+    /** Хоосон бол харуулахгүй */
+    regionalNote: optionalText(400),
+    /** Орон нутагт үйлчилгээ тус бүр; `priceMnt` 0 бол үнэ харуулахгүй (зөвхөн нэр) */
+    regionalItems: z.array(z.object({ label: text(160), priceMnt })).max(20),
     /** Байгууллага, том талбайн үнийн санал (эцсийн үнэ). Хоосон бол хүснэгт нуугдана. */
     orgTitle: text(160),
     orgSubtitle: optionalText(300),
@@ -525,6 +528,7 @@ export const contentDefaults: SiteContent = {
     ],
     regionalTitle: "Орон нутагт",
     regionalNote: "14 аймагт төлөөлөгчтэй. Бусад газарт бодисыг унаанд тавьж илгээнэ.",
+    regionalItems: [],
     orgTitle: "Байгууллага, том талбайн үнийн санал",
     orgSubtitle:
       "Хэрэгцээт үйлчилгээгээ сонгон м²-аар үнэлүүлж, урт хугацааны хамтын ажиллагаанд урьж байна. Үнэ 1 удаагийн үнэлгээ.",
