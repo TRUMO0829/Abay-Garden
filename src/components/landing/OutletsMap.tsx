@@ -87,8 +87,17 @@ export function OutletsMap({ title, outlets, mapHint, zones, zoomText }: Props) 
     .map((id) => ({ id, name: zones.list.find((z) => z.id === id)?.name ?? "" }));
 
   const activeOutlet = hover ?? selected;
-  const activeDistrict = activeOutlet !== null ? districts[activeOutlet] : null;
+  const outletKhoroo = (i: number) => {
+    const n = outlets[i].khoroo;
+    const d = districts[i];
+    return d && n ? shapes.find((s) => s.district === d && s.n === n) ?? null : null;
+  };
+  const activeKhoroo = activeOutlet !== null ? outletKhoroo(activeOutlet) : null;
+  // Хороогүй салбар → дүүрэг онцлогдоно; хороотой салбар → түүний бүс
+  const activeDistrict = activeOutlet !== null && !activeKhoroo ? districts[activeOutlet] : null;
+  const shownZone = zone ?? (hover !== null ? (activeKhoroo?.zone ?? null) : null);
   const marked = shapes.find((s) => s.key === (pointed ?? picked)) ?? null;
+  const zoneName = zone !== null ? (zones.list.find((z) => z.id === zone)?.name ?? "") : "";
   const label = `Улаанбаатарын хороодын газрын зураг, үйлчилгээний бүсээр будсан. Салбартай дүүргүүд: ${[...counts.keys()].join(", ")}.`;
 
   const { view, target, current, move } = useMapView(FULL_VIEW);
@@ -132,16 +141,34 @@ export function OutletsMap({ title, outlets, mapHint, zones, zoomText }: Props) 
     const unit = d.view.w / e.currentTarget.clientWidth;
     move(makeView(FULL_VIEW, d.view.x + d.view.w / 2 - dx * unit, d.view.y + d.view.h / 2 - dy * unit, d.view.w), false);
   }
-  function onShapeClick(key: string) {
+  function onShapeClick(s: (typeof shapes)[number]) {
     if (drag.current?.moved) return;
-    setPicked((cur) => (cur === key ? null : key));
+    setSelected(null);
+    // Бүсгүй хороо эсвэл сонгосон бүсээ дахин дарвал цуцлагдана
+    if (s.zone === null || s.zone === zone) {
+      setZone(null);
+      setPicked(null);
+      return;
+    }
+    setZone(s.zone);
+    setPicked(s.key);
+    zoomTo(boxOf((x) => x.zone === s.zone));
   }
 
   function pickOutlet(i: number) {
     setZone(null);
     setPicked(null);
-    setSelected((cur) => (cur === i ? null : i));
-    if (selected !== i && districts[i]) zoomTo(boxOf((s) => s.district === districts[i]));
+    if (selected === i) return setSelected(null);
+    setSelected(i);
+    const k = outletKhoroo(i);
+    if (k?.zone) {
+      setZone(k.zone);
+      setPicked(k.key);
+      zoomTo(boxOf((s) => s.zone === k.zone));
+    } else if (k) {
+      setPicked(k.key);
+      zoomTo(boxOf((s) => s.key === k.key));
+    } else if (districts[i]) zoomTo(boxOf((s) => s.district === districts[i]));
   }
   function pickZone(id: number) {
     setSelected(null);
@@ -169,12 +196,12 @@ export function OutletsMap({ title, outlets, mapHint, zones, zoomText }: Props) 
           {shapes.map((s) => {
             const dim =
               (activeDistrict !== null && s.district !== activeDistrict) ||
-              (activeDistrict === null && zone !== null && s.zone !== zone);
+              (activeDistrict === null && shownZone !== null && s.zone !== shownZone);
             return (
               <path
                 key={s.key}
                 d={s.d}
-                onClick={() => onShapeClick(s.key)}
+                onClick={() => onShapeClick(s)}
                 onPointerEnter={(e) => e.pointerType === "mouse" && setPointed(s.key)}
                 onPointerLeave={() => setPointed(null)}
                 className={`cursor-pointer stroke-white transition-opacity ${(s.zone !== null && ZONE_FILL[s.zone]) || "fill-disabled"} ${dim ? "opacity-25" : ""}`}
@@ -285,6 +312,10 @@ export function OutletsMap({ title, outlets, mapHint, zones, zoomText }: Props) 
         <div className="flex min-h-11 flex-wrap items-center gap-2" aria-live="polite">
           {marked ? (
             <span className="rounded-tile bg-brand-text px-3 py-1 text-sm font-bold text-white">{marked.text}</span>
+          ) : zone !== null ? (
+            <span className="rounded-tile bg-brand-text px-3 py-1 text-sm font-bold text-white">
+              {zone}-р бүс{zoneName ? `: ${zoneName}` : ""}
+            </span>
           ) : activeOutlet !== null ? (
             <span className="rounded-full bg-brand-text px-3 py-1 text-sm font-bold text-white">
               {outlets[activeOutlet].name}: {outlets[activeOutlet].district} дүүрэг
@@ -313,7 +344,7 @@ export function OutletsMap({ title, outlets, mapHint, zones, zoomText }: Props) 
         <h3 className="mb-4 text-xl font-bold text-forest">{title}</h3>
         <ul className="grid gap-3 min-[420px]:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
           {outlets.map((o, i) => {
-            const on = districts[i] !== null && districts[i] === activeDistrict;
+            const on = selected === i || hover === i;
             return (
               <li
                 key={i}

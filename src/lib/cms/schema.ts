@@ -138,7 +138,8 @@ export const contentSchema = z.object({
     /** Шарилж устгалын салбарууд (зөвхөн нэр/байршил, утасгүй). Хоосон бол дэд хэсэг нуугдана. */
     outletsTitle: text(120),
     /** `district` — Улаанбаатарын газрын зураг дээр тодруулах дүүрэг (lib/ub-map UB_DISTRICT_NAMES: Баянзүрх, Сонгинохайрхан …) */
-    outlets: z.array(z.object({ name: text(100), district: optionalText(40) })).max(40),
+    /** `khoroo` — заавал биш; 0/хоосон = мэдэхгүй. Байвал салбар сонгоход тухайн хорооны бүс онцлогдоно */
+    outlets: z.array(z.object({ name: text(100), district: optionalText(40), khoroo: intIn(0, 99).optional() })).max(40),
     outletsMapHint: optionalText(200),
     /** Газрын зургийн томруулах товчнууд */
     mapZoomIn: text(40),
