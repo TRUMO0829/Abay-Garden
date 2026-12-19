@@ -1,4 +1,4 @@
-// Эзэмшигч: abay-garden-b5 — /une (үнэ, бодис, багаж, тооцоолуур, баримт)
+// Эзэмшигч: abay-garden-b5 — /une («Бодисны тайлбар»: бодис, багаж, тооцоолуур, баримт). Үнийн жагсаалт → /uilchilgee
 import type { Metadata } from "next";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
@@ -7,7 +7,6 @@ import { Chemical } from "@/components/landing/Chemical";
 import { CtaBanner } from "@/components/landing/CtaBanner";
 import { Documents } from "@/components/landing/Documents";
 import { PageHeader } from "@/components/landing/PageHeader";
-import { Pricing } from "@/components/landing/Pricing";
 import { Sprayer } from "@/components/landing/Sprayer";
 import { getSiteContent } from "@/lib/cms/get-content";
 
@@ -22,8 +21,7 @@ export default async function PricingPage() {
     <>
       <Header />
       <main>
-        <PageHeader eyebrow={c.pricing.eyebrow} title={c.pages.pricingTitle} intro={c.pages.pricingDescription} />
-        <Pricing hideHeading />
+        <PageHeader eyebrow={c.pages.pricingEyebrow} title={c.pages.pricingTitle} intro={c.pages.pricingDescription} />
         <Chemical />
         <Sprayer />
         <Calculator content={c.calculator} ctaLabel={c.hero.primaryCta} />

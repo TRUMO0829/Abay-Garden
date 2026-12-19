@@ -207,3 +207,8 @@ npm run lint && npm run build   # ажил дуусгахын өмнө заав�
 
 ### Орон нутгийн үнэ, header-ийн нэр (2026-12-19, CTO)
 - CMS `pricing.regionalItems: {label, priceMnt}[]` (≤20, анхдагч `[]`; `priceMnt` 0 бол үнэ харагдахгүй) — /une-ийн «Орон нутагт» шар картад жагсаалт. `regionalNote` заавал биш болсон (хоосон бол нуух), `pricing.items` max 20. Header-д `company.name` («Абая Гарден ХХК»). Кэш `cms-content-v27`.
+
+### Үнийн жагсаалт → /uilchilgee, цэс, картын үнэ (2026-12-19, CTO)
+- `/uilchilgee`: PageHeader → `Services` (картууд) → **`Pricing`** (үнийн жагсаалт, «Орон нутагт», байгууллагын үнэ `#org-prices`, «Мэдвэл зохих») → CtaBanner. `/une` = «Бодисны тайлбар»: Chemical, Sprayer, Calculator, Documents, CtaBanner (Pricing байхгүй). `/une` PageHeader-ийн eyebrow `pages.pricingEyebrow` («Бодис»).
+- Цэс анхдагч «Үнэ» → «Бодисны тайлбар» (`/une`); `pages.pricingTitle/pricingDescription` анхдагч шинэчлэгдсэн. DB-д `pages`, `header` мөр байвал админаас засна. Захиалгын «Байгууллага, том талбайн үнэ» холбоос → `/uilchilgee#org-prices`.
+- Үйлчилгээний карт дээр үнэ: `services.items[].price` (хоосон бол `booking.servicePrices[service]`), `services.priceLabel`. `servicePrices` анхдагчид spray (220,000₮), self (132,000₮ + багаж 55,000₮) нэмэгдсэн. Хуучин DB мөрөнд `price` байхгүй бол заавал биш (optional). Кэш `cms-content-v28`.

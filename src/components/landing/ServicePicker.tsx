@@ -4,7 +4,7 @@ import { LinkButton, buttonClass } from "@/components/ui/Button";
 import { CheckIcon, GrassIcon, PestIcon, SprayIcon, SprayerIcon, ToolIcon, TreeIcon, TruckIcon } from "@/components/site/icons";
 import type { SiteContent } from "@/lib/cms/schema";
 
-type Props = { content: SiteContent["services"] };
+type Props = { content: SiteContent["services"]; servicePrices: SiteContent["booking"]["servicePrices"] };
 
 /** Захиалгын үйлчилгээний id → icon (бодис, бодис/сав, хадах, зүлэг, мод) */
 const iconById: Record<string, ComponentType<{ size?: number }>> = {
@@ -18,7 +18,7 @@ const iconById: Record<string, ComponentType<{ size?: number }>> = {
 };
 const fallbackIcons = [SprayIcon, SprayerIcon, ToolIcon, GrassIcon, TreeIcon, PestIcon, TruckIcon];
 
-export function ServicePicker({ content }: Props) {
+export function ServicePicker({ content, servicePrices }: Props) {
   const name = useId();
   const [selected, setSelected] = useState<number | null>(null);
   const chosen = selected === null ? null : content.items[selected];
@@ -35,6 +35,8 @@ export function ServicePicker({ content }: Props) {
             const Icon = iconById[card.bookingService] ?? fallbackIcons[i % fallbackIcons.length];
             const selectable = card.bookingService !== "";
             const active = selected === i;
+            // Үнэ: карт өөрийн `price` → үгүй бол захиалгын үйлчилгээний үнэ
+            const price = card.price || servicePrices.find((p) => p.service === card.bookingService)?.text || "";
             return (
               <li key={i}>
                 <label
@@ -61,6 +63,14 @@ export function ServicePicker({ content }: Props) {
                   </div>
                   <h3 className="font-display text-[19px] leading-snug font-bold text-forest">{card.title}</h3>
                   <p className="text-base leading-relaxed text-muted">{card.text}</p>
+                  {price ? (
+                    <div className="mt-auto border-t border-line pt-3.5">
+                      {content.priceLabel ? (
+                        <p className="text-[13px] font-bold tracking-wide text-brand-text uppercase">{content.priceLabel}</p>
+                      ) : null}
+                      <p className="mt-1 text-base leading-snug font-bold text-forest">{price}</p>
+                    </div>
+                  ) : null}
                 </label>
               </li>
             );

@@ -125,7 +125,7 @@ export function BookingSummary({
             ))}
           </ul>
           <Link
-            href="/une#org-prices"
+            href="/uilchilgee#org-prices"
             className="mt-1 inline-flex min-h-11 items-center text-[15px] font-bold text-sun underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sun"
           >
             {orgLinkLabel}

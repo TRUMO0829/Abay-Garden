@@ -92,6 +92,8 @@ export const contentSchema = z.object({
           text: longText(500),
           /** Захиалгын үйлчилгээний id — карт сонгоод «Захиалга өгөх» дарахад /zahialga?service=<id>. Хоосон бол сонгогдохгүй. */
           bookingService: z.union([z.literal(""), z.enum(SERVICE_IDS)]),
+          /** Картын доорх үнэ. Хоосон бол booking.servicePrices-ээс автоматаар. */
+          price: optionalText(160).optional(),
         }),
       )
       .min(1)
@@ -99,6 +101,8 @@ export const contentSchema = z.object({
     selectHint: optionalText(200),
     bookLabel: text(60),
     selectedLabel: text(40),
+    /** Картын үнийн мөрийн жижиг шошго */
+    priceLabel: optionalText(40).default("Үнэ"),
   }),
   pricing: z.object({
     eyebrow: text(80),
@@ -279,6 +283,8 @@ export const contentSchema = z.object({
     servicesDescription: longText(300),
     experienceTitle: text(80),
     experienceDescription: longText(300),
+    /** /une хуудасны жижиг гарчиг */
+    pricingEyebrow: text(80),
     pricingTitle: text(80),
     pricingDescription: longText(300),
   }),
@@ -427,7 +433,7 @@ export const contentDefaults: SiteContent = {
     nav: [
       { href: "/uilchilgee", label: "Үйлчилгээ" },
       { href: "/turshlaga", label: "Туршлага" },
-      { href: "/une", label: "Үнэ" },
+      { href: "/une", label: "Бодисны тайлбар" },
       { href: "/#branches", label: "Салбарууд" },
       { href: "#contact", label: "Холбоо барих" },
     ],
@@ -515,6 +521,7 @@ export const contentDefaults: SiteContent = {
     selectHint: "Үйлчилгээгээ сонгоод «Захиалга өгөх» дарна уу.",
     bookLabel: "Захиалга өгөх",
     selectedLabel: "Сонгосон",
+    priceLabel: "Үнэ",
   },
   pricing: {
     eyebrow: "Үнэ",
@@ -643,6 +650,8 @@ export const contentDefaults: SiteContent = {
       { service: "haul" },
     ],
     servicePrices: [
+      { service: "spray", text: "700 м² — 220,000₮ (2 удаагийн цацалт, бодис манайхаас)" },
+      { service: "self", text: "700 м² — 132,000₮ (2 удаагийн бодис) · Цацах багаж 55,000₮" },
       { service: "mow", text: "700 м² — 253,000₮ · 10,000 м²-ээс дээш 1 м² — 316₮" },
       { service: "lawn", text: "Бүх материал манайхаас · 1 м² — 27,830₮" },
       { service: "tree", text: "1 м³ — 3,795₮ · модны тогоон дахь шарилж 1 ш — 11,638₮" },
@@ -731,8 +740,9 @@ export const contentDefaults: SiteContent = {
     servicesDescription: "Шарилжны бодис цацах, хадах, зүлэг тарих, мод засах үйлчилгээ.",
     experienceTitle: "Туршлага",
     experienceDescription: "2025 оноос хойш 2,489,000 м² талбайд шарилж устгасан. Бидний хийсэн ажлууд.",
-    pricingTitle: "Үнэ ба бодис",
-    pricingDescription: "Шарилжны бодисын үнэ, дэлгэрэнгүй мэдээлэл, өөрөө цацах багаж, үнийн тооцоолуур.",
+    pricingEyebrow: "Бодис",
+    pricingTitle: "Бодисны тайлбар",
+    pricingDescription: "Шарилжны бодисын дэлгэрэнгүй мэдээлэл, өөрөө цацах багаж, тооцоолуур, баримт бичиг.",
   },
   chemical: {
     eyebrow: "Бодисын тухай",

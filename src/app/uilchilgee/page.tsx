@@ -4,6 +4,7 @@ import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { CtaBanner } from "@/components/landing/CtaBanner";
 import { PageHeader } from "@/components/landing/PageHeader";
+import { Pricing } from "@/components/landing/Pricing";
 import { Services } from "@/components/landing/Services";
 import { getSiteContent } from "@/lib/cms/get-content";
 
@@ -20,6 +21,7 @@ export default async function ServicesPage() {
       <main>
         <PageHeader eyebrow={services.eyebrow} title={services.title} />
         <Services hideHeading />
+        <Pricing />
         <CtaBanner />
       </main>
       <Footer />
